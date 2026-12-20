@@ -1,0 +1,14 @@
+\section{Yêu cầu giao diện}\label{sec:interface}
+% Mỗi mục chỉ nêu yêu cầu và trỏ tới tài liệu chi tiết, không chép lại.
+
+\begin{reqtable}{Yêu cầu giao diện}{tab:interface}
+IF-001 & Ứng dụng web (Next.js, TypeScript, Tailwind CSS) phải hiển thị rõ đơn vị, thông báo kiểm tra dữ liệu, thông tin thiết bị và trạng thái thiết kế. Danh sách màn hình: \todo{}. & Must & BR-003, BR-004 \\ \hline
+IF-002 & Không gian thiết kế 2D/3D (Three.js) phải hỗ trợ đặt, di chuyển, xoay, kết nối thiết bị và hiển thị xung đột bố trí. & Must & BR-005 \\ \hline
+IF-003 & Ứng dụng di động (Flutter) phải hỗ trợ các luồng giám sát, xem xét, phản hồi và quản trị được chọn. Danh sách màn hình: \todo{}. & Should & BR-014 \\ \hline
+IF-004 & Các thành phần backend giao tiếp qua RESTful API hoặc gRPC khi phù hợp; ranh giới dịch vụ và giao diện được định nghĩa và ghi tài liệu (quyết định chốt trong SAD và ADR). & Must & BR-009 \\ \hline
+IF-005 & Hệ thống phải tích hợp dịch vụ đăng nhập Google để xác thực người dùng. & Must & BR-013 \\ \hline
+IF-006 & Hệ thống phải tích hợp dịch vụ AI để giải thích kết quả kiểm tra (nhà cung cấp: \todo{}, Q-10). & Should & BR-008 \\ \hline
+IF-007 & Hệ thống phải xuất tài liệu đề xuất theo định dạng \todo{} (Q-08). & Must & BR-012 \\ \hline
+\end{reqtable}
+
+Đặc tả API chi tiết xem RAS.API.01 (\path{docs/04-api-specification/}); thiết kế giao tiếp giữa các thành phần xem RAS.SAD.01 (\path{docs/02-architecture/}).

@@ -1,0 +1,68 @@
+\section{Mô tả tổng quan}\label{sec:overall}
+% Nguồn: đề xuất đề tài và BRD.
+
+\subsection{Góc nhìn sản phẩm}
+RASora gồm ứng dụng web (Next.js, TypeScript, Tailwind CSS, Three.js), ứng dụng di động (Flutter) và hệ thống backend (NestJS) gồm các thành phần: xác thực, quản lý dự án, tính toán kỹ thuật, danh mục thiết bị, tồn kho, tổng hợp tài chính, cùng mô-đun kiểm tra thiết kế theo quy tắc và dịch vụ AI. Hệ thống tương tác với dịch vụ đăng nhập Google và dịch vụ AI. Cách chia thành phần là dự kiến, chốt trong SAD (RAS.SAD.01).
+
+\todo{Sơ đồ ngữ cảnh (context diagram).}
+% Hình: đặt file nguồn (.drawio/.mmd) và bản xuất .pdf vào figures/, rồi chèn:
+%   \begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{srs-context.pdf}
+%   \caption{...}\label{fig:srs-context}\end{figure}
+
+\subsection{Danh sách chức năng chính}
+Đây là nguồn duy nhất của danh sách tính năng; user story chi tiết từng sprint nằm ở Jira.
+\begin{table}[H]
+\caption{Danh sách chức năng chính}\label{tab:srs-features}
+\begin{tabularx}{\linewidth}{|L{1.3cm}|Y|L{3.2cm}|L{1.6cm}|L{2.4cm}|}
+\hline
+\hrow \hc{Mã} & \hc{Chức năng} & \hc{Thành phần dự kiến} & \hc{Ưu tiên} & \hc{BR} \\ \hline
+F-01 & Đăng nhập Google và quản lý phiên & auth & Must & BR-013 \\ \hline
+F-02 & Phân quyền theo vai trò và phân công dự án & auth, project & Must & BR-013 \\ \hline
+F-03 & Quản lý dự án và đầu vào thiết kế & project & Must & BR-001 \\ \hline
+F-04 & Danh mục tham chiếu (loài, thông số, thiết bị, mẫu thiết kế) & catalog & Must & BR-002 \\ \hline
+F-05 & Tính toán kỹ thuật & calculation & Must & BR-003 \\ \hline
+F-06 & Chọn thiết bị và chuỗi xử lý & calculation, catalog & Must & BR-004 \\ \hline
+F-07 & Không gian thiết kế 2D/3D & web, project & Must & BR-005 \\ \hline
+F-08 & Khối lượng và chi phí ước tính & finance, project & Must & BR-006 \\ \hline
+F-09 & So sánh phương án thiết kế & project, finance & Should & BR-007 \\ \hline
+F-10 & Kiểm tra thiết kế theo quy tắc & verification & Should & BR-008 \\ \hline
+F-11 & Giải thích hỗ trợ bởi AI & verification & Should & BR-008 \\ \hline
+F-12 & Phiên bản thiết kế và nhất quán dữ liệu & project & Must & BR-009 \\ \hline
+F-13 & Phối hợp: giao việc, nộp, xem xét, phê duyệt & project & Should & BR-010 \\ \hline
+F-14 & Phản hồi và phê duyệt của khách hàng & project & Should & BR-011 \\ \hline
+F-15 & Xuất tài liệu đề xuất & project, finance & Must & BR-012 \\ \hline
+F-16 & Ứng dụng di động & mobile & Should & BR-014 \\ \hline
+F-17 & Quản trị: tồn kho và tổng hợp doanh thu & inventory, finance & Could & BR-015 \\ \hline
+F-18 & Thông báo phạm vi và giới hạn hỗ trợ & web, mobile & Must & BR-016 \\ \hline
+\end{tabularx}
+\end{table}
+
+Thành phần dự kiến theo các dịch vụ backend nêu trong đề xuất; việc phân chia chính thức thuộc SAD.
+
+\subsection{Nhóm người dùng}
+\begin{table}[H]
+\caption{Nhóm người dùng}\label{tab:srs-users}
+\begin{tabularx}{\linewidth}{|L{3.2cm}|L{3.8cm}|Y|}
+\hline
+\hrow \hc{Vai trò} & \hc{Mô tả} & \hc{Quyền chính} \\ \hline
+Quản trị viên & Quản trị hệ thống và dữ liệu vận hành & Quản lý hồ sơ tồn kho thiết bị; xem tổng hợp bán hàng và doanh thu cơ bản; gán vai trò$^{\dagger}$ \\ \hline
+Trưởng nhóm thiết kế & Điều phối công việc thiết kế & Giao nhiệm vụ; theo dõi tiến độ; xem xét thiết kế đã nộp; phê duyệt đề xuất gửi khách hàng \\ \hline
+Nhà thiết kế & Xây dựng phương án thiết kế & Tạo và chỉnh sửa dự án được phân công; tính toán; chọn thiết bị; bố trí 2D/3D; kiểm tra; nộp thiết kế \\ \hline
+Khách hàng & Người nhận đề xuất & Xem tóm tắt dự án, bản xem trước bố trí, các mốc và đề xuất; gửi phản hồi; ghi nhận phê duyệt \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Môi trường vận hành}
+Ứng dụng web chạy trên trình duyệt; ứng dụng di động xây dựng bằng Flutter; backend triển khai theo hướng dẫn triển khai của dự án.
+
+\todo{Trình duyệt, thiết bị và nền tảng di động mục tiêu; môi trường triển khai (Q-14, Q-16, Q-19).}
+
+\subsection{Ràng buộc, giả định, phụ thuộc}
+Kế thừa từ BRD (mục \ref{sec:assumptions} của BRD) và bổ sung:
+
+\begin{itemize}
+  \item Thời gian thực hiện 14 tuần theo lịch đồ án; phát triển lặp theo Agile/Scrum.
+  \item Chỉ hỗ trợ các loài nuôi, loại thiết bị, mô hình tính toán và thao tác bố trí thuộc phạm vi demo.
+  \item Dữ liệu quan hệ lưu trong PostgreSQL; siêu dữ liệu linh hoạt và nhật ký hoạt động có thể lưu trong MongoDB.
+  \item Giải thích của AI không thay thế bộ tính toán.
+\end{itemize}

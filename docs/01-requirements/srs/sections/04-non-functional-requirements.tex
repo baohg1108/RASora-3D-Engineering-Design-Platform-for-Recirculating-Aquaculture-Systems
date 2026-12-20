@@ -1,0 +1,63 @@
+\section{Yêu cầu phi chức năng}\label{sec:nonfunctional}
+% NFR phải có con số đo được; không dùng từ như "nhanh", "dễ dùng".
+
+Các ngưỡng định lượng còn thiếu (ghi \todo{}) phải được xác lập trong giai đoạn phân tích yêu cầu (Q-02, Q-06, Q-16).
+
+\subsection{Tính đúng đắn và truy vết của tính toán}
+\begin{reqtable}{Yêu cầu phi chức năng: tính đúng đắn và truy vết của tính toán}{tab:nfr-correctness}
+NFR-001 & Các phép tính kỹ thuật phải dùng phương trình có tài liệu, đơn vị tường minh và giả định được nêu rõ. & Must & BR-003 \\ \hline
+NFR-002 & Kết quả tính toán phải được kiểm tra với các tính toán tham chiếu theo dung sai chấp nhận định trước (dung sai: \todo{}). & Must & BR-003 \\ \hline
+NFR-003 & Nguồn mô hình, giả định và giới hạn áp dụng của từng mô hình tính toán phải được ghi thành tài liệu. & Must & BR-003 \\ \hline
+\end{reqtable}
+
+\subsection{Nhất quán dữ liệu}
+\begin{reqtable}{Yêu cầu phi chức năng: nhất quán dữ liệu}{tab:nfr-consistency}
+NFR-004 & Phiên bản dự án phải bảo toàn mối quan hệ giữa đầu vào thiết kế, kết quả tính toán, thiết bị đã chọn, bố trí và bảng khối lượng. & Must & BR-009 \\ \hline
+NFR-005 & Các thay đổi ảnh hưởng đến kết quả phụ thuộc phải được xác định trước khi đề xuất được phát hành. & Must & BR-009 \\ \hline
+\end{reqtable}
+
+\subsection{Bảo mật}
+\begin{reqtable}{Yêu cầu phi chức năng: bảo mật}{tab:nfr-security}
+NFR-006 & Hệ thống phải thực thi phân quyền ở phía máy chủ và kiểm tra quyền sở hữu dự án. & Must & BR-013 \\ \hline
+NFR-007 & Xác thực phải dùng cơ chế quản lý phiên an toàn. & Must & BR-013 \\ \hline
+NFR-008 & Mọi trao đổi dữ liệu phải được mã hóa khi truyền. & Must & BR-013 \\ \hline
+NFR-009 & Hệ thống phải có biện pháp bảo vệ phù hợp trước các lỗ hổng web phổ biến$^{\dagger}$. & Must & BR-013 \\ \hline
+\end{reqtable}
+
+\subsection{Hiệu năng}
+\begin{reqtable}{Yêu cầu phi chức năng: hiệu năng}{tab:nfr-performance}
+NFR-010 & Thời gian phản hồi của tính toán phải được đánh giá trên các dự án tham chiếu đã xác định; ngưỡng chấp nhận: \todo{}. & Should & BR-003 \\ \hline
+NFR-011 & Hiệu năng không gian thiết kế 3D phải được đánh giá theo độ phức tạp mô hình và thiết bị thử đã xác định; ngưỡng chấp nhận: \todo{}. & Should & BR-005 \\ \hline
+NFR-012 & Các ngưỡng chấp nhận hiệu năng phải được thiết lập trong giai đoạn phân tích yêu cầu. & Must & BR-003, BR-005 \\ \hline
+\end{reqtable}
+
+\subsection{Khả năng sử dụng}
+\begin{reqtable}{Yêu cầu phi chức năng: khả năng sử dụng}{tab:nfr-usability}
+NFR-013 & Giao diện phải hiển thị rõ đơn vị đo, thông báo kiểm tra dữ liệu, thông tin thiết bị và trạng thái thiết kế. & Must & BR-003, BR-004 \\ \hline
+NFR-014 & Giao diện di động phải hỗ trợ các luồng xem xét và quản lý phù hợp với màn hình nhỏ. & Should & BR-014 \\ \hline
+\end{reqtable}
+
+\subsection{Độ tin cậy và khả năng phục hồi}
+\begin{reqtable}{Yêu cầu phi chức năng: độ tin cậy và khả năng phục hồi}{tab:nfr-reliability}
+NFR-015 & Hệ thống phải lưu trữ dự án bền vững. & Must & BR-009 \\ \hline
+NFR-016 & Các phiên bản thiết kế phải có thể phục hồi. & Must & BR-009 \\ \hline
+NFR-017 & Phải có quy trình sao lưu cơ sở dữ liệu. & Must & BR-009 \\ \hline
+NFR-018 & Hệ thống phải xử lý rõ ràng các tính toán thất bại hoặc yêu cầu bị gián đoạn. & Must & BR-003 \\ \hline
+\end{reqtable}
+
+\subsection{Khả năng bảo trì}
+\begin{reqtable}{Yêu cầu phi chức năng: khả năng bảo trì}{tab:nfr-maintainability}
+NFR-019 & Logic tính toán, dữ liệu thiết bị, quy tắc kiểm tra và các thành phần hiển thị phải được tách riêng để hỗ trợ kiểm thử và cập nhật về sau. & Should & BR-003, BR-008 \\ \hline
+\end{reqtable}
+
+\subsection{Phạm vi và giới hạn}
+\begin{reqtable}{Yêu cầu phi chức năng: phạm vi và giới hạn}{tab:nfr-scope}
+NFR-020 & Hệ thống phải nêu rõ các loài, loại thiết bị, mô hình tính toán và thao tác bố trí được hỗ trợ. & Must & BR-016 \\ \hline
+NFR-021 & Thiết kế sinh ra chỉ phục vụ giai đoạn sơ bộ và lập đề xuất; phải được thẩm định chuyên môn trước khi thi công. & Must & BR-016 \\ \hline
+\end{reqtable}
+
+\subsection{Khả năng tương thích}
+\begin{reqtable}{Yêu cầu phi chức năng: khả năng tương thích}{tab:nfr-compat}
+NFR-022 & Trình duyệt và thiết bị mục tiêu cho ứng dụng web và không gian 3D: \todo{}. & Should & BR-005 \\ \hline
+NFR-023 & Nền tảng di động mục tiêu của ứng dụng Flutter: \todo{}. & Should & BR-014 \\ \hline
+\end{reqtable}

@@ -1,0 +1,40 @@
+% KHI SỬA NỘI DUNG TÀI LIỆU, TRONG CÙNG PR PHẢI LÀM 3 VIỆC:
+%   1. Tăng \DocVersion           (ví dụ 0.1.0 -> 0.2.0)
+%   2. Thêm 1 dòng \AddRevision   (xuống CUỐI danh sách, không sửa dòng cũ)
+%   3. Đổi \DocStatus nếu trạng thái thay đổi (chưa cần thiết)
+%
+% TĂNG SỐ NÀO?  (dạng MAJOR.MINOR.PATCH)
+%   PATCH  x.y.Z  sửa chính tả, diễn đạt, làm rõ (không đổi ý nghĩa)   0.2.0 -> 0.2.1
+%   MINOR  x.Y.0  thêm hoặc đổi yêu cầu, thêm chương                  0.2.1 -> 0.3.0
+%   MAJOR  X.0.0  đổi phạm vi hoặc cấu trúc lớn; bản duyệt đầu tiên   0.3.0 -> 1.0.0
+%   (nhiều thay đổi cùng lúc: tăng theo mức CAO nhất, số thấp hơn về 0)
+%
+% TRẠNG THÁI \DocStatus (chỉ ghi 1 trong 3):
+%   Draft     đang viết, version 0.x.y
+%   Review    viết xong, chờ người khác góp ý
+%   Approved  người phê duyệt đã đồng ý, version 1.0.0 trở lên
+%             (KHÔNG tự ghi Approved khi chưa được duyệt)
+%
+% LƯU Ý:
+%   - \DocVersion PHẢI trùng version của dòng \AddRevision CUỐI.
+%     Lệch nhau thì biên dịch BÁO LỖI.
+%   - \DocOwner chỉ đổi khi bàn giao trách nhiệm.
+%     Người mới đóng góp thì thêm tên vào \DocAuthors.
+%   - Mã Jira ghi đúng như hiển thị, ví dụ RAS-7 (không viết RAS-007).
+% ============================================================
+
+\DocID{RAS.SRS.01}
+\DocTitle{Đặc tả yêu cầu phần mềm}
+\DocSubtitle{Software Requirements Specification}
+\DocVersion{0.1.0}               %
+\DocStatus{Draft}              % Draft | Review | Approved
+\DocOwner{Hoàng Gia Bảo}
+\DocAuthors{Hoàng Gia Bảo}       % 
+\DocReviewer{Hoàng Gia Bảo, Văn Ngọc Phương}
+\DocApprover{Nguyễn Văn Chiến}
+
+\AddRevision{0.1.0}{2026-12-20}{Hoàng Gia Bảo}{Initialize framework document}{RAS-6}
+
+
+
+

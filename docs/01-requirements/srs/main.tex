@@ -1,0 +1,23 @@
+% SRS - Software Requirements Specification
+% Build:  latexmk -xelatex main.tex
+% File này chỉ ghép tài liệu. Nội dung viết trong sections/, thông tin quản lý ở meta.tex.
+
+\newcommand{\sharedpath}{../../_shared}
+\documentclass{\sharedpath/rasora}
+
+\input{meta}
+\begin{document}
+\MakeFrontMatter
+
+\input{sections/01-introduction}
+\input{sections/02-overall-description}
+\input{sections/03-functional-requirements}
+\input{sections/04-non-functional-requirements}
+\input{sections/05-interface-requirements}
+\input{sections/06-data-requirements}
+
+\appendix
+\input{sections/appendix-a-traceability}
+\input{sections/appendix-b-open-questions}
+
+\end{document}
