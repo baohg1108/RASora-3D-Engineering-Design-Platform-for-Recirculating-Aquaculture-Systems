@@ -1,0 +1,128 @@
+\section{Yêu cầu chức năng}\label{sec:functional}
+% Viết chi tiết cho sprint sắp làm, các sprint sau giữ mức yêu cầu.
+% Khối chi tiết (sao chép khi cần):
+%   \begin{specblock}{FR-xxx}{Tên}
+%     \frrow{Mô tả}{...} \frrow{Actor}{...} \frrow{Tiền điều kiện}{...}
+%     \frrow{Luồng chính}{...} \frrow{Luồng ngoại lệ}{...} \frrow{Truy vết}{BR-xxx}
+%   \end{specblock}
+
+Các yêu cầu được nhóm theo mô-đun. Cột Truy vết ghi yêu cầu kinh doanh (BR) và tính năng (F). Đặc tả chi tiết (tiền điều kiện, luồng chính, luồng ngoại lệ, quy tắc nghiệp vụ) được viết dần theo sprint bằng khối \texttt{specblock} ngay dưới bảng của mô-đun tương ứng.
+
+\subsection{Tài khoản và phân quyền}
+\begin{reqtable}{Yêu cầu chức năng: tài khoản và phân quyền}{tab:fr-auth}
+FR-001 & Hệ thống phải cho phép người dùng đăng nhập bằng tài khoản Google. & Must & BR-013; F-01 \\ \hline
+FR-002 & Hệ thống phải tạo, duy trì, hết hạn và kết thúc phiên đăng nhập của người dùng. & Must & BR-013; F-01 \\ \hline
+FR-003 & Hệ thống phải gán mỗi người dùng một vai trò: Quản trị viên, Trưởng nhóm thiết kế, Nhà thiết kế hoặc Khách hàng. & Must & BR-013; F-02 \\ \hline
+FR-004 & Hệ thống phải giới hạn quyền truy cập và chỉnh sửa dự án theo vai trò và phân công dự án của người dùng. & Must & BR-013; F-02 \\ \hline
+FR-005 & Quản trị viên phải gán hoặc thay đổi vai trò của người dùng.$^{\dagger}$ & Must & BR-013; F-02 \\ \hline
+\end{reqtable}
+
+\subsection{Dự án và đầu vào thiết kế}
+\begin{reqtable}{Yêu cầu chức năng: dự án và đầu vào thiết kế}{tab:fr-project}
+FR-006 & Hệ thống phải cho phép tạo dự án thiết kế mới. & Must & BR-001; F-03 \\ \hline
+FR-007 & Hệ thống phải cho phép cập nhật thông tin dự án. & Must & BR-001; F-03 \\ \hline
+FR-008 & Hệ thống phải cho phép lưu trữ (archive) dự án. & Must & BR-001; F-03 \\ \hline
+FR-009 & Hệ thống phải cho phép tìm kiếm dự án. & Must & BR-001; F-03 \\ \hline
+FR-010 & Hệ thống phải cho phép nhập và chỉnh sửa đầu vào dự án: kích thước mặt bằng, loài nuôi, mục tiêu sản xuất, điều kiện chất lượng nước và ngân sách. & Must & BR-001; F-03 \\ \hline
+\end{reqtable}
+
+\subsection{Danh mục tham chiếu}
+\begin{reqtable}{Yêu cầu chức năng: danh mục tham chiếu}{tab:fr-catalog}
+FR-011 & Hệ thống phải quản lý hồ sơ loài nuôi và các thông số tính toán trong danh mục tham chiếu dùng chung. & Must & BR-002; F-04 \\ \hline
+FR-012 & Hệ thống phải quản lý danh mục thiết bị cùng thông số kỹ thuật. & Must & BR-002; F-04 \\ \hline
+FR-013 & Hệ thống phải quản lý các thông số tham chiếu dùng cho tính toán. & Must & BR-002; F-04 \\ \hline
+FR-014 & Hệ thống phải quản lý các mẫu thiết kế có thể tái sử dụng. & Must & BR-002; F-04 \\ \hline
+\end{reqtable}
+
+\subsection{Tính toán kỹ thuật}
+\begin{reqtable}{Yêu cầu chức năng: tính toán kỹ thuật}{tab:fr-calc}
+FR-015 & Hệ thống phải tính các thông số cân bằng nước được hỗ trợ. & Must & BR-003; F-05 \\ \hline
+FR-016 & Hệ thống phải tính tải xử lý nước được hỗ trợ. & Must & BR-003; F-05 \\ \hline
+FR-017 & Hệ thống phải tính các thông số lọc sinh học được hỗ trợ. & Must & BR-003; F-05 \\ \hline
+FR-018 & Hệ thống phải tính lưu lượng thiết kế và tổn thất cột áp thủy lực được hỗ trợ. & Must & BR-003; F-05 \\ \hline
+FR-019 & Hệ thống phải tính các thông số phục vụ chọn bơm được hỗ trợ. & Must & BR-003; F-05 \\ \hline
+FR-020 & Hệ thống phải kiểm tra tính đầy đủ của đầu vào bắt buộc và đơn vị đo trước khi thực hiện tính toán. & Must & BR-003; F-05 \\ \hline
+FR-021 & Hệ thống phải hiển thị giả định, kết quả trung gian và công suất thiết bị được chọn. & Must & BR-003; F-05 \\ \hline
+FR-022 & Hệ thống phải tính lại các kết quả bị ảnh hưởng khi đầu vào thiết kế liên quan thay đổi. & Must & BR-003; F-05 \\ \hline
+FR-023 & Hệ thống phải lưu mỗi kết quả tính toán cùng giá trị đầu vào, đơn vị, giả định và tham chiếu mô hình. & Must & BR-003; F-05 \\ \hline
+\end{reqtable}
+
+\subsection{Chọn thiết bị và chuỗi xử lý}
+\begin{reqtable}{Yêu cầu chức năng: chọn thiết bị và chuỗi xử lý}{tab:fr-equipment}
+FR-024 & Hệ thống phải cho phép chọn bể, bộ lọc, bơm và các thành phần khác được hỗ trợ từ danh mục thiết bị. & Must & BR-004; F-06 \\ \hline
+FR-025 & Hệ thống phải cho phép tổ chức các thành phần thành chuỗi xử lý (treatment process train). & Must & BR-004; F-06 \\ \hline
+FR-026 & Hệ thống phải đối chiếu công suất thiết bị đã chọn với yêu cầu đã tính và báo cáo thiết bị không tương thích. & Must & BR-004; F-06 \\ \hline
+\end{reqtable}
+
+\subsection{Thiết kế mặt bằng 2D/3D}
+\begin{reqtable}{Yêu cầu chức năng: thiết kế mặt bằng 2d/3d}{tab:fr-layout}
+FR-027 & Hệ thống phải cho phép đặt mô hình thiết bị được hỗ trợ lên mặt bằng của dự án. & Must & BR-005; F-07 \\ \hline
+FR-028 & Hệ thống phải cho phép di chuyển và xoay thiết bị trên mặt bằng. & Must & BR-005; F-07 \\ \hline
+FR-029 & Hệ thống phải biểu diễn kết nối giữa các thiết bị và các kiểu bố trí đường ống được hỗ trợ. & Must & BR-005; F-07 \\ \hline
+FR-030 & Hệ thống phải hiển thị kích thước thiết bị và quan hệ không gian giữa các thiết bị. & Must & BR-005; F-07 \\ \hline
+FR-031 & Hệ thống phải phát hiện xung đột không gian cơ bản: thiết bị chồng lấn nhau và thiết bị nằm ngoài ranh giới mặt bằng. & Must & BR-005; F-07 \\ \hline
+FR-032 & Hệ thống phải lưu và truy xuất bố trí gắn với từng phiên bản thiết kế của dự án. & Must & BR-009; F-12 \\ \hline
+FR-033 & Hệ thống phải cho phép xem cùng một bố trí ở chế độ 2D và 3D.$^{\dagger}$ & Must & BR-005; F-07 \\ \hline
+\end{reqtable}
+
+\subsection{Khối lượng, chi phí và so sánh phương án}
+\begin{reqtable}{Yêu cầu chức năng: khối lượng, chi phí và so sánh phương án}{tab:fr-cost}
+FR-034 & Hệ thống phải tạo bảng khối lượng thiết bị từ các thành phần đã chọn. & Must & BR-006; F-08 \\ \hline
+FR-035 & Hệ thống phải ước tính chi phí thiết bị từ các thành phần đã chọn. & Must & BR-006; F-08 \\ \hline
+FR-036 & Hệ thống phải cho phép so sánh các phương án thiết kế theo cùng một bộ tiêu chí kỹ thuật và tài chính. & Should & BR-007; F-09 \\ \hline
+FR-037 & Phần so sánh phương án phải nêu thông số kỹ thuật, yêu cầu không gian và chi phí đầu tư ước tính. & Should & BR-007; F-09 \\ \hline
+\end{reqtable}
+
+\subsection{Phiên bản thiết kế và nhất quán dữ liệu}
+\begin{reqtable}{Yêu cầu chức năng: phiên bản thiết kế và nhất quán dữ liệu}{tab:fr-version}
+FR-038 & Hệ thống phải quản lý phiên bản thiết kế của dự án, mỗi phiên bản gắn đầu vào, kết quả tính toán, thiết bị đã chọn, bố trí và bảng khối lượng. & Must & BR-009; F-12 \\ \hline
+FR-039 & Hệ thống phải cho phép khôi phục một phiên bản thiết kế đã lưu. & Must & BR-009; F-12 \\ \hline
+FR-040 & Hệ thống phải xác định các kết quả phụ thuộc bị ảnh hưởng bởi một thay đổi trước khi đề xuất được phát hành. & Must & BR-009; F-12 \\ \hline
+\end{reqtable}
+
+\subsection{Kiểm tra thiết kế và hỗ trợ AI}
+\begin{reqtable}{Yêu cầu chức năng: kiểm tra thiết kế và hỗ trợ ai}{tab:fr-verify}
+FR-041 & Hệ thống phải chạy các kiểm tra nhất quán theo quy tắc kỹ thuật tường minh để phát hiện đầu vào còn thiếu, công suất không tương thích và cấu hình không nhất quán. & Should & BR-008; F-10 \\ \hline
+FR-042 & Hệ thống phải hiển thị từng vấn đề phát hiện được cùng thành phần hoặc thông số bị ảnh hưởng. & Should & BR-008; F-10 \\ \hline
+FR-043 & Hệ thống phải cung cấp giải thích hỗ trợ bởi AI dựa trên dữ liệu dự án và kết quả kiểm tra, kèm gợi ý các hạng mục để nhà thiết kế xem xét. & Should & BR-008; F-11 \\ \hline
+FR-044 & Hệ thống phải bảo đảm giải thích của AI không thay thế và không thay đổi kết quả của bộ tính toán. & Should & BR-008; F-11 \\ \hline
+\end{reqtable}
+
+\subsection{Phối hợp, xem xét và phê duyệt}
+\begin{reqtable}{Yêu cầu chức năng: phối hợp, xem xét và phê duyệt}{tab:fr-collab}
+FR-045 & Trưởng nhóm thiết kế phải giao nhiệm vụ thiết kế cho nhà thiết kế. & Should & BR-010; F-13 \\ \hline
+FR-046 & Nhà thiết kế phải nộp phiên bản thiết kế để xem xét. & Should & BR-010; F-13 \\ \hline
+FR-047 & Trưởng nhóm thiết kế phải xem xét phiên bản đã nộp và gửi phản hồi. & Should & BR-010; F-13 \\ \hline
+FR-048 & Hệ thống phải theo dõi các phiên bản thiết kế và trạng thái xem xét của chúng. & Should & BR-010; F-13 \\ \hline
+FR-049 & Trưởng nhóm thiết kế phải phê duyệt đề xuất để chuyển cho khách hàng xem xét. & Should & BR-010; F-13 \\ \hline
+FR-050 & Khách hàng phải xem được bố trí của đề xuất được phát hành cho mình. & Should & BR-011; F-14 \\ \hline
+FR-051 & Khách hàng phải gửi được phản hồi về đề xuất. & Should & BR-011; F-14 \\ \hline
+FR-052 & Hệ thống phải ghi nhận việc khách hàng phê duyệt đề xuất. & Should & BR-011; F-14 \\ \hline
+\end{reqtable}
+
+\subsection{Tài liệu đề xuất}
+\begin{reqtable}{Yêu cầu chức năng: tài liệu đề xuất}{tab:fr-proposal}
+FR-053 & Hệ thống phải xuất tài liệu đề xuất gồm đầu vào dự án, tóm tắt tính toán, bố trí, thông số thiết bị và ước tính chi phí. & Must & BR-012; F-15 \\ \hline
+FR-054 & Tài liệu đề xuất phải khớp với phiên bản thiết kế được xuất. & Must & BR-012; F-15 \\ \hline
+FR-055 & Tài liệu đề xuất phải nêu phạm vi hỗ trợ của hệ thống và lưu ý rằng thiết kế cần thẩm định chuyên môn trước khi thi công. & Must & BR-016; F-18 \\ \hline
+\end{reqtable}
+
+\subsection{Ứng dụng di động}
+\begin{reqtable}{Yêu cầu chức năng: ứng dụng di động}{tab:fr-mobile}
+FR-056 & Trưởng nhóm thiết kế phải theo dõi được tiến độ các dự án trên ứng dụng di động. & Should & BR-014; F-16 \\ \hline
+FR-057 & Trưởng nhóm thiết kế phải giao được nhiệm vụ trên ứng dụng di động. & Should & BR-014; F-16 \\ \hline
+FR-058 & Trưởng nhóm thiết kế phải xem xét được các thiết kế đã nộp trên ứng dụng di động. & Should & BR-014; F-16 \\ \hline
+FR-059 & Khách hàng phải xem được trên ứng dụng di động: tóm tắt dự án, bản xem trước bố trí được hỗ trợ, các mốc và đề xuất. & Should & BR-014; F-16 \\ \hline
+\end{reqtable}
+
+\subsection{Quản trị}
+\begin{reqtable}{Yêu cầu chức năng: quản trị}{tab:fr-admin}
+FR-060 & Quản trị viên phải quản lý được hồ sơ tồn kho thiết bị. & Could & BR-015; F-17 \\ \hline
+FR-061 & Quản trị viên phải xem được tổng hợp bán hàng và doanh thu cơ bản. & Could & BR-015; F-17 \\ \hline
+\end{reqtable}
+
+\subsection{Phạm vi và giới hạn hỗ trợ}
+\begin{reqtable}{Yêu cầu chức năng: phạm vi và giới hạn hỗ trợ}{tab:fr-scope}
+FR-062 & Hệ thống phải hiển thị rõ các loài nuôi, loại thiết bị, mô hình tính toán và thao tác bố trí được hỗ trợ. & Must & BR-016; F-18 \\ \hline
+FR-063 & Hệ thống phải hiển thị lưu ý rằng kết quả thiết kế phục vụ giai đoạn sơ bộ và lập đề xuất, cần thẩm định chuyên môn trước khi thi công. & Must & BR-016; F-18 \\ \hline
+\end{reqtable}

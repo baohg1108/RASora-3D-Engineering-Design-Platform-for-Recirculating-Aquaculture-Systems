@@ -1,0 +1,35 @@
+\section{Yêu cầu dữ liệu}\label{sec:data}
+% Mô hình dữ liệu chi tiết (ERD, từ điển dữ liệu) nằm ở Database Design; mục này chỉ nêu yêu cầu về dữ liệu.
+
+\subsection{Nhóm dữ liệu chính}
+\begin{table}[H]
+\caption{Nhóm dữ liệu chính}\label{tab:data-entities}
+\begin{tabularx}{\linewidth}{|Y|L{3cm}|L{3cm}|}
+\hline
+\hrow \hc{Nhóm dữ liệu} & \hc{Thành phần sở hữu dự kiến} & \hc{Lưu trữ dự kiến} \\ \hline
+Người dùng và vai trò & auth & \todo{} \\ \hline
+Dự án và đầu vào thiết kế & project & PostgreSQL \\ \hline
+Phiên bản thiết kế & project & PostgreSQL \\ \hline
+Hồ sơ loài và thông số tham chiếu & catalog & PostgreSQL \\ \hline
+Danh mục và thông số thiết bị & catalog & PostgreSQL \\ \hline
+Kết quả tính toán (đầu vào, đơn vị, giả định, tham chiếu mô hình) & calculation & PostgreSQL \\ \hline
+Bố trí 2D/3D theo phiên bản & project & \todo{} \\ \hline
+Khối lượng và chi phí ước tính & finance & PostgreSQL \\ \hline
+Tồn kho thiết bị & inventory & PostgreSQL \\ \hline
+Tổng hợp bán hàng và doanh thu & finance & PostgreSQL \\ \hline
+Nhiệm vụ, phản hồi, phê duyệt & project & \todo{} \\ \hline
+Siêu dữ liệu linh hoạt và nhật ký hoạt động & \todo{} & MongoDB \\ \hline
+\end{tabularx}
+\end{table}
+
+Thành phần sở hữu và nơi lưu trữ là dự kiến; chốt trong Database Design (RAS.DBD.01) và SAD.
+
+\subsection{Quy tắc dữ liệu}
+\begin{reqtable}{Yêu cầu dữ liệu}{tab:data-requirements}
+DR-001 & Dữ liệu quan hệ về dự án, thiết bị, kết quả tính toán, khối lượng và tài chính phải được lưu trong PostgreSQL. & Must & BR-009 \\ \hline
+DR-002 & Siêu dữ liệu linh hoạt và nhật ký hoạt động phù hợp có thể được lưu trong MongoDB. & Could & BR-009 \\ \hline
+DR-003 & Mỗi nhóm dữ liệu phải có thành phần sở hữu rõ ràng; thành phần khác truy cập qua giao diện đã định nghĩa. & Must & BR-009 \\ \hline
+DR-004 & Phiên bản dự án phải lưu mối quan hệ giữa đầu vào, kết quả tính toán, thiết bị, bố trí và bảng khối lượng. & Must & BR-009 \\ \hline
+DR-005 & Kết quả tính toán phải được lưu cùng giá trị đầu vào, đơn vị, giả định và tham chiếu mô hình. & Must & BR-003 \\ \hline
+DR-006 & Các phiên bản thiết kế đã lưu phải khôi phục được; cơ sở dữ liệu phải có quy trình sao lưu. & Must & BR-009 \\ \hline
+\end{reqtable}

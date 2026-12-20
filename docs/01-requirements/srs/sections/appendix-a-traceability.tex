@@ -1,0 +1,30 @@
+\section{Ma trận truy vết}\label{app:traceability}
+% Ma trận này sinh từ cùng nguồn dữ liệu với danh sách FR; khi sửa FR phải cập nhật lại.
+
+Mỗi yêu cầu kinh doanh có ít nhất một yêu cầu chức năng; mỗi yêu cầu chức năng truy vết về một yêu cầu kinh doanh qua tính năng.
+
+\begin{table}[H]
+\caption{Truy vết BR tới tính năng và yêu cầu chức năng}\label{tab:srs-traceability}
+\begin{tabularx}{\linewidth}{|L{1.7cm}|L{2.2cm}|Y|L{1.7cm}|}
+\hline
+\hrow \hc{BR} & \hc{Tính năng} & \hc{Yêu cầu chức năng (FR)} & \hc{Ưu tiên} \\ \hline
+BR-001 & F-03 & FR-006, FR-007, FR-008, FR-009, FR-010 & Must \\ \hline
+BR-002 & F-04 & FR-011, FR-012, FR-013, FR-014 & Must \\ \hline
+BR-003 & F-05 & FR-015, FR-016, FR-017, FR-018, FR-019, FR-020, FR-021, FR-022, FR-023 & Must \\ \hline
+BR-004 & F-06 & FR-024, FR-025, FR-026 & Must \\ \hline
+BR-005 & F-07 & FR-027, FR-028, FR-029, FR-030, FR-031, FR-033 & Must \\ \hline
+BR-006 & F-08 & FR-034, FR-035 & Must \\ \hline
+BR-007 & F-09 & FR-036, FR-037 & Should \\ \hline
+BR-008 & F-10, F-11 & FR-041, FR-042, FR-043, FR-044 & Should \\ \hline
+BR-009 & F-12 & FR-032, FR-038, FR-039, FR-040 & Must \\ \hline
+BR-010 & F-13 & FR-045, FR-046, FR-047, FR-048, FR-049 & Should \\ \hline
+BR-011 & F-14 & FR-050, FR-051, FR-052 & Should \\ \hline
+BR-012 & F-15 & FR-053, FR-054 & Must \\ \hline
+BR-013 & F-01, F-02 & FR-001, FR-002, FR-003, FR-004, FR-005 & Must \\ \hline
+BR-014 & F-16 & FR-056, FR-057, FR-058, FR-059 & Should \\ \hline
+BR-015 & F-17 & FR-060, FR-061 & Could \\ \hline
+BR-016 & F-18 & FR-055, FR-062, FR-063 & Must \\ \hline
+\end{tabularx}
+\end{table}
+
+Truy vết tới nhiệm vụ Jira (\texttt{RAS-x}) được bổ sung khi tạo ticket; truy vết NFR nằm ở cột Truy vết của từng bảng NFR.

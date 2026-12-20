@@ -1,0 +1,32 @@
+\section{Giới thiệu}\label{sec:introduction}
+
+\subsection{Mục đích}
+Tài liệu đặc tả yêu cầu phần mềm của hệ thống RASora, làm cơ sở cho thiết kế, lập trình và kiểm thử. Đối tượng đọc gồm nhóm phát triển, người kiểm thử, giảng viên hướng dẫn và hội đồng đánh giá.
+
+\subsection{Phạm vi sản phẩm}
+RASora là hệ thống hỗ trợ thiết kế hạ tầng và bố trí mặt bằng 3D cho hệ thống nuôi trồng thủy sản tuần hoàn (RAS). Hệ thống kết nối tính toán kỹ thuật, chọn thiết bị, bố trí 2D/3D, bảng khối lượng - chi phí và lập đề xuất, phục vụ nhà thiết kế, trưởng nhóm thiết kế, khách hàng và quản trị viên. Kết quả thiết kế chỉ phục vụ giai đoạn sơ bộ và lập đề xuất. Phạm vi chi tiết xem BRD (RAS.BRD.01), mục \ref{sec:scope} của BRD.
+
+\subsection{Định nghĩa, từ viết tắt}
+Thuật ngữ và từ viết tắt dùng thống nhất theo bảng thuật ngữ của dự án (\path{docs/00-governance/glossary.md}).
+
+\subsection{Tài liệu tham chiếu}
+\begin{table}[H]
+\caption{Tài liệu tham chiếu}\label{tab:srs-references}
+\begin{tabularx}{\linewidth}{|L{3cm}|Y|L{2cm}|}
+\hline
+\hrow \hc{Mã} & \hc{Tên tài liệu} & \hc{Phiên bản} \\ \hline
+RAS.BRD.01 & Tài liệu yêu cầu kinh doanh & \todo{} \\ \hline
+-- & Đề xuất đề tài RASora (capstone proposal) & \todo{} \\ \hline
+\todo{} & \todo{} & \todo{} \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Quy ước}
+\begin{itemize}
+  \item Mã yêu cầu: \texttt{FR-xxx} (chức năng), \texttt{NFR-xxx} (phi chức năng), \texttt{IF-xxx} (giao diện), \texttt{DR-xxx} (dữ liệu); \texttt{F-xx} là mã tính năng, \texttt{BR-xxx} là yêu cầu kinh doanh trong BRD.
+  \item Mỗi yêu cầu chỉ nêu một ý, viết bằng ``Hệ thống phải\ldots'' cho yêu cầu bắt buộc, và kiểm thử được.
+  \item Mọi yêu cầu truy vết về một yêu cầu kinh doanh (cột Truy vết).
+  \item Ưu tiên theo MoSCoW: Must, Should, Could, Won't; ưu tiên hiện là đề xuất ban đầu (Q-01).
+  \item Dấu $^{\dagger}$ đánh dấu yêu cầu được \textbf{bổ sung hoặc suy luận}, chưa ghi tường minh trong đề xuất đề tài, cần nhóm xác nhận.
+  \item Chỗ \todo{} là thông tin chưa có, theo dõi trong danh sách câu hỏi mở (phụ lục \ref{app:open-questions}).
+\end{itemize}
