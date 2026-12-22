@@ -1,0 +1,371 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RASora Event / Message Contract v1",
+  "description": "RAS-21 proposed internal event and background command contract. Topic names are logical routing keys; a message broker is not required.",
+  "type": "object",
+  "properties": {
+    "messageId": {
+      "$ref": "#/$defs/identifier"
+    },
+    "messageType": {
+      "enum": [
+        "DesignInputsUpdated",
+        "DesignVerificationRequested",
+        "AiExplanationRequested",
+        "ProposalGenerationRequested",
+        "ActivityRecorded"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "EVENT",
+        "COMMAND"
+      ]
+    },
+    "topic": {
+      "enum": [
+        "rasora.design.inputs.updated.v1",
+        "rasora.verification.requested.v1",
+        "rasora.ai.explanation.requested.v1",
+        "rasora.proposal.generation.requested.v1",
+        "rasora.activity.recorded.v1"
+      ]
+    },
+    "schemaVersion": {
+      "const": 1,
+      "type": "integer"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$",
+      "description": "RFC 3339 UTC timestamp; enable format validation."
+    },
+    "correlationId": {
+      "$ref": "#/$defs/identifier"
+    },
+    "idempotencyKey": {
+      "$ref": "#/$defs/identifier"
+    },
+    "projectId": {
+      "$ref": "#/$defs/identifier"
+    },
+    "designVersionId": {
+      "$ref": "#/$defs/identifier"
+    },
+    "inputRevision": {
+      "$ref": "#/$defs/identifier"
+    },
+    "actorId": {
+      "$ref": "#/$defs/identifier"
+    },
+    "jobId": {
+      "$ref": "#/$defs/identifier"
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "messageId",
+    "messageType",
+    "kind",
+    "topic",
+    "schemaVersion",
+    "createdAt",
+    "correlationId",
+    "idempotencyKey",
+    "projectId",
+    "designVersionId",
+    "inputRevision",
+    "actorId",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S+$",
+      "description": "Opaque non-empty identifier without whitespace; actual ID convention to be aligned with Data Design."
+    },
+    "DesignInputsUpdatedPayload": {
+      "type": "object",
+      "properties": {
+        "changedAreas": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "CULTURE",
+              "SITE",
+              "WATER_QUALITY",
+              "BUDGET",
+              "REFERENCE_DATA"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "changedAreas"
+      ],
+      "additionalProperties": false
+    },
+    "DesignVerificationRequestedPayload": {
+      "type": "object",
+      "properties": {
+        "ruleSetVersion": {
+          "$ref": "#/$defs/identifier"
+        }
+      },
+      "required": [
+        "ruleSetVersion"
+      ],
+      "additionalProperties": false
+    },
+    "AiExplanationRequestedPayload": {
+      "type": "object",
+      "properties": {
+        "verificationResultId": {
+          "$ref": "#/$defs/identifier"
+        }
+      },
+      "required": [
+        "verificationResultId"
+      ],
+      "additionalProperties": false
+    },
+    "ProposalGenerationRequestedPayload": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "PDF"
+        }
+      },
+      "required": [
+        "format"
+      ],
+      "additionalProperties": false
+    },
+    "ActivityRecordedPayload": {
+      "type": "object",
+      "properties": {
+        "activityType": {
+          "$ref": "#/$defs/identifier"
+        },
+        "resourceId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "outcome": {
+          "enum": [
+            "SUCCESS",
+            "FAILURE"
+          ]
+        }
+      },
+      "required": [
+        "activityType",
+        "resourceId",
+        "outcome"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "messageType": {
+          "const": "DesignInputsUpdated"
+        },
+        "kind": {
+          "const": "EVENT"
+        },
+        "topic": {
+          "const": "rasora.design.inputs.updated.v1"
+        },
+        "payload": {
+          "$ref": "#/$defs/DesignInputsUpdatedPayload"
+        }
+      },
+      "not": {
+        "required": [
+          "jobId"
+        ]
+      }
+    },
+    {
+      "properties": {
+        "messageType": {
+          "const": "DesignVerificationRequested"
+        },
+        "kind": {
+          "const": "COMMAND"
+        },
+        "topic": {
+          "const": "rasora.verification.requested.v1"
+        },
+        "payload": {
+          "$ref": "#/$defs/DesignVerificationRequestedPayload"
+        }
+      },
+      "required": [
+        "jobId"
+      ]
+    },
+    {
+      "properties": {
+        "messageType": {
+          "const": "AiExplanationRequested"
+        },
+        "kind": {
+          "const": "COMMAND"
+        },
+        "topic": {
+          "const": "rasora.ai.explanation.requested.v1"
+        },
+        "payload": {
+          "$ref": "#/$defs/AiExplanationRequestedPayload"
+        }
+      },
+      "required": [
+        "jobId"
+      ]
+    },
+    {
+      "properties": {
+        "messageType": {
+          "const": "ProposalGenerationRequested"
+        },
+        "kind": {
+          "const": "COMMAND"
+        },
+        "topic": {
+          "const": "rasora.proposal.generation.requested.v1"
+        },
+        "payload": {
+          "$ref": "#/$defs/ProposalGenerationRequestedPayload"
+        }
+      },
+      "required": [
+        "jobId"
+      ]
+    },
+    {
+      "properties": {
+        "messageType": {
+          "const": "ActivityRecorded"
+        },
+        "kind": {
+          "const": "EVENT"
+        },
+        "topic": {
+          "const": "rasora.activity.recorded.v1"
+        },
+        "payload": {
+          "$ref": "#/$defs/ActivityRecordedPayload"
+        }
+      },
+      "not": {
+        "required": [
+          "jobId"
+        ]
+      }
+    }
+  ],
+  "examples": [
+    {
+      "messageId": "msg-1001",
+      "messageType": "DesignInputsUpdated",
+      "kind": "EVENT",
+      "topic": "rasora.design.inputs.updated.v1",
+      "schemaVersion": 1,
+      "createdAt": "2026-12-22T09:00:00Z",
+      "correlationId": "req-1001",
+      "idempotencyKey": "rasora.design.inputs.updated.v1:msg-1001",
+      "projectId": "project-001",
+      "designVersionId": "version-003",
+      "inputRevision": "rev-007",
+      "actorId": "user-001",
+      "payload": {
+        "changedAreas": [
+          "CULTURE",
+          "WATER_QUALITY"
+        ]
+      }
+    },
+    {
+      "messageId": "msg-1002",
+      "messageType": "DesignVerificationRequested",
+      "kind": "COMMAND",
+      "topic": "rasora.verification.requested.v1",
+      "schemaVersion": 1,
+      "createdAt": "2026-12-22T09:00:00Z",
+      "correlationId": "req-1001",
+      "idempotencyKey": "rasora.verification.requested.v1:job-2002",
+      "projectId": "project-001",
+      "designVersionId": "version-003",
+      "inputRevision": "rev-007",
+      "actorId": "user-001",
+      "jobId": "job-2002",
+      "payload": {
+        "ruleSetVersion": "rules-1.0"
+      }
+    },
+    {
+      "messageId": "msg-1003",
+      "messageType": "AiExplanationRequested",
+      "kind": "COMMAND",
+      "topic": "rasora.ai.explanation.requested.v1",
+      "schemaVersion": 1,
+      "createdAt": "2026-12-22T09:00:00Z",
+      "correlationId": "req-1001",
+      "idempotencyKey": "rasora.ai.explanation.requested.v1:job-2003",
+      "projectId": "project-001",
+      "designVersionId": "version-003",
+      "inputRevision": "rev-007",
+      "actorId": "user-001",
+      "jobId": "job-2003",
+      "payload": {
+        "verificationResultId": "verification-001"
+      }
+    },
+    {
+      "messageId": "msg-1004",
+      "messageType": "ProposalGenerationRequested",
+      "kind": "COMMAND",
+      "topic": "rasora.proposal.generation.requested.v1",
+      "schemaVersion": 1,
+      "createdAt": "2026-12-22T09:00:00Z",
+      "correlationId": "req-1001",
+      "idempotencyKey": "proposal:job-2004",
+      "projectId": "project-001",
+      "designVersionId": "version-003",
+      "inputRevision": "rev-007",
+      "actorId": "user-001",
+      "jobId": "job-2004",
+      "payload": {
+        "format": "PDF"
+      }
+    },
+    {
+      "messageId": "msg-1005",
+      "messageType": "ActivityRecorded",
+      "kind": "EVENT",
+      "topic": "rasora.activity.recorded.v1",
+      "schemaVersion": 1,
+      "createdAt": "2026-12-22T09:00:00Z",
+      "correlationId": "req-1001",
+      "idempotencyKey": "rasora.activity.recorded.v1:msg-1005",
+      "projectId": "project-001",
+      "designVersionId": "version-003",
+      "inputRevision": "rev-007",
+      "actorId": "user-001",
+      "payload": {
+        "activityType": "PROPOSAL_GENERATED",
+        "resourceId": "proposal-001",
+        "outcome": "SUCCESS"
+      }
+    }
+  ]
+}
