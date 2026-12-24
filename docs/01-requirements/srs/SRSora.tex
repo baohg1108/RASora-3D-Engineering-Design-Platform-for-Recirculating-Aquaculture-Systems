@@ -1,0 +1,1038 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[a4paper, margin=2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[vietnamese, english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{vietnamese}
+\babelfont{rm}{Noto Sans}
+
+\usepackage{enumitem}
+\setlist[itemize]{label=-, topsep=4pt, itemsep=2pt}
+\setlist[enumerate]{topsep=4pt, itemsep=2pt}
+
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{primary}{HTML}{0F4C81}
+\definecolor{muted}{HTML}{475569}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    urlcolor=primary,
+    pdftitle={RASora Software Requirements Specification (SRS)},
+    pdfauthor={Van Ngoc Phuong, Hoang Gia Bao}
+}
+
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.25}
+
+\begin{document}
+
+% ==================== TITLE PAGE ====================
+\begin{titlepage}
+    \centering
+    \vspace*{1.5cm}
+    {\Large \textbf{TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI TP. HỒ CHÍ MINH}\\[0.2cm]
+    \large KHOA CÔNG NGHỆ THÔNG TIN\par}
+    \vspace{1.8cm}
+    \rule{\textwidth}{1.5pt}\\[0.5cm]
+    {\LARGE \textbf{\color{primary} SOFTWARE REQUIREMENTS SPECIFICATION}\\[0.4cm]
+    \Large \textbf{RASora -- 3D Infrastructure \& Layout Design Platform for Recirculating Aquaculture Systems}\par}
+    \vspace{0.3cm}
+    \rule{\textwidth}{1.5pt}
+    \vspace{1.5cm}
+
+    \begin{tabular}{p{5.5cm} p{10cm}}
+        \toprule
+        \textbf{Thuộc tính tài liệu} & \textbf{Giá trị / Chi tiết} \\
+        \midrule
+        ID tài liệu & RASORA-SRS-V2.0.0 \\
+        Tên dự án & RASora (3D Engineering Design Platform for RAS) \\
+        Chuẩn bị bởi & Văn Ngọc Phương, Hoàng Gia Bảo \\
+        Tổ chức & Khoa Công Nghệ Thông Tin - Trường ĐH Giao Thông Vận Tải Thành Phố Hồ Chí Minh \\
+        Trạng thái tài liệu & Draft \\
+        Ngày sửa cập nhật lần cuối & 2026-12-24 \\
+        \bottomrule
+    \end{tabular}
+
+    \vfill
+    {\large TP. Hồ Chí Minh, Tháng 12 năm 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ==================== SECTION 0 ====================
+\section*{0. Document Control -- Quản trị tài liệu}
+\addcontentsline{toc}{section}{0. Document Control -- Quản trị tài liệu}
+
+\subsection*{0.1. Thông tin tài liệu}
+\begin{longtable}{p{4.8cm} p{11.4cm}}
+\toprule
+\textbf{Thông tin} & \textbf{Chi tiết} \\
+\midrule
+\endhead
+Tên dự án & RASora -- Hệ thống thiết kế hạ tầng và bố trí mặt bằng 3D cho hệ thống tuần hoàn thủy sản \\
+Tên tiếng Anh & A 3D Facility Layout and Infrastructure Design System for Recirculating Aquaculture \\
+Mã tài liệu & RASORA-SRS-001 \\
+Loại tài liệu & Software Requirements Specification (SRS) \\
+Phiên bản & R2.0.0 \\
+Trạng thái & Draft \\
+Ngày tạo & 20/12/2026 \\
+Cập nhật lần cuối & 24/12/2026 \\
+Tác giả & Văn Ngọc Phương, Hoàng Gia Bảo \\
+Giảng viên hướng dẫn & ThS. Nguyễn Văn Chiến \\
+Đơn vị thực hiện & Khoa Công Nghệ Thông Tin - Trường ĐH Giao Thông Vận Tải Thành Phố Hồ Chí Minh \\
+\bottomrule
+\end{longtable}
+
+\subsection*{0.2. Lịch sử sửa đổi tài liệu}
+\begin{longtable}{p{2cm} p{2.5cm} p{4.2cm} p{7.1cm}}
+\toprule
+\textbf{Phiên bản} & \textbf{Ngày} & \textbf{Người thực hiện} & \textbf{Mô tả thay đổi} \\
+\midrule
+\endhead
+1.0.0 & 2026-12-20 & Hoàng Gia Bảo & Khởi tạo cấu trúc tài liệu SRS và hoàn thành các chương cơ bản theo khung. \\
+2.0.0 & 2026-12-24 & Văn Ngọc Phương, Hoàng Gia Bảo & Hoàn thành khung SRS chi tiết theo đề mục đã định sẵn. \\
+\bottomrule
+\end{longtable}
+
+\subsection*{0.3. Danh sách phê duyệt}
+Tài liệu này xác nhận sự thống nhất về phạm vi, yêu cầu chức năng và phi chức năng của hệ thống RASora trước khi triển khai các giai đoạn thiết kế kiến trúc và lập trình.
+
+\begin{longtable}{p{5cm} p{4.2cm} p{3.5cm} p{3cm}}
+\toprule
+\textbf{Vai trò} & \textbf{Họ và tên} & \textbf{Chữ ký / Xác nhận} & \textbf{Ngày phê duyệt} \\
+\midrule
+\endhead
+Giảng viên hướng dẫn & ThS. Nguyễn Văn Chiến & & 2026-12-27 \\
+Đại diện nhóm phát triển (BA / SA) & Văn Ngọc Phương & & \\
+Thành viên nhóm phát triển (Dev / QA) & Hoàng Gia Bảo & & \\
+\bottomrule
+\end{longtable}
+
+% ==================== SECTION 1 ====================
+\section{Giới thiệu}
+
+\subsection{Mục đích tài liệu}
+Tài liệu Đặc tả Yêu cầu Phần mềm (Software Requirements Specification -- SRS) này được biên soạn nhằm mô tả chi tiết và thống nhất các yêu cầu chức năng, yêu cầu phi chức năng, giao diện bên ngoài, cấu trúc dữ liệu, quy tắc nghiệp vụ và tiêu chí nghiệm thu của hệ thống RASora.
+
+Tài liệu đóng vai trò là cơ sở tham chiếu chính thức cho các nhóm đối tượng liên quan trong suốt vòng đời dự án:
+\begin{itemize}
+    \item \textbf{Giảng viên hướng dẫn:} Làm căn cứ rà soát phạm vi, tính hợp lý của bài toán kỹ thuật và nghiệm thu sản phẩm cuối kỳ.
+    \item \textbf{Nhóm phát triển (Backend, Web, Mobile):} Làm chuẩn đầu vào cho các giai đoạn thiết kế kiến trúc hệ thống (SAD), thiết kế chi tiết (DDD), thiết kế cơ sở dữ liệu và lập trình.
+    \item \textbf{Nhóm kiểm thử (QA/Tester):} Làm cơ sở xây dựng kế hoạch kiểm thử, kịch bản kiểm thử (Test Cases) và ma trận truy vết yêu cầu (RTM).
+    \item \textbf{Các bên liên quan về chuyên môn:} Đối chiếu phạm vi mô hình tính toán, sai số chấp nhận và các quy tắc nghiệp vụ của hệ thống RAS.
+\end{itemize}
+
+\subsection{Bối cảnh và lý do thực hiện dự án}
+Hiện nay, nhiều mô hình nuôi trồng thủy sản truyền thống tại Việt Nam vẫn phụ thuộc vào kinh nghiệm thủ công và điều kiện tự nhiên, dẫn đến khó kiểm soát chất lượng nước, dễ phát sinh dịch bệnh và làm suy giảm năng suất nuôi theo thời gian. Ngược lại, hệ thống nuôi trồng thủy sản tuần hoàn (Recirculating Aquaculture System -- RAS) mang lại giải pháp bền vững hơn khi giúp tiết kiệm đáng kể nguồn nước, kiểm soát chặt chẽ môi trường nuôi, từ đó nâng cao rõ rệt cả năng suất lẫn chất lượng thủy sản.
+
+Tuy nhiên, quá trình thiết kế một hệ thống RAS hoàn chỉnh có độ phức tạp cao, đòi hỏi sự phối hợp đồng bộ giữa các yếu tố sinh học, xử lý nước, tính toán thủy lực, lựa chọn thiết bị, bố trí mặt bằng và dự toán đầu tư. Trên thực tế, các công đoạn này thường được thực hiện rời rạc trên nhiều công cụ khác nhau như bảng tính, bản vẽ CAD, danh mục thiết bị và tài liệu báo giá độc lập. Khi một thông số đầu vào thay đổi như loài nuôi, sản lượng mục tiêu hay diện tích mặt bằng, dữ liệu giữa các khâu không được cập nhật nhất quán, dẫn đến sai lệch công suất thiết bị, thiếu sót khối lượng (BOQ), xung đột bố trí không gian và tốn nhiều thời gian chỉnh sửa. Bên cạnh đó, việc trao đổi giữa đội ngũ thiết kế và khách hàng qua các tài liệu kỹ thuật truyền thống khiến khách hàng khó hình dung phương án tổng thể, gặp trở ngại khi so sánh các giải pháp thay thế và kéo dài thời gian phê duyệt.
+
+Xuất phát từ những bất cập trên, dự án RASora được đề xuất nhằm xây dựng một nền tảng tích hợp hỗ trợ thiết kế hạ tầng và bố trí mặt bằng 3D cho hệ thống RAS. Hệ thống kết nối xuyên suốt từ khâu cấu hình đầu vào, tính toán kỹ thuật theo mô hình chuẩn hóa, lựa chọn thiết bị, thiết kế không gian 2D/3D trực quan đến tự động lập dự toán, so sánh phương án và xuất hồ sơ đề xuất. Đồng thời, RASora tích hợp cơ chế kiểm tra tính nhất quán dựa trên quy tắc kỹ thuật kết hợp AI hỗ trợ giải thích lỗi, cùng quy trình cộng tác, quản lý phiên bản và phê duyệt giữa các bên liên quan trên cả nền tảng Web và Mobile.
+
+Thông qua đó, RASora hướng đến việc chuẩn hóa quy trình thiết kế sơ bộ và lập hồ sơ đề xuất, đảm bảo tính nhất quán dữ liệu xuyên suốt vòng đời dự án, giảm thiểu sai sót kỹ thuật và giúp khách hàng dễ dàng đánh giá, lựa chọn phương án đầu tư phù hợp nhất với nhu cầu thực tế.
+
+\subsection{Phạm vi hệ thống}
+
+\subsubsection{Trong phạm vi}
+Hệ thống RASora được phát triển theo lộ trình 14 tuần với mục tiêu hỗ trợ thiết kế sơ bộ và lập hồ sơ đề xuất cho hệ thống nuôi trồng thủy sản tuần hoàn (RAS), bao gồm 3 thành phần sản phẩm chính:
+\begin{itemize}
+    \item \textbf{Ứng dụng Web (Next.js, TypeScript, Tailwind CSS, Three.js):}
+    \begin{itemize}
+        \item Quản lý tài khoản, phân quyền theo vai trò và quản trị danh mục dữ liệu tham chiếu (loài nuôi, thiết bị, thông số kỹ thuật, đơn giá, mô hình 2D/3D, mẫu thiết kế).
+        \item Tạo và quản lý dự án, nhập thông số đầu vào kèm kiểm tra hợp lệ và đơn vị đo.
+        \item Thực hiện bộ tính toán kỹ thuật RAS (sinh khối, thể tích bể, lượng thức ăn, tải chất thải, nhu cầu oxy, cân bằng nước, lưu lượng tuần hoàn, lọc sinh học, tổn thất cột áp và điểm làm việc máy bơm).
+        \item Lựa chọn thiết bị tương thích công suất, cấu hình chuỗi xử lý và bố trí mặt bằng 2D/3D kèm đường ống cơ bản, có phát hiện xung đột không gian (chồng lấn, vượt ranh giới).
+        \item Chạy bộ kiểm tra quy tắc xác định trước kết hợp dịch vụ AI giải thích lỗi và gợi ý xử lý cho người thiết kế.
+        \item Tự động bóc tách khối lượng (BOQ), dự toán chi phí, đối chiếu ngân sách, so sánh các phương án thiết kế thay thế và quản lý phiên bản.
+        \item Thực hiện luồng kiểm duyệt nội bộ, xuất hồ sơ đề xuất và ghi nhận phản hồi/phê duyệt từ khách hàng.
+    \end{itemize}
+    \item \textbf{Ứng dụng Di động (Flutter -- Hoãn sau v1):}
+    \begin{itemize}
+        \item Hỗ trợ Trưởng nhóm thiết kế theo dõi tiến độ dự án, phân công công việc và thực hiện kiểm duyệt nội bộ (dự kiến phát triển trong các giai đoạn sau v1).
+        \item Hỗ trợ Khách hàng xem tổng quan dự án, xem trước mặt bằng được hỗ trợ, theo dõi mốc tiến độ, xem hồ sơ đề xuất và gửi phản hồi/phê duyệt.
+        \item Hỗ trợ Quản trị viên tra cứu tồn kho thiết bị và xem thống kê bán hàng, doanh thu cơ bản.
+    \end{itemize}
+    \item \textbf{Hệ thống Backend (NestJS, PostgreSQL, MongoDB):}
+    \begin{itemize}
+        \item Cung cấp API có tài liệu, xác thực đăng nhập, phân quyền RBAC và kiểm soát quyền sở hữu dự án ở phía máy chủ.
+        \item Đóng gói bộ máy tính toán kỹ thuật có truy vết công thức/giả định, mô-đun kiểm tra quy tắc, tích hợp dịch vụ AI và lưu trữ bền vững theo từng phiên bản thiết kế.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Ngoài phạm vi}
+Để đảm bảo tính khả thi trong khuôn khổ đồ án và làm rõ ranh giới trách nhiệm chuyên môn, các nội dung sau không nằm trong phạm vi thực hiện của RASora:
+\begin{itemize}
+    \item Các phân hệ ERP đầy đủ như kế toán, quản lý mua sắm, vận chuyển kho bãi, thương mại điện tử hoặc thanh toán trực tuyến.
+    \item Tự động chứng nhận thiết kế đủ điều kiện thi công hoặc để AI tự ra quyết định kỹ thuật thay thế chuyên gia có thẩm quyền (mọi thiết kế chỉ mang tính sơ bộ và lập đề xuất, cần được kỹ sư chuyên môn xác nhận trước khi xây dựng).
+    \item Giám sát IoT, thu thập dữ liệu cảm biến thời gian thực hoặc điều khiển tự động thiết bị vật lý tại trang trại nuôi trồng.
+    \item Mô hình hóa CAD/BIM không giới hạn hoặc mô phỏng thủy lực chuyên sâu ngoài danh sách loài nuôi, loại thiết bị, mô hình tính toán và thao tác đường ống đã thống nhất trong phạm vi trình diễn.
+\end{itemize}
+
+\subsubsection{Tuyên bố giới hạn trách nhiệm kỹ thuật}
+Hệ thống RASora chỉ phục vụ mục đích hỗ trợ tính toán kỹ thuật sơ bộ, bố trí mặt bằng khái niệm 2D/3D và lập hồ sơ đề xuất cho hệ thống nuôi trồng thủy sản tuần hoàn (RAS) trong phạm vi các loài nuôi, thiết bị và mô hình toán học đã công bố. Mọi kết quả tính toán, bảng khối lượng (BOQ) và gợi ý từ dịch vụ AI chỉ mang tính chất tham khảo; toàn bộ hồ sơ thiết kế bắt buộc phải được kỹ sư chuyên môn có đủ năng lực thẩm định trước khi triển khai thi công thực tế.
+
+\subsection{Định nghĩa và từ viết tắt}
+\begin{longtable}{p{4cm} p{12.2cm}}
+\caption{Định nghĩa thuật ngữ và từ viết tắt}\\
+\toprule
+\textbf{Thuật ngữ / Từ viết tắt} & \textbf{Định nghĩa} \\
+\midrule
+\endhead
+RAS & Recirculating Aquaculture System -- Hệ thống nuôi trồng thủy sản tuần hoàn. \\
+SRS & Software Requirements Specification -- Tài liệu đặc tả yêu cầu phần mềm. \\
+URD / SAD / DDD & User Requirements Document / Software Architecture Document / Detailed Design Document -- Các tài liệu phân tích và thiết kế phần mềm liên quan. \\
+BOQ & Bill of Quantities -- Bảng bóc tách khối lượng và dự toán chi phí thiết bị/vật tư. \\
+RBAC & Role-Based Access Control -- Cơ chế phân quyền truy cập dựa trên vai trò người dùng. \\
+Stale Data & Trạng thái dữ liệu phụ thuộc (kết quả tính toán, mặt bằng, BOQ) không còn cập nhật do thông số đầu vào hoặc cấu hình ở bước trước đã thay đổi. \\
+MoSCoW & Phương pháp phân loại mức độ ưu tiên yêu cầu gồm: Must (Bắt buộc), Should (Nên có), Could (Có thể có) và Won't (Không làm trong phạm vi hiện tại). \\
+TBD & To Be Determined -- Nội dung chưa chốt, cần các bên liên quan xác nhận bổ sung trước khi hoàn thiện đặc tả. \\
+ADM / HD / DES / CUS & Mã viết tắt 4 vai trò người dùng trong hệ thống: Administrator, Head Designer, Designer và Customer. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Tài liệu tham chiếu}
+\begin{itemize}
+    \item \texttt{RASora Capstone Project Proposal.pdf} -- Bản đề xuất đề tài tốt nghiệp dự án RASora (5 trang).
+    \item \texttt{UD.drawio.png} -- Sơ đồ quy trình nghiệp vụ tổng thể và ghi chú quy tắc đánh phiên bản thiết kế.
+    \item IEEE Std 830-1998 / ISO/IEC/IEEE 29148:2018 -- Tiêu chuẩn quốc tế về kỹ thuật yêu cầu và cấu trúc tài liệu đặc tả yêu cầu phần mềm (SRS).
+\end{itemize}
+
+\subsection{Cấu trúc tài liệu}
+Phần còn lại của tài liệu SRS được tổ chức thành các chương như sau:
+\begin{itemize}
+    \item \textbf{Chương 2 -- Mô tả tổng quan:} Trình bày tổng quan sản phẩm, kiến trúc hệ thống, các nhóm chức năng chính, đối tượng sử dụng, luồng nghiệp vụ tổng thể, môi trường hoạt động, ràng buộc và giả định/phụ thuộc.
+    \item \textbf{Chương 3 -- Đặc tả ca sử dụng:} Mô tả tác nhân, ma trận phân quyền, sơ đồ ca sử dụng, danh mục và đặc tả chi tiết 15 ca sử dụng (UC-01 đến UC-15).
+    \item \textbf{Chương 4 -- Yêu cầu chức năng:} Đặc tả chi tiết 123 yêu cầu chức năng của hệ thống theo 16 mục con (15 nhóm FR-01 đến FR-15).
+    \item \textbf{Chương 5 -- Quy tắc nghiệp vụ:} Tổng hợp 20 quy tắc nghiệp vụ cốt lõi (BR-01 đến BR-20) chi phối quá trình tính toán, lựa chọn thiết bị, quản lý phiên bản, kiểm duyệt và giới hạn AI.
+    \item \textbf{Chương 6 -- Yêu cầu giao diện:} Mô tả yêu cầu về giao diện người dùng (Web/Mobile), giao diện phần mềm tích hợp, phần cứng và giao diện truyền thông 3 lớp.
+    \item \textbf{Chương 7 -- Yêu cầu dữ liệu:} Xác định các thực thể dữ liệu theo kiến trúc Database-per-Service, phân bổ lưu trữ, kiểm tra hợp lệ, tính toàn vẹn và sao lưu/phục hồi.
+    \item \textbf{Chương 8 -- Yêu cầu phi chức năng:} Quy định 12 nhóm yêu cầu chất lượng định lượng (NFR-01 đến NFR-12).
+    \item \textbf{Chương 9 -- Tiêu chí nghiệm thu:} Đưa ra bộ tiêu chí nghiệm thu (AC-01 đến AC-10), bộ dữ liệu tính toán đối chuẩn và phân kỳ phát hành sản phẩm.
+    \item \textbf{Chương 10 -- Ma trận truy vết yêu cầu:} Ma trận truy vết đối chiếu giữa quy trình nghiệp vụ (UD), yêu cầu chức năng (FR), ca sử dụng (UC), quy tắc nghiệp vụ (BR), yêu cầu phi chức năng (NFR) và kiểm thử (AC).
+\end{itemize}
+
+% ==================== SECTION 2 ====================
+\section{Mô tả tổng quan}
+
+\subsection{Tổng quan sản phẩm \& Ngữ cảnh hệ thống}
+RASora là một hệ thống phần mềm độc lập, được xây dựng nhằm thay thế quy trình thiết kế hệ thống nuôi trồng thủy sản tuần hoàn (RAS) rời rạc hiện nay bằng một nền tảng tích hợp duy nhất. Hệ thống kết nối xuyên suốt dữ liệu từ thông số đầu vào, tính toán kỹ thuật, lựa chọn thiết bị, bố trí mặt bằng 2D/3D, kiểm tra quy tắc kết hợp AI đến dự toán chi phí (BOQ) và quy trình phê duyệt hồ sơ đề xuất.
+
+Về kiến trúc tổng thể, RASora được triển khai theo mô hình Client--Server đa nền tảng kết hợp kiến trúc Microservices (Database-per-Service):
+\begin{itemize}
+    \item \textbf{Tầng trình diễn (Client Layer):}
+    \begin{itemize}
+        \item \textbf{Ứng dụng Web (Next.js, TypeScript, Tailwind CSS, Three.js):} Cung cấp không gian làm việc chính cho nhân viên thiết kế, trưởng nhóm thiết kế, quản trị viên và cổng xem hồ sơ đề xuất chỉ đọc (read-only) cho khách hàng.
+        \item \textbf{Ứng dụng Di động (Flutter):} Hỗ trợ các nghiệp vụ giám sát tiến độ, kiểm duyệt nội bộ, xem trước hồ sơ/phản hồi của khách hàng và tra cứu quản trị cơ bản trên thiết bị di động.
+    \end{itemize}
+    \item \textbf{Tầng cổng giao tiếp (API Gateway):} Sử dụng Kong Gateway (chế độ cấu hình DB-less) làm điểm vào duy nhất (Single Entry Point) cho toàn bộ yêu cầu REST/HTTPS từ Web và Mobile. Kong chịu trách nhiệm định tuyến theo miền tài nguyên (\texttt{/api/v1/...}), xác thực chữ ký JWT (RS256) tại lớp biên, kiểm soát CORS, giới hạn tần suất truy cập (rate-limiting) và gắn mã truy vết \texttt{X-Correlation-Id}.
+    \item \textbf{Tầng các dịch vụ vi mô (NestJS Microservices):} Backend được phân tách thành các dịch vụ độc lập theo miền nghiệp vụ gồm: \texttt{identity-service}, \texttt{catalog-service}, \texttt{project-service}, \texttt{calculation-service}, \texttt{verification-service}, \texttt{proposal-service} cùng các dịch vụ mở rộng (\texttt{notification-service}, \texttt{audit-service}, \texttt{inventory-finance-service}).
+    \item \textbf{Cơ chế giao tiếp liên dịch vụ (Sync \& Async):}
+    \begin{itemize}
+        \item \textit{Giao tiếp đồng bộ nội bộ:} Các dịch vụ NestJS gọi trực tiếp lẫn nhau qua NestJS TCP (\texttt{Transport.TCP}) cho các truy vấn cần phản hồi tức thì.
+        \item \textit{Giao tiếp bất đồng bộ (Event-Driven):} Sử dụng Message Broker (RabbitMQ) để trao đổi sự kiện nghiệp vụ giữa các dịch vụ (đồng bộ trạng thái stale data, xuất PDF nền, gửi thông báo và ghi nhật ký kiểm toán).
+    \end{itemize}
+    \item \textbf{Tầng lưu trữ dữ liệu (Database-per-Service \& Polyglot Persistence):} Mỗi microservice sở hữu cơ sở dữ liệu riêng biệt, không truy vấn chéo trực tiếp vào CSDL của dịch vụ khác. Hệ thống kết hợp PostgreSQL (dữ liệu quan hệ), MongoDB (mặt bằng 2D/3D, tuyến đường ống, siêu dữ liệu, nhật ký) và Object Storage (S3/MinIO) lưu tệp PDF cùng tài nguyên 3D.
+    \item \textbf{Hệ thống bên ngoài (External Systems):} Tích hợp Google Identity (OAuth 2.0), Dịch vụ AI giải thích lỗi kỹ thuật và Dịch vụ Email (SMTP/SendGrid).
+\end{itemize}
+
+\subsection{Tóm tắt chức năng chính}
+Ở mức tổng quan, hệ thống RASora cung cấp 10 nhóm chức năng cốt lõi bao phủ toàn bộ vòng đời thiết kế sơ bộ và phát hành hồ sơ đề xuất:
+\begin{enumerate}
+    \item Xác thực, phân quyền và quản trị người dùng (Google OAuth 2.0, Email/Mật khẩu, JWT, RBAC, phân quyền theo dự án).
+    \item Quản lý dự án và danh mục tham chiếu dùng chung (loài thủy sản, thiết bị, đơn giá, mô hình 2D/3D, tham số tính toán, mẫu thiết kế).
+    \item Quản lý thông số đầu vào và tính toán kỹ thuật RAS (sinh khối, thể tích bể, thức ăn, tải chất thải, oxy, cân bằng nước, lưu lượng tuần hoàn, lọc sinh học, tổn thất cột áp, điểm làm việc máy bơm).
+    \item Lựa chọn thiết bị và cấu hình chuỗi xử lý nước.
+    \item Thiết kế mặt bằng 2D/3D, kết nối đường ống cơ bản và phát hiện xung đột không gian.
+    \item Kiểm tra quy tắc xác định trước và hỗ trợ giải thích bằng AI.
+    \item Bóc tách khối lượng (BOQ), dự toán chi phí, đối chiếu ngân sách và so sánh phương án.
+    \item Quản lý phiên bản thiết kế (V1.0.0, snapshot, quy tắc \texttt{MAJOR.MINOR.PATCH}, khóa bất biến).
+    \item Kiểm duyệt nội bộ, phát hành hồ sơ PDF/liên kết chia sẻ và phản hồi khách hàng.
+    \item Quản trị tồn kho, thống kê doanh thu cơ bản và ứng dụng di động Flutter.
+\end{enumerate}
+
+\subsection{Đối tượng sử dụng}
+\begin{longtable}{p{3cm} p{4.2cm} p{6.8cm} p{1.8cm}}
+\caption{Phân loại đối tượng sử dụng hệ thống}\\
+\toprule
+\textbf{Vai trò (Mã)} & \textbf{Đặc điểm \& Chuyên môn} & \textbf{Trách nhiệm chính trong hệ thống} & \textbf{Nền tảng} \\
+\midrule
+\endhead
+Administrator (ADM) & Nhân sự vận hành hệ thống, am hiểu quản trị tài khoản và danh mục sản phẩm. & Quản lý tài khoản, gán vai trò, cập nhật danh mục loài nuôi/thiết bị/đơn giá/mô hình 3D, quản lý tồn kho thiết bị và xem tổng hợp bán hàng, doanh thu cơ bản. & Web, Mobile \\
+Head Designer (HD) & Kỹ sư trưởng có chuyên môn sâu về RAS, chịu trách nhiệm chất lượng kỹ thuật và tiến độ. & Phân công dự án và nhiệm vụ, theo dõi tiến độ, rà soát hồ sơ thiết kế nội bộ, phê duyệt hoặc yêu cầu chỉnh sửa và phát hành hồ sơ đề xuất cho khách hàng. & Web, Mobile \\
+Designer (DES) & Kỹ sư thiết kế làm việc thường xuyên trên không gian 2D/3D và bảng tính kỹ thuật. & Tạo dự án, nhập thông số đầu vào, chạy tính toán RAS, chọn thiết bị, bố trí mặt bằng 2D/3D và đường ống, xử lý lỗi kiểm tra, lập BOQ, so sánh phương án và gửi duyệt. & Web \\
+Customer (CUS) & Chủ đầu tư hoặc hộ nuôi trồng thủy sản, không chuyên sâu về kỹ thuật bản vẽ. & Truy cập hồ sơ đề xuất đã phát hành (qua tài khoản được cấp quyền hoặc liên kết chia sẻ chỉ đọc), xem tổng quan dự án, mốc tiến độ, mô hình 3D và BOQ, gửi phản hồi hoặc phê duyệt/từ chối. & Web, Mobile \\
+\bottomrule
+\end{longtable}
+
+\textit{Lưu ý:} Ngoài 4 nhóm tác nhân con người trên, tài liệu sử dụng ký hiệu \textbf{System (SYS)} để mô tả các hành vi xử lý tự động của hệ thống.
+
+\subsection{Luồng nghiệp vụ tổng thể}
+\begin{itemize}
+    \item \textbf{Khởi tạo \& Phân công (UD1--UD2):} Người dùng đăng nhập; Head Designer hoặc Designer tạo dự án mới (tự động sinh V1.0.0 ở trạng thái Bản nháp) và phân công nhân sự, khách hàng.
+    \item \textbf{Thông số đầu vào \& Tính toán kỹ thuật (UD3--UD4):} Designer nhập thông số mặt bằng, loài nuôi, sản lượng, chất lượng nước và ngân sách; hệ thống kiểm tra hợp lệ và chạy bộ tính toán kỹ thuật RAS.
+    \item \textbf{Chọn thiết bị \& Thiết kế 2D/3D (UD5--UD6):} Designer chọn thiết bị tương thích công suất, sắp xếp chuỗi xử lý nước, bố trí mặt bằng 2D/3D kèm đường ống cơ bản và xử lý xung đột không gian.
+    \item \textbf{Kiểm tra quy tắc, AI \& BOQ (UD7--UD8):} Hệ thống chạy kiểm tra quy tắc xác định trước (kèm giải thích tham khảo từ AI), sinh bảng BOQ, đối chiếu ngân sách và so sánh các phương án thay thế.
+    \item \textbf{Kiểm duyệt nội bộ \& Phát hành (UD9a--UD9b):} Designer gửi duyệt phiên bản không còn lỗi chặn (Blocking) và không còn dữ liệu lỗi thời (Stale). Head Designer phê duyệt nội bộ, xuất tệp PDF bất đồng bộ và tạo liên kết chia sẻ chỉ đọc.
+    \item \textbf{Khách hàng phản hồi \& Đóng phiên bản (UD10--UD12):} Khách hàng xem 3D/BOQ/PDF và phản hồi. Nếu chấp thuận, từ chối cuối cùng hoặc quá hạn phản hồi thì đóng phiên bản; nếu yêu cầu chỉnh sửa khả thi thì tạo bản nháp mới tăng PATCH (V1.0.1) quay lại bước thiết kế.
+\end{itemize}
+
+\textbf{Vòng đời trạng thái phiên bản thiết kế:} Bản nháp (Draft) $\rightarrow$ Chờ duyệt nội bộ (Submitted) $\rightarrow$ [Cần chỉnh sửa (Needs Revision) $\rightarrow$ tăng PATCH] hoặc Đã duyệt nội bộ (Approved Internally) $\rightarrow$ Chờ khách hàng xem xét (Released -- khóa bất biến) $\rightarrow$ Đã đóng (Closed: Khách duyệt / Khách từ chối / Hết hạn / Từ chối tăng ngân sách).
+
+\subsection{Môi trường hoạt động}
+\begin{itemize}
+    \item \textbf{Môi trường Web Client:} Hỗ trợ trình duyệt hiện đại (Chrome, Edge, Firefox, Safari -- 2 phiên bản chính gần nhất) bật JavaScript và hỗ trợ WebGL 2.0. Khuyến nghị màn hình tối thiểu $1280 \times 720$ pixel cùng chuột/bàn phím.
+    \item \textbf{Môi trường Mobile Client:} Thiết bị chạy Android 10+ hoặc iOS 14+, cài đặt ứng dụng Flutter.
+    \item \textbf{Môi trường Máy chủ \& Hạ tầng:} Máy chủ Linux đóng gói bằng Docker Container vận hành Node.js (NestJS), Kong API Gateway, RabbitMQ, PostgreSQL, MongoDB và S3/MinIO. Kết nối ngoài bắt buộc sử dụng HTTPS (TLS 1.2+).
+\end{itemize}
+
+\subsection{Các ràng buộc kỹ thuật và nghiệp vụ}
+\begin{itemize}
+    \item \textbf{Ràng buộc tiến độ:} Hoàn thiện toàn bộ chu trình trong khung thời gian 14 tuần (7 gói công việc).
+    \item \textbf{Ràng buộc công nghệ và kiến trúc:} Sử dụng Next.js, TypeScript, Tailwind CSS, Three.js, Flutter, NestJS, PostgreSQL, MongoDB; tuân thủ Database-per-Service và lưu lượng đi qua Kong API Gateway.
+    \item \textbf{Ràng buộc phạm vi chuyên môn:} Chỉ phục vụ thiết kế sơ bộ và lập đề xuất; AI chỉ giải thích lỗi và gợi ý tham khảo, không thay thế bộ tính toán hay kỹ sư thẩm định.
+    \item \textbf{Ràng buộc bảo mật và toàn vẹn:} Xác thực (JWT RS256) và phân quyền (RBAC, ownership) thực thi phía máy chủ; phiên bản đã phát hành bị khóa chỉnh sửa; liên kết chia sẻ công khai chỉ cho phép phương thức GET.
+\end{itemize}
+
+\subsection{Giả định và phụ thuộc}
+\textbf{Giả định:} Người dùng có kết nối Internet ổn định; thiết bị thiết kế hỗ trợ WebGL 2.0; dữ liệu danh mục tham chiếu ban đầu được chuẩn hóa và nạp sẵn; đội ngũ thiết kế có kiến thức cơ bản về RAS.
+
+\textbf{Phụ thuộc:} Phụ thuộc vào Google Identity (OAuth 2.0), dịch vụ AI bên ngoài (chức năng lõi vẫn chạy khi AI gián đoạn), dịch vụ Email (SMTP/SendGrid), và bộ trường hợp tham chiếu cùng các nội dung chờ chốt (TBD1--TBD8).
+
+% ==================== SECTION 3 ====================
+\section{Đặc tả ca sử dụng}
+Chương này mô tả các tác nhân, sơ đồ ca sử dụng tổng quan, danh mục 15 ca sử dụng (UC-01 -- UC-15) ánh xạ trực tiếp với 123 yêu cầu chức năng ở Chương 4 và đặc tả chi tiết từng ca sử dụng.
+
+\subsection{Mô tả tác nhân \& Ma trận phân quyền}
+\begin{longtable}{p{3.2cm} p{1.6cm} p{2.2cm} p{8.8cm}}
+\caption{Mô tả tác nhân hệ thống (Actors)}\\
+\toprule
+\textbf{Tác nhân} & \textbf{Mã} & \textbf{Loại} & \textbf{Mô tả vai trò và phạm vi tương tác} \\
+\midrule
+\endhead
+Administrator & ADM & Người dùng & Quản trị tài khoản và vai trò RBAC, cập nhật danh mục dùng chung, nhập và quản lý tồn kho thủ công, xem thống kê bán hàng và doanh thu cơ bản. \\
+Head Designer & HD & Người dùng & Tạo dự án (v1), phân công nhân sự/khách hàng/nhiệm vụ, theo dõi tiến độ, kiểm duyệt nội bộ, phê duyệt phát hành và duyệt tái sử dụng phiên bản. \\
+Designer & DES & Người dùng & Thực hiện quy trình thiết kế trên Web: tạo dự án, nhập đầu vào, tính toán RAS, chọn thiết bị, bố trí 2D/3D \& ống, xử lý lỗi, lập BOQ, so sánh phương án và gửi duyệt. \\
+Customer & CUS & Người dùng & (1) Tài khoản được gán: xem tổng quan, mốc tiến độ, 3D, BOQ, PDF và gửi phản hồi/phê duyệt; (2) Liên kết chia sẻ: chỉ đọc (3D, BOQ, PDF) không cần đăng nhập. \\
+System & SYS & Hệ thống & Xử lý tự động phía backend: kiểm tra hợp lệ, gắn cờ stale data, chạy quy tắc kiểm tra, đánh số/khóa phiên bản và tự động đóng hồ sơ khi hết hạn. \\
+Google Identity & EXT-G & Ngoài & Cung cấp dịch vụ xác thực danh tính OAuth 2.0 / OIDC. \\
+AI Verification Service & EXT-AI & Ngoài & Diễn giải lỗi phát hiện từ bộ quy tắc và gợi ý chỉnh sửa tham khảo. \\
+Email Service & EXT-MAIL & Ngoài & Gửi email thông báo duyệt nội bộ, hoàn tất xuất PDF và gửi liên kết chia sẻ. \\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{p{4.6cm} p{2.6cm} p{2.8cm} p{2.8cm} p{2.8cm}}
+\caption{Ma trận phân quyền theo vai trò (RBAC Matrix)}\\
+\toprule
+\textbf{Phân hệ / Chức năng} & \textbf{ADM} & \textbf{HD} & \textbf{DES} & \textbf{CUS} \\
+\midrule
+\endhead
+Quản trị tài khoản (FR-02) & Toàn quyền (CRUD) & Không & Không & Không \\
+Danh mục tham chiếu (FR-04) & Toàn quyền (CRUD) & Xem / Tra cứu & Xem / Áp dụng mẫu & Không \\
+Quản lý dự án (FR-03) & Xem tổng quan & Tạo, Sửa, Phân công, Lưu trữ, Đóng & Tạo, Sửa dự án được giao & Chỉ xem dự án được gán \\
+Đầu vào, Tính toán, 2D/3D (FR-05--08) & Không & Xem (rà soát) & Toàn quyền bản nháp được giao & Chỉ xem 3D bản đã phát hành \\
+Kiểm tra quy tắc \& AI (FR-09) & Không & Xem \& Chạy kiểm tra & Chạy kiểm tra \& Xem AI & Không \\
+BOQ \& So sánh (FR-10) & Không & Xem \& So sánh & Tạo, Cập nhật, So sánh & Chỉ xem BOQ bản đã phát hành \\
+Kiểm duyệt \& Phát hành (FR-12, FR-13) & Không & Duyệt/Từ chối nội bộ, Phát hành & Gửi duyệt, Xuất PDF bản đã duyệt & Xem PDF/Link, Phản hồi, Duyệt/Từ chối \\
+Tồn kho \& Doanh thu (FR-14) & Toàn quyền (CRUD, xem báo cáo) & Không & Không & Không \\
+\bottomrule
+\end{longtable}
+
+\subsection{Sơ đồ ca sử dụng}
+Mối quan hệ giữa các tác nhân và 15 ca sử dụng trong hệ thống RASora được tổng hợp như sau:
+\begin{itemize}
+    \item \textbf{Administrator (ADM):} UC-01, UC-02, UC-04, UC-14 (và UC-15 sau v1).
+    \item \textbf{Head Designer (HD):} UC-01, UC-03, UC-04, UC-09, UC-10, UC-11, UC-12, UC-13 (và UC-15 sau v1).
+    \item \textbf{Designer (DES):} UC-01, UC-03, UC-04, UC-05, UC-06, UC-07, UC-08, UC-09, UC-10, UC-11, UC-12, UC-13.
+    \item \textbf{Customer (CUS):} UC-01, UC-13 (và UC-15 sau v1).
+    \item \textbf{Hệ thống ngoài:} Google Identity $\leftrightarrow$ UC-01; AI Service $\leftrightarrow$ UC-09; Email Service $\leftrightarrow$ UC-12, UC-13.
+\end{itemize}
+
+\subsection{Danh mục Use Case}
+\begin{longtable}{p{1.4cm} p{4.8cm} p{3cm} p{2.3cm} p{2.3cm} p{1.8cm}}
+\caption{Danh mục ca sử dụng (Use Case List)}\\
+\toprule
+\textbf{Mã UC} & \textbf{Tên ca sử dụng} & \textbf{Tác nhân chính (phụ)} & \textbf{Nhóm FR} & \textbf{Bước UD} & \textbf{Phạm vi} \\
+\midrule
+\endhead
+UC-01 & Đăng nhập và truy cập tài nguyên & All (EXT-G, SYS) & FR-01 (4.1) & UD1 & v1 \\
+UC-02 & Quản trị tài khoản người dùng & ADM (SYS) & FR-02 (4.2) & Proposal & v1 \\
+UC-03 & Quản lý dự án thiết kế & HD, DES (SYS) & FR-03 (4.3) & UD2, Proposal & v1 \\
+UC-04 & Quản lý danh mục tham chiếu dùng chung & ADM, DES, HD & FR-04 (4.5) & Proposal & v1 (1 loài) \\
+UC-05 & Thiết lập thông số đầu vào dự án & DES (SYS) & FR-05 (4.4) & UD3 & v1 \\
+UC-06 & Tính toán kỹ thuật RAS & DES (SYS) & FR-06 (4.6) & UD4 & v1 \\
+UC-07 & Lựa chọn và cấu hình thiết bị & DES (SYS) & FR-07 (4.7) & UD5 & v1 \\
+UC-08 & Thiết kế mặt bằng 2D/3D và đường ống & DES (HD, SYS) & FR-08 (4.8) & UD6 & v1 \\
+UC-09 & Kiểm tra thiết kế theo quy tắc và xem giải thích AI & DES, HD (SYS, EXT-AI) & FR-09 (4.9) & UD7 & v1 \\
+UC-10 & Tạo BOQ, kiểm tra ngân sách và so sánh phương án & DES, HD (CUS*, SYS) & FR-10 (4.10) & UD8 & v1 \\
+UC-11 & Quản lý phiên bản thiết kế & HD, DES (SYS) & FR-11 (4.11) & UD2, UD12 & v1 \\
+UC-12 & Gửi và kiểm duyệt thiết kế nội bộ & DES, HD (SYS, EXT-MAIL) & FR-12 (4.12) & UD9a & v1 \\
+UC-13 & Phát hành và xem xét hồ sơ đề xuất & HD, DES, CUS (SYS, EXT-MAIL) & FR-13 (4.13--4.14) & UD9b, UD10--12 & v1 \\
+UC-14 & Quản lý tồn kho và xem thống kê tài chính & ADM (SYS) & FR-14 (4.15) & Proposal & v1 (nhập tay) \\
+UC-15 & Xem xét và quản trị qua ứng dụng di động & HD, CUS, ADM & FR-15 (4.16) & Proposal & Sau v1 \\
+\bottomrule
+\end{longtable}
+
+\subsection{Đặc tả Use Case cốt lõi}
+
+\textbf{UC-01: Đăng nhập và truy cập tài nguyên}
+\begin{itemize}
+    \item \textbf{Tác nhân:} All (chính); Google Identity, SYS (phụ).
+    \item \textbf{Mô tả:} Xác thực người dùng bằng tài khoản Google hoặc Email/Mật khẩu thông qua \texttt{identity-service}, cấp phát JWT RS256 và kiểm soát quyền truy cập ở tầng Kong Gateway cùng các microservice.
+    \item \textbf{Điều kiện trước / sau:} Người dùng có tài khoản ACTIVE hoặc danh tính Google hợp lệ; Access Token (15 phút) và Refresh Token (cookie HttpOnly, 7 ngày) được cấp hoặc thu hồi.
+    \item \textbf{Luồng chính:} (1) Chọn đăng nhập Google (\texttt{POST /api/v1/auth/google}) hoặc Email/Mật khẩu (\texttt{POST /api/v1/auth/login}); (2) \texttt{identity-service} xác minh và kiểm tra trạng thái; (3) Ký JWT RS256 chứa \texttt{\{sub, email, role\}}, lưu Refresh Token và điều hướng theo vai trò; (4) Kong xác thực JWT qua \texttt{/.well-known/jwks.json}, microservice kiểm tra RBAC/ownership; (5) Đăng xuất thu hồi Refresh Token.
+    \item \textbf{Ngoại lệ:} E1 (Sai thông tin / INACTIVE $\rightarrow$ 401/403); A1 (Access Token hết hạn $\rightarrow$ gọi \texttt{POST /api/v1/auth/refresh}).
+    \item \textbf{Liên quan:} FR-01-01 -- FR-01-05; BR-01.
+\end{itemize}
+
+\textbf{UC-02: Quản trị tài khoản người dùng}
+\begin{itemize}
+    \item \textbf{Tác nhân:} ADM (chính); SYS (phụ).
+    \item \textbf{Mô tả:} Tra cứu, cấp tài khoản, gán/đổi vai trò RBAC và khóa hoặc mở khóa tài khoản.
+    \item \textbf{Luồng chính:} ADM mở trang quản trị (\texttt{GET /api/v1/users}), tạo hoặc sửa tài khoản, hệ thống kiểm tra email duy nhất; khi đổi vai trò hoặc chuyển sang INACTIVE, hệ thống thu hồi ngay Refresh Token đang hoạt động.
+    \item \textbf{Ngoại lệ:} E1 (Trùng email $\rightarrow$ 409 Conflict); E2 (Người dùng thường tự đổi vai trò $\rightarrow$ 403 Forbidden).
+    \item \textbf{Liên quan:} FR-02-01 -- FR-02-05; BR-01.
+\end{itemize}
+
+\textbf{UC-03: Quản lý dự án thiết kế}
+\begin{itemize}
+    \item \textbf{Tác nhân:} HD, DES (chính); SYS (phụ).
+    \item \textbf{Mô tả:} Tạo dự án (tự động khởi tạo V1.0.0 trong cùng giao dịch ACID), tìm kiếm, cập nhật mô tả, phân công nhân sự/nhiệm vụ/khách hàng, theo dõi tiến độ, lưu trữ và đóng dự án.
+    \item \textbf{Ngoại lệ:} E1 (Truy cập dự án không được phân công $\rightarrow$ 403 Forbidden).
+    \item \textbf{Liên quan:} FR-03-01 -- FR-03-09, FR-11-01; BR-01, BR-02.
+\end{itemize}
+
+\textbf{UC-04: Quản lý danh mục tham chiếu dùng chung}
+\begin{itemize}
+    \item \textbf{Tác nhân:} ADM (chính, quyền ghi); DES, HD (quyền tra cứu).
+    \item \textbf{Mô tả:} Quản lý hồ sơ loài thủy sản (v1: 1 loài ban đầu), thiết bị, thông số kỹ thuật chuẩn SI, đơn giá/tiền tệ, mô hình 2D/3D, tham số tính toán và mẫu thiết kế tái sử dụng.
+    \item \textbf{Ngoại lệ:} E1 (Thiếu đơn vị đo hoặc sai định dạng mô hình 3D $\rightarrow$ 422).
+    \item \textbf{Liên quan:} FR-04-01 -- FR-04-08; BR-04, BR-06.
+\end{itemize}
+
+\textbf{UC-05: Thiết lập thông số đầu vào dự án}
+\begin{itemize}
+    \item \textbf{Tác nhân:} DES (chính); SYS (phụ).
+    \item \textbf{Mô tả:} Nhập, kiểm tra hợp lệ và lưu thông số mặt bằng, loài nuôi, sản lượng/cho ăn, chất lượng nước và ngân sách. Khi sửa thông số cũ, phát sự kiện \texttt{InputChanged} (\texttt{project.input.changed.v1}) qua RabbitMQ để đánh dấu stale.
+    \item \textbf{Ngoại lệ:} E1 (Thiếu trường hoặc ngoài phạm vi $\rightarrow$ 422, ngăn chạy tính toán).
+    \item \textbf{Liên quan:} FR-05-01 -- FR-05-07; BR-03, BR-05.
+\end{itemize}
+
+\textbf{UC-06: Tính toán kỹ thuật RAS}
+\begin{itemize}
+    \item \textbf{Tác nhân:} DES (chính); SYS (phụ).
+    \item \textbf{Mô tả:} Kích hoạt \texttt{POST /api/v1/versions/\{versionId\}/calculations/run}; \texttt{calculation-service} lấy đầu vào và tham số qua NestJS TCP, thực thi tuần tự các mô hình (sinh khối, thể tích bể, thức ăn, tải chất thải, oxy, cân bằng nước, lưu lượng, lọc sinh học, tổn thất cột áp, bơm), lưu kết quả kèm giả định/nguồn mô hình và phát \texttt{CalculationCompleted}.
+    \item \textbf{Liên quan:} FR-06-01 -- FR-06-13; BR-03, BR-04, BR-05, BR-20.
+\end{itemize}
+
+\textbf{UC-07: Lựa chọn và cấu hình thiết bị}
+\begin{itemize}
+    \item \textbf{Tác nhân:} DES (chính); SYS (phụ).
+    \item \textbf{Mô tả:} Duyệt, lọc, nhận đề xuất thiết bị đạt công suất, chọn thiết bị/số lượng, đối chiếu công suất thực tế với yêu cầu và sắp xếp chuỗi xử lý nước. Thay đổi thiết bị sẽ đánh dấu mặt bằng 3D và BOQ cần đồng bộ lại.
+    \item \textbf{Liên quan:} FR-07-01 -- FR-07-07; BR-05, BR-06.
+\end{itemize}
+
+\textbf{UC-08: Thiết kế mặt bằng 2D/3D và đường ống}
+\begin{itemize}
+    \item \textbf{Tác nhân:} DES (chính); HD, SYS (phụ).
+    \item \textbf{Mô tả:} Dựng ranh giới thiết kế, đặt/di chuyển/xoay mô hình đồng bộ 2D/3D (Three.js), tạo kết nối đường ống cơ bản, kiểm tra xung đột (chồng lấn, vượt biên), lưu vào MongoDB và phát sự kiện \texttt{LayoutSaved} (\texttt{project.layout.saved.v1}).
+    \item \textbf{Liên quan:} FR-08-01 -- FR-08-13; BR-05, BR-07.
+\end{itemize}
+
+\textbf{UC-09: Kiểm tra thiết kế theo quy tắc và xem giải thích AI}
+\begin{itemize}
+    \item \textbf{Tác nhân:} DES, HD (chính); SYS, AI Verification Service (phụ).
+    \item \textbf{Mô tả:} Chạy bộ quy tắc xác định trước tại \texttt{verification-service} (dữ liệu thiếu/stale, công suất, quy trình, xung đột không gian), phân loại Blocking/Warning. Gửi ngữ cảnh kỹ thuật (không kèm PII) tới AI Service để nhận giải thích tham khảo. Lưu lịch sử vào MongoDB. Khi AI gián đoạn (503), kiểm tra quy tắc vẫn hoạt động bình thường.
+    \item \textbf{Liên quan:} FR-09-01 -- FR-09-09; BR-07, BR-08, BR-11.
+\end{itemize}
+
+\textbf{UC-10: Tạo BOQ, kiểm tra ngân sách và so sánh phương án}
+\begin{itemize}
+    \item \textbf{Tác nhân:} DES, HD (chính); CUS*, SYS (phụ).
+    \item \textbf{Mô tả:} Sinh BOQ từ thiết bị/đường ống, tính thành tiền và tổng chi phí theo cùng tiền tệ, đối chiếu ngân sách, tạo phương án thay thế độc lập và so sánh song song. Nếu vượt ngân sách và không có thiết bị rẻ hơn, ghi nhận quyết định tăng ngân sách hoặc đóng phiên bản.
+    \item \textbf{Liên quan:} FR-10-01 -- FR-10-09; BR-05, BR-09, BR-10.
+\end{itemize}
+
+\textbf{UC-11: Quản lý phiên bản thiết kế}
+\begin{itemize}
+    \item \textbf{Tác nhân:} HD, DES (chính); SYS (phụ).
+    \item \textbf{Mô tả:} Quản lý vòng đời \texttt{MAJOR.MINOR.PATCH}: khởi tạo V1.0.0, lưu snapshot, tăng PATCH khi sửa đổi, xem lịch sử, so sánh, khôi phục bản nháp, khóa bất biến (409 Conflict khi thử sửa), đóng phiên bản và mở lại MAJOR (V2.0.0) sau khi đóng dự án.
+    \item \textbf{Liên quan:} FR-11-01 -- FR-11-09; BR-02, BR-15, BR-17, BR-18.
+\end{itemize}
+
+\textbf{UC-12: Gửi và kiểm duyệt thiết kế nội bộ}
+\begin{itemize}
+    \item \textbf{Tác nhân:} DES, HD (chính); SYS, Email Service (phụ).
+    \item \textbf{Mô tả:} DES gửi duyệt (\texttt{POST /api/v1/versions/\{versionId\}/submit}); HD rà soát đồng bộ toàn bộ hồ sơ và phê duyệt nội bộ (\texttt{approve-internal}) hoặc trả về kèm nhận xét (\texttt{reject-internal}). Chặn gửi duyệt (422) nếu còn lỗi Blocking hoặc stale.
+    \item \textbf{Liên quan:} FR-12-01 -- FR-12-06; BR-11, BR-12, BR-16.
+\end{itemize}
+
+\textbf{UC-13: Phát hành và xem xét hồ sơ đề xuất}
+\begin{itemize}
+    \item \textbf{Tác nhân:} HD, DES, CUS (chính); SYS, Email Service (phụ).
+    \item \textbf{Mô tả:} Xuất PDF bất đồng bộ (\texttt{202 Accepted} kèm \texttt{jobId}, lưu S3/MinIO), tạo liên kết chia sẻ 256-bit (lưu SHA-256, giới hạn 30 req/phút/IP, chỉ GET tại \texttt{/api/v1/public/shares/\{shareToken\}}), phát hành cho khách hàng và ghi nhận phê duyệt, yêu cầu sửa, từ chối hoặc hết hạn (\texttt{410 Gone}).
+    \item \textbf{Liên quan:} FR-13-01 -- FR-13-12; BR-13 -- BR-17, BR-20.
+\end{itemize}
+
+\textbf{UC-14: Quản lý tồn kho và xem thống kê tài chính}
+\begin{itemize}
+    \item \textbf{Tác nhân:} ADM (chính); SYS (phụ).
+    \item \textbf{Mô tả:} ADM cập nhật số lượng tồn kho thủ công (chặn số âm -- 422) và xem thống kê bán hàng, doanh thu từ dữ liệu bán hàng xác nhận (không cộng BOQ dự toán).
+    \item \textbf{Liên quan:} FR-14-01 -- FR-14-05; BR-01, BR-19.
+\end{itemize}
+
+\textbf{UC-15: Xem xét và quản trị qua ứng dụng di động (Hoãn sau v1)}
+\begin{itemize}
+    \item \textbf{Tác nhân:} HD, CUS, ADM (chính).
+    \item \textbf{Mô tả:} Ứng dụng Flutter trên Android/iOS tái sử dụng API, xác thực và phân quyền của Web cho các tác vụ giám sát, duyệt nhanh, xem trước/phản hồi và tra cứu tồn kho/doanh thu. Giữ trong SRS tổng thể nhưng hoãn triển khai sau v1.
+    \item \textbf{Liên quan:} FR-15-01 -- FR-15-06; BR-01, BR-12, BR-14, BR-19.
+\end{itemize}
+
+% ==================== SECTION 4 ====================
+\section{Yêu cầu chức năng}
+\textit{Quy ước ký hiệu:} Vai trò: ADM, HD, DES, CUS, SYS, All. Ưu tiên (MoSCoW): M (Must), S (Should), C (Could).
+
+\subsection{Xác thực và phân quyền (FR-01)}
+\begin{longtable}{p{1.6cm} p{2.8cm} p{1.1cm} p{0.8cm} p{4.8cm} p{4.6cm}}
+\caption{Yêu cầu chức năng -- Xác thực và phân quyền (FR-01)}\\
+\toprule
+\textbf{Mã FR} & \textbf{Tên chức năng} & \textbf{Vai trò} & \textbf{ƯT} & \textbf{Mô tả yêu cầu} & \textbf{Tiêu chí nghiệm thu} \\
+\midrule
+\endhead
+FR-01-01 & Đăng nhập bằng Google & All & M & Cho phép xác thực bằng tài khoản Google (OAuth 2.0). & Tài khoản hợp lệ truy cập đúng vai trò; không hợp lệ bị từ chối. \\
+FR-01-02 & Đăng nhập bằng email và mật khẩu & All & M & Cho phép đăng nhập bằng email và mật khẩu qua \texttt{identity-service}. & Thông tin hợp lệ tạo phiên; thông tin sai bị từ chối. \\
+FR-01-03 & Quản lý phiên đăng nhập & SYS & M & Tạo, xác thực, làm mới và kết thúc phiên (JWT/Cookie), gồm đăng xuất. & Phiên đã đăng xuất, thu hồi hoặc hết hạn không thể truy cập. \\
+FR-01-04 & Kiểm soát quyền theo vai trò & SYS & M & Thực thi kiểm soát thao tác theo vai trò (RBAC) tại Backend. & Designer không thể thao tác chức năng của ADM hoặc HD. \\
+FR-01-05 & Quyền truy cập dự án & SYS & M & Kiểm soát quyền xem/sửa từng dự án theo vai trò và phân công. & Người không được phân công không thể truy xuất/sửa dự án. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Quản trị tài khoản người dùng (FR-02)}
+\begin{longtable}{p{1.6cm} p{2.8cm} p{1.1cm} p{0.8cm} p{4.8cm} p{4.6cm}}
+\caption{Yêu cầu chức năng -- Quản trị tài khoản người dùng (FR-02)}\\
+\toprule
+\textbf{Mã FR} & \textbf{Tên chức năng} & \textbf{Vai trò} & \textbf{ƯT} & \textbf{Mô tả yêu cầu} & \textbf{Tiêu chí nghiệm thu} \\
+\midrule
+\endhead
+FR-02-01 & Tra cứu và lọc tài khoản & ADM & M & Tra cứu danh sách người dùng, lọc theo vai trò và trạng thái. & Danh sách hiển thị đúng tài khoản theo tiêu chí lọc. \\
+FR-02-02 & Tạo tài khoản mới & ADM & M & Tạo tài khoản người dùng mới và gán vai trò ban đầu. & Lưu thành công; email trùng lặp bị báo lỗi. \\
+FR-02-03 & Gán và thay đổi vai trò & ADM & M & Cập nhật vai trò (ADMIN, HEAD\_DESIGNER, DESIGNER, CUSTOMER). & Quyền truy cập thực tế cập nhật ngay theo vai trò mới. \\
+FR-02-04 & Khóa và mở khóa tài khoản & ADM & M & Vô hiệu hóa (INACTIVE) hoặc kích hoạt lại tài khoản. & Tài khoản vô hiệu hóa không thể đăng nhập và bị thu hồi phiên. \\
+FR-02-05 & Thu hồi phiên khi đổi vai trò/khóa & SYS & M & Tự động thu hồi Refresh Token và vô hiệu Access Token khi đổi vai trò/khóa. & Bắt buộc xác thực lại, không dùng phiên cũ vượt quyền. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Quản lý dự án thiết kế (FR-03)}
+\begin{longtable}{p{1.6cm} p{2.8cm} p{1.1cm} p{0.8cm} p{4.8cm} p{4.6cm}}
+\caption{Yêu cầu chức năng -- Quản lý dự án (FR-03)}\\
+\toprule
+\textbf{Mã FR} & \textbf{Tên chức năng} & \textbf{Vai trò} & \textbf{ƯT} & \textbf{Mô tả yêu cầu} & \textbf{Tiêu chí nghiệm thu} \\
+\midrule
+\endhead
+FR-03-01 & Tạo dự án & DES, HD* & M & Tạo dự án mới với thông tin nhận diện và quyền sở hữu. & Lưu thành công và tự động khởi tạo V1.0.0 (FR-11-01). \\
+FR-03-02 & Liệt kê và tìm kiếm dự án & DES, HD & M & Hiển thị danh sách, tìm kiếm, lọc dự án trong phạm vi quyền. & Chỉ trả về dự án hợp lệ, loại trừ dự án bị giới hạn. \\
+FR-03-03 & Xem chi tiết dự án & DES, HD & M & Hiển thị thông tin chung, nhân sự, phiên bản hiện tại và trạng thái. & Hiển thị chính xác toàn bộ dữ liệu thuộc đúng dự án. \\
+FR-03-04 & Cập nhật dự án & DES, HD & M & Cập nhật mô tả dự án mà không ghi đè hồ sơ thiết kế đã duyệt. & Mô tả được cập nhật; dữ liệu phiên bản được bảo toàn. \\
+FR-03-05 & Lưu trữ dự án & HD & M & Đưa dự án vào trạng thái lưu trữ (Archive). & Đánh dấu lưu trữ và vẫn tra cứu được bởi người có quyền. \\
+FR-03-06 & Phân công nhân viên và nhiệm vụ & HD & M & Phân công Designer, gán nhiệm vụ và theo dõi trạng thái. & Hiển thị đồng bộ cho Designer và Head Designer liên quan. \\
+FR-03-07 & Gán khách hàng & HD & M & Liên kết Customer được cấp quyền với dự án. & Customer được gán xem được hồ sơ; người khác bị từ chối. \\
+FR-03-08 & Theo dõi tiến độ dự án & HD, DES & M & Hiển thị tiến độ nhiệm vụ, trạng thái duyệt và phiên bản hiện hành. & Phản ánh đúng trạng thái nhiệm vụ và quyết định đã lưu. \\
+FR-03-09 & Đóng dự án & HD & S & Đóng dự án độc lập với thao tác đóng phiên bản thiết kế. & Không ghi đè hoặc xóa các bản lưu phiên bản đã tồn tại. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Thiết lập thông số đầu vào dự án (FR-05)}
+\begin{longtable}{p{1.6cm} p{2.8cm} p{1.1cm} p{0.8cm} p{4.8cm} p{4.6cm}}
+\caption{Yêu cầu chức năng -- Thiết lập thông số đầu vào (FR-05)}\\
+\toprule
+\textbf{Mã FR} & \textbf{Tên chức năng} & \textbf{Vai trò} & \textbf{ƯT} & \textbf{Mô tả yêu cầu} & \textbf{Tiêu chí nghiệm thu} \\
+\midrule
+\endhead
+FR-05-01 & Kích thước mặt bằng & DES & M & Ghi nhận kích thước khu vực thiết kế và giới hạn bố trí. & Lưu kèm đơn vị đo và dùng khởi tạo không gian 2D/3D. \\
+FR-05-02 & Loài thủy sản nuôi & DES & M & Ghi nhận loài thủy sản chọn từ danh mục hỗ trợ. & Liên kết chính xác hồ sơ sinh học tham chiếu. \\
+FR-05-03 & Mục tiêu sản xuất và cho ăn & DES & M & Ghi nhận mục tiêu sản xuất và tham số cho ăn. & Truyền đầy đủ trường bắt buộc và đơn vị sang bộ tính toán. \\
+FR-05-04 & Thông số chất lượng nước & DES & M & Ghi nhận điều kiện chất lượng nước đầu vào và mục tiêu. & Lưu gắn với đúng mã phiên bản thiết kế. \\
+FR-05-05 & Ngân sách đầu vào & DES & M & Ghi nhận ngân sách dự kiến và loại tiền tệ. & Đối chiếu trực tiếp được với tổng BOQ cùng tiền tệ. \\
+FR-05-06 & Kiểm tra dữ liệu đầu vào & SYS & M & Kiểm tra trường bắt buộc, đơn vị đo và miền giá trị. & Báo lỗi cụ thể trường sai và ngăn chạy tính toán. \\
+FR-05-07 & Lưu và sửa thông số & DES & M & Sửa thông số bản nháp và tự động gắn cờ stale kết quả cũ. & Lưu giá trị mới; kết quả tính/BOQ cũ bị gắn cờ stale. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Quản lý danh mục loài, thiết bị và mẫu thiết kế (FR-04)}
+\begin{longtable}{p{1.6cm} p{2.8cm} p{1.1cm} p{0.8cm} p{4.8cm} p{4.6cm}}
+\caption{Yêu cầu chức năng -- Quản lý danh mục tham chiếu (FR-04)}\\
+\toprule
+\textbf{Mã FR} & \textbf{Tên chức năng} & \textbf{Vai trò} & \textbf{ƯT} & \textbf{Mô tả yêu cầu} & \textbf{Tiêu chí nghiệm thu} \\
+\midrule
+\endhead
+FR-04-01 & Danh mục loài thủy sản & ADM & M & Quản lý hồ sơ loài nuôi hỗ trợ và tham số sinh học. & Hồ sơ cập nhật chọn được khi cấu hình đầu vào mới. \\
+FR-04-02 & Danh mục thiết bị & ADM & M & Quản lý danh sách thiết bị hỗ trợ, nhóm và nhận diện. & Xuất hiện trong danh sách tra cứu khi chọn thiết bị. \\
+FR-04-03 & Thông số kỹ thuật thiết bị & ADM & M & Quản lý kích thước, công suất, đặc tính bơm và thông số. & Hiển thị đúng thông số đã lưu kèm đơn vị đo. \\
+FR-04-04 & Dữ liệu đơn giá & ADM & M & Quản lý đơn giá và loại tiền tệ từng thiết bị. & Sử dụng chính xác khi tạo BOQ. \\
+FR-04-05 & Tài nguyên mô hình thiết bị & ADM & M & Liên kết thiết bị với mô hình 2D/3D và kích thước. & Đặt được trong không gian 2D/3D đúng tỷ lệ kích thước. \\
+FR-04-06 & Tham số tính toán tham chiếu & ADM & M & Quản lý tham số tính toán, đơn vị đo và nguồn mô hình. & Kết quả tính truy vết được giá trị và phiên bản mô hình. \\
+FR-04-07 & Mẫu thiết kế tái sử dụng & ADM, DES & S & Quản lý mẫu thiết kế và cho phép áp dụng vào bản nháp mới. & Điền sẵn trường hỗ trợ mà không làm thay đổi mẫu gốc. \\
+FR-04-08 & Tra cứu danh mục & DES, HD & M & Tra cứu nhanh loài nuôi, thiết bị và dữ liệu tham chiếu. & Trả về chính xác mục danh mục và thông số tương ứng. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Tính toán kỹ thuật RAS (FR-06)}
+\begin{longtable}{p{1.6cm} p{2.8cm} p{1.1cm} p{0.8cm} p{4.8cm} p{4.6cm}}
+\caption{Yêu cầu chức năng -- Tính toán kỹ thuật RAS (FR-06)}\\
+\toprule
+\textbf{Mã FR} & \textbf{Tên chức năng} & \textbf{Vai trò} & \textbf{ƯT} & \textbf{Mô tả yêu cầu} & \textbf{Tiêu chí nghiệm thu} \\
+\midrule
+\endhead
+FR-06-01 & Tính sinh khối & DES & M & Tính sinh khối ước tính theo mô hình hỗ trợ. & Khớp trường hợp tham chiếu trong sai số và đúng đơn vị. \\
+FR-06-02 & Tính thể tích bể & DES & M & Tính thể tích bể nuôi cần thiết theo ràng buộc sinh khối. & Khớp trường hợp tham chiếu trong ngưỡng sai số. \\
+FR-06-03 & Tính nhu cầu thức ăn & DES & M & Tính lượng thức ăn dựa trên loài nuôi và tham số cho ăn. & Khớp với kết quả tham chiếu có tài liệu. \\
+FR-06-04 & Tính tải xử lý chất thải & DES & M & Tính tải lượng chất thải cần xử lý (TAN/TSS...). & Hiển thị đầy đủ giá trị, đơn vị và giả định mô hình. \\
+FR-06-05 & Tính nhu cầu oxy & DES & M & Tính nhu cầu oxy ước tính theo mô hình hỗ trợ. & Khớp trường hợp tham chiếu trong sai số cho phép. \\
+FR-06-06 & Cân bằng nước & DES & M & Tính các đại lượng cân bằng nước được hỗ trợ. & Đối chiếu được đầu vào, thành phần và đầu ra tham chiếu. \\
+FR-06-07 & Tính lưu lượng tuần hoàn & DES & M & Tính lưu lượng tuần hoàn và lưu lượng xử lý cần thiết. & Hiển thị kèm đơn vị chuẩn và khớp kết quả tham chiếu. \\
+FR-06-08 & Tính lọc sinh học & DES & M & Tính công suất lọc sinh học theo mô hình nitrat hóa. & Công suất lọc và giả định khớp trường hợp tham chiếu. \\
+FR-06-09 & Tính tổn thất cột áp & DES & M & Tính tổn thất thủy lực từ đường ống và lưu lượng (dùng giả định khi chưa có mặt bằng). & Khớp sai số tham chiếu; đổi dữ liệu ống kích hoạt stale. \\
+FR-06-10 & Yêu cầu vận hành máy bơm & DES & M & Tính thông số điểm làm việc của bơm theo lưu lượng và cột áp. & Dùng trực tiếp để đối chiếu chọn bơm. \\
+FR-06-11 & Kiểm tra kết quả tính & SYS & M & Kiểm tra tính hoàn tất và ràng buộc đầu ra trước bước chọn thiết bị. & Phép tính lỗi không được đánh dấu sẵn sàng chọn thiết bị. \\
+FR-06-12 & Truy xuất kết quả tính toán & HD, DES & M & Hiển thị kết quả, giá trị trung gian, đầu vào, đơn vị, nguồn mô hình và giả định. & Xác định được chính xác đầu vào và mô hình đã dùng. \\
+FR-06-13 & Lưu và tính lại kết quả & SYS & M & Lưu kết quả theo phiên bản và tính lại khi đầu vào/ống thay đổi. & Kết quả cũ bị đánh dấu stale cho tới khi tính lại. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Lựa chọn và cấu hình thiết bị (FR-07)}
+\begin{longtable}{p{1.6cm} p{2.8cm} p{1.1cm} p{0.8cm} p{4.8cm} p{4.6cm}}
+\caption{Yêu cầu chức năng -- Lựa chọn thiết bị (FR-07)}\\
+\toprule
+\textbf{Mã FR} & \textbf{Tên chức năng} & \textbf{Vai trò} & \textbf{ƯT} & \textbf{Mô tả yêu cầu} & \textbf{Tiêu chí nghiệm thu} \\
+\midrule
+\endhead
+FR-07-01 & Duyệt, lọc và xem thiết bị & DES & M & Duyệt, lọc thiết bị theo loại và thông số kỹ thuật. & Hiển thị đúng kích thước, công suất và đơn giá. \\
+FR-07-02 & Đề xuất thiết bị tương thích & SYS & M & Tự động xác định thiết bị đạt quy tắc công suất từ kết quả tính. & Thiết bị đạt chuẩn được đề xuất; không đạt không đánh dấu. \\
+FR-07-03 & Chọn thiết bị và số lượng & DES & M & Chọn thiết bị từ danh mục, nhập số lượng và lưu cấu hình. & Ghi nhận đúng mã thiết bị và số lượng. \\
+FR-07-04 & Kiểm tra công suất thiết bị & SYS & M & Đối chiếu công suất thiết bị đã chọn với yêu cầu tính toán. & Thiếu công suất hiển thị cảnh báo và không xác nhận đạt. \\
+FR-07-05 & Thay thế hoặc loại bỏ thiết bị & DES & M & Thay/xóa thiết bị và đánh dấu mặt bằng/BOQ bị ảnh hưởng. & Cập nhật cấu hình và đánh dấu 3D/BOQ cần đồng bộ. \\
+FR-07-06 & Cấu hình quy trình xử lý & DES & M & Sắp xếp thiết bị đã chọn thành chuỗi xử lý nước hỗ trợ. & Lưu đúng thứ tự và mối liên kết giữa các thiết bị. \\
+FR-07-07 & Xử lý khi không có thiết bị phù hợp & SYS, DES & M & Thông báo khi danh mục không có thiết bị đáp ứng. & Báo rõ và không cho xác nhận hợp lệ. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Thiết kế mặt bằng 2D/3D \& Thiết kế đường ống (FR-08)}
+\begin{longtable}{p{1.6cm} p{2.8cm} p{1.1cm} p{0.8cm} p{4.8cm} p{4.6cm}}
+\caption{Yêu cầu chức năng -- Thiết kế mặt bằng 2D/3D và đường ống (FR-08)}\\
+\toprule
+\textbf{Mã FR} & \textbf{Tên chức năng} & \textbf{Vai trò} & \textbf{ƯT} & \textbf{Mô tả yêu cầu} & \textbf{Tiêu chí nghiệm thu} \\
+\midrule
+\endhead
+FR-08-01 & Khởi tạo khu vực thiết kế & DES & M & Khởi tạo ranh giới 2D/3D theo kích thước mặt bằng đã lưu. & Hiển thị chuẩn tỷ lệ kích thước đã cấu hình. \\
+FR-08-02 & Đặt mô hình thiết bị & DES & M & Đặt mô hình 3D của thiết bị đã chọn vào mặt bằng. & Hiển thị đúng vị trí và kích thước trên 2D/3D. \\
+FR-08-03 & Di chuyển và xoay thiết bị & DES & M & Di chuyển vị trí và xoay góc mô hình trên mặt bằng. & Tọa độ và góc xoay cập nhật chính xác. \\
+FR-08-04 & Chuyển đổi góc nhìn 2D và 3D & DES, HD & M & Chuyển đổi linh hoạt giữa sơ đồ 2D và không gian 3D. & Dữ liệu vị trí hoàn toàn đồng bộ giữa 2D và 3D. \\
+FR-08-05 & Điều khiển camera 3D & DES, HD, CUS & M & Hỗ trợ xoay, thu phóng (zoom) và di chuyển camera 3D. & Quan sát toàn bộ không gian 3D mượt mà. \\
+FR-08-06 & Phát hiện va chạm và vượt biên & SYS & M & Tự động phát hiện và cảnh báo khi chồng lấn hoặc vượt ranh giới. & Cảnh báo màu đỏ nổi bật tại vị trí vi phạm. \\
+FR-08-07 & Xóa thiết bị khỏi mặt bằng & DES & M & Xóa thiết bị đã đặt khỏi không gian 2D/3D. & Thiết bị biến mất và BOQ được cập nhật. \\
+FR-08-08 & Hiển thị khoảng cách \& kích thước & DES & S & Hiển thị kích thước tổng thể và khoảng cách giữa các thiết bị. & Hỗ trợ canh chỉnh vị trí trực quan. \\
+FR-08-09 & Lưu cấu hình mặt bằng & DES & M & Lưu vị trí, tọa độ, góc xoay thiết bị theo \texttt{versionId}. & Lưu trong MongoDB và tải lại nguyên vẹn. \\
+FR-08-10 & Đồng bộ thiết bị với BOQ & SYS & M & Đối chiếu số lượng thiết bị trên mặt bằng với BOQ. & Báo lỗi chênh lệch nếu không khớp. \\
+FR-08-11 & Đánh dấu stale khi đổi bố trí & SYS & M & Phát sự kiện đánh dấu stale cho kiểm tra và BOQ khi đổi mặt bằng. & Sự kiện \texttt{LayoutSaved} đánh dấu stale đúng thành phần. \\
+FR-08-12 & Kết nối thiết bị và đường ống & DES & M & Tạo kết nối thiết bị và bố trí tuyến đường ống hỗ trợ. & Tuyến kết nối lưu đúng giữa các điểm kết nối hợp lệ. \\
+FR-08-13 & Cấu hình và sửa đường ống & DES & M & Chỉnh sửa hình dạng và thông số ống (chiều dài, đường kính...). & Đổi thông số ống tự động đánh dấu tổn thất thủy lực stale. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Kiểm tra quy tắc kỹ thuật \& Trợ lý AI giải thích lỗi (FR-09)}
+\begin{longtable}{p{1.6cm} p{2.8cm} p{1.1cm} p{0.8cm} p{4.8cm} p{4.6cm}}
+\caption{Yêu cầu chức năng -- Kiểm tra quy tắc và hỗ trợ AI (FR-09)}\\
+\toprule
+\textbf{Mã FR} & \textbf{Tên chức năng} & \textbf{Vai trò} & \textbf{ƯT} & \textbf{Mô tả yêu cầu} & \textbf{Tiêu chí nghiệm thu} \\
+\midrule
+\endhead
+FR-09-01 & Thực hiện kiểm tra quy tắc & DES, HD & M & Chạy bộ quy tắc kiểm tra tính nhất quán cho phiên bản hiện tại. & Báo đúng mã quy tắc bị vi phạm trên ca kiểm thử. \\
+FR-09-02 & Kiểm tra dữ liệu bắt buộc & SYS & M & Phát hiện đầu vào thiếu, kết quả stale và cấu hình chưa hoàn tất. & Sinh lỗi chỉ rõ thành phần/tham số bị ảnh hưởng. \\
+FR-09-03 & Kiểm tra tương thích kỹ thuật & SYS & M & Đánh giá quy tắc công suất, chuỗi xử lý và kết nối. & Cấu hình không tương thích sinh lỗi gắn trực tiếp thiết bị. \\
+FR-09-04 & Báo cáo lỗi không gian & SYS & M & Đưa xung đột không gian chưa xử lý vào báo cáo kiểm tra. & Xung đột trên mặt bằng xuất hiện đầy đủ trong danh sách lỗi. \\
+FR-09-05 & Hiển thị kết quả kiểm tra & SYS & M & Hiển thị mã quy tắc, thành phần ảnh hưởng và mức Blocking. & Xác định rõ có chặn gửi duyệt hay không. \\
+FR-09-06 & Giải thích bằng AI & SYS & M & Dùng AI giải thích lỗi dựa trên dữ liệu thiết kế và kết quả quy tắc. & Giải thích đúng lỗi, không làm thay đổi kết quả kỹ thuật. \\
+FR-09-07 & Đề xuất hỗ trợ bằng AI & SYS & M & Đưa ra gợi ý chỉnh sửa gắn với lỗi đã phát hiện. & Gắn nhãn tham khảo, không tự sửa thiết kế. \\
+FR-09-08 & Kiểm tra lại và lưu kết quả & DES, HD, SYS & M & Cho phép chạy kiểm tra lại và lưu lịch sử theo phiên bản. & Phản ánh đúng trạng thái đã sửa và truy xuất được. \\
+FR-09-09 & Điều kiện chuyển bước duyệt & SYS & M & Chặn gửi duyệt nội bộ nếu chưa kiểm tra hoặc còn lỗi Blocking. & Từ chối gửi duyệt kèm lý do cụ thể. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Tính toán BOQ, dự toán và so sánh phương án (FR-10)}
+\begin{longtable}{p{1.6cm} p{2.8cm} p{1.1cm} p{0.8cm} p{4.8cm} p{4.6cm}}
+\caption{Yêu cầu chức năng -- BOQ và dự toán chi phí (FR-10)}\\
+\toprule
+\textbf{Mã FR} & \textbf{Tên chức năng} & \textbf{Vai trò} & \textbf{ƯT} & \textbf{Mô tả yêu cầu} & \textbf{Tiêu chí nghiệm thu} \\
+\midrule
+\endhead
+FR-10-01 & Tạo bảng khối lượng (BOQ) & SYS, DES & M & Tự động sinh BOQ từ thành phần thiết bị đã chọn. & Liệt kê đủ mã thiết bị, số lượng, đơn vị tính và mã phiên bản. \\
+FR-10-02 & Tính chi phí thiết bị & SYS & M & Tính thành tiền từng dòng và tổng chi phí theo đơn giá, tiền tệ. & Khớp chính xác phép nhân số lượng $\times$ đơn giá. \\
+FR-10-03 & Khối lượng và chi phí ống & SYS & S & Tính khối lượng và chi phí ống khi đủ dữ liệu (TBD4). & Truy xuất được khối lượng; mục thiếu giá đánh dấu rõ. \\
+FR-10-04 & Xem BOQ & HD, DES & M & Hiển thị bảng khối lượng, đơn giá, thành tiền và phạm vi dự toán. & Khớp 100\% với bản ghi đã lưu. \\
+FR-10-05 & Tạo phương án thay thế & DES & M & Tạo các cấu hình phương án riêng biệt trong cùng dự án. & Lưu độc lập, không ghi đè phương án gốc. \\
+FR-10-06 & So sánh phương án & HD, DES & M & So sánh song song theo tiêu chí kỹ thuật, không gian, chi phí. & Hiển thị cùng đơn vị đo, tham số và loại tiền tệ. \\
+FR-10-07 & Kiểm tra ngân sách & SYS & M & Đối chiếu tổng BOQ với ngân sách dự án. & Hiển thị rõ phần chênh lệch vượt hoặc đánh dấu đạt. \\
+FR-10-08 & Cập nhật dự toán & DES, SYS & M & Tự động cập nhật BOQ và ngân sách khi thiết bị/ống/giá đổi. & Sinh dự toán mới khớp dữ liệu vừa chỉnh sửa. \\
+FR-10-09 & Ghi nhận quyết định ngân sách & HD, DES, CUS* & M & Ghi nhận yêu cầu tăng ngân sách và quyết định khách hàng (TBD5). & Đồng ý $\rightarrow$ lưu ngân sách mới và tính lại; từ chối $\rightarrow$ đóng phiên bản. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Quản lý phiên bản thiết kế (FR-11)}
+\begin{longtable}{p{1.6cm} p{2.8cm} p{1.1cm} p{0.8cm} p{4.8cm} p{4.6cm}}
+\caption{Yêu cầu chức năng -- Quản lý phiên bản thiết kế (FR-11)}\\
+\toprule
+\textbf{Mã FR} & \textbf{Tên chức năng} & \textbf{Vai trò} & \textbf{ƯT} & \textbf{Mô tả yêu cầu} & \textbf{Tiêu chí nghiệm thu} \\
+\midrule
+\endhead
+FR-11-01 & Khởi tạo phiên bản & SYS & M & Tự động khởi tạo V1.0.0 cho mỗi dự án mới. & Sinh đúng một phiên bản V1.0.0 khi tạo dự án. \\
+FR-11-02 & Lưu dữ liệu phiên bản & SYS & M & Lưu snapshot đầu vào, tính toán, thiết bị, 3D, kiểm tra, BOQ. & Phiên bản lịch sử truy xuất nguyên vẹn. \\
+FR-11-03 & Ghi nhận sửa đổi (PATCH) & SYS, DES & M & Tạo bản sửa đổi tăng PATCH khi xác nhận thay đổi (TBD3). & Sửa từ V1.0.0 sinh V1.0.1; giữ nguyên V1.0.0. \\
+FR-11-04 & Lịch sử phiên bản & HD, DES & M & Hiển thị mã phiên bản, thời gian tạo, lý do và trạng thái. & Phân biệt rõ bản khởi tạo, bản sửa và bản đã đóng. \\
+FR-11-05 & So sánh phiên bản & HD, DES & S & Hiển thị điểm khác biệt chính giữa hai phiên bản lịch sử. & Chỉ rõ thông số, thiết bị hoặc chi phí thay đổi. \\
+FR-11-06 & Khôi phục từ lịch sử & HD, DES & S & Tạo bản nháp mới từ phiên bản lịch sử không ghi đè bản cũ. & Thừa kế dữ liệu bản chọn; bản gốc giữ nguyên. \\
+FR-11-07 & Khóa phiên bản đã phát hành & SYS & M & Khóa chỉnh sửa trực tiếp đối với bản đã phát hành/phê duyệt. & Từ chối yêu cầu sửa trực tiếp; bắt buộc tạo bản mới. \\
+FR-11-08 & Ghi nhận kết quả đóng & SYS, HD & M & Đóng phiên bản theo 4 điều kiện kết thúc và lưu lý do. & Không thể sửa và truy xuất đúng lý do kết thúc. \\
+FR-11-09 & Mở lại sau đóng dự án (MAJOR) & HD & M & Tái sử dụng thiết kế dự án đã đóng bằng phiên bản MAJOR mới. & Tái sử dụng V1.0.x tạo phiên bản mới V2.0.0. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Gửi và kiểm duyệt thiết kế nội bộ (FR-12)}
+\begin{longtable}{p{1.6cm} p{2.8cm} p{1.1cm} p{0.8cm} p{4.8cm} p{4.6cm}}
+\caption{Yêu cầu chức năng -- Kiểm duyệt nội bộ (FR-12)}\\
+\toprule
+\textbf{Mã FR} & \textbf{Tên chức năng} & \textbf{Vai trò} & \textbf{ƯT} & \textbf{Mô tả yêu cầu} & \textbf{Tiêu chí nghiệm thu} \\
+\midrule
+\endhead
+FR-12-01 & Gửi kiểm duyệt nội bộ & DES & M & Gửi phiên bản đủ điều kiện cho Head Designer duyệt. & Chuyển trạng thái chờ duyệt; thiếu điều kiện bị chặn. \\
+FR-12-02 & Xem danh sách chờ duyệt & HD & M & Hiển thị các phiên bản được phân công đang chờ duyệt. & Mở đúng các phiên bản thuộc phạm vi quản lý. \\
+FR-12-03 & Xem xét hồ sơ thiết kế & HD & M & Hiển thị đồng bộ đầu vào, tính toán, 3D, thiết bị, kiểm tra, BOQ. & Dữ liệu nhất quán của đúng phiên bản đã gửi. \\
+FR-12-04 & Yêu cầu chỉnh sửa & HD & M & Ghi nhận nhận xét và trả về trạng thái cần chỉnh sửa. & Lưu nhận xét và hiển thị cho Designer. \\
+FR-12-05 & Phê duyệt thiết kế nội bộ & HD & M & Ghi nhận quyết định phê duyệt nội bộ. & Chuyển trạng thái đã duyệt nội bộ, đủ điều kiện xuất hồ sơ. \\
+FR-12-06 & Gửi lại bản đã sửa & DES & M & Gửi duyệt lại sau khi xử lý phản hồi nội bộ. & Quay lại danh sách chờ duyệt, giữ lịch sử duyệt cũ. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Phát hành hồ sơ đề xuất -- Nội bộ (FR-13)}
+\begin{longtable}{p{1.6cm} p{2.8cm} p{1.1cm} p{0.8cm} p{4.8cm} p{4.6cm}}
+\caption{Yêu cầu chức năng -- Phát hành hồ sơ đề xuất (FR-13 nội bộ)}\\
+\toprule
+\textbf{Mã FR} & \textbf{Tên chức năng} & \textbf{Vai trò} & \textbf{ƯT} & \textbf{Mô tả yêu cầu} & \textbf{Tiêu chí nghiệm thu} \\
+\midrule
+\endhead
+FR-13-01 & Tạo hồ sơ đề xuất & HD, DES & M & Tổng hợp hồ sơ từ bản đã duyệt nội bộ. & Đủ phần quy định và khớp 100\% bản đã duyệt. \\
+FR-13-02 & Xuất file PDF & HD, DES & M & Kết xuất hồ sơ sang PDF (hỗ trợ xử lý nền). & Tải và mở được, hiển thị đúng dữ liệu và mã phiên bản. \\
+FR-13-03 & Tạo liên kết chia sẻ & HD, DES & M & Tạo liên kết có mã bảo mật và thời hạn truy cập (TBD6). & Mở được ở chế độ chỉ đọc; truy cập trái phép bị chặn. \\
+FR-13-04 & Phát hành hồ sơ đề xuất & HD & M & Chỉ phát hành bản đã duyệt nội bộ cho khách hàng được gán. & Bản nháp bị chặn; bản duyệt chuyển chờ khách xem xét. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Phản hồi và phê duyệt hồ sơ đề xuất -- Khách hàng (FR-13)}
+\begin{longtable}{p{1.6cm} p{2.8cm} p{1.1cm} p{0.8cm} p{4.8cm} p{4.6cm}}
+\caption{Yêu cầu chức năng -- Khách hàng xem xét và phản hồi (FR-13 khách hàng)}\\
+\toprule
+\textbf{Mã FR} & \textbf{Tên chức năng} & \textbf{Vai trò} & \textbf{ƯT} & \textbf{Mô tả yêu cầu} & \textbf{Tiêu chí nghiệm thu} \\
+\midrule
+\endhead
+FR-13-05 & Xem hồ sơ qua liên kết & CUS & M & Xem trực tuyến (3D, BOQ, PDF) chỉ đọc không cần đăng nhập. & Truy cập qua link hợp lệ; hết hạn trả 410 Gone. \\
+FR-13-06 & Gửi nhận xét phản hồi & CUS & M & Gửi ý kiến phản hồi hoặc yêu cầu điều chỉnh. & Lưu phản hồi và thông báo tới HD/DES phụ trách. \\
+FR-13-07 & Khách hàng phê duyệt & CUS & M & Ghi nhận quyết định chấp thuận chính thức. & Chuyển trạng thái Đã đóng (khách hàng chấp thuận). \\
+FR-13-08 & Khách hàng từ chối & CUS & M & Ghi nhận quyết định từ chối cuối cùng kèm lý do. & Chuyển trạng thái Đã đóng (khách hàng từ chối). \\
+FR-13-09 & Xem tiến độ và mốc dự án & CUS & S & Khách có tài khoản xem tiến độ và mốc chính của dự án. & Hiển thị chính xác theo trạng thái thực tế. \\
+FR-13-10 & Hết hạn liên kết chia sẻ & SYS & M & Tự động khóa quyền truy cập khi quá thời gian hiệu lực. & Liên kết hết hạn trả mã 410 Gone. \\
+FR-13-11 & Tự động đóng khi hết hạn & SYS & S & Tự động đóng phiên bản khi khách không phản hồi đúng hạn. & Đóng và lưu rõ lý do hết hạn phản hồi. \\
+FR-13-12 & Ghi vết phản hồi \& quyết định & SYS & M & Lưu vết toàn bộ lịch sử phản hồi và quyết định theo phiên bản. & Lưu trữ đầy đủ và truy xuất đối chiếu được. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Quản lý tồn kho và báo cáo doanh thu cơ bản (FR-14)}
+\begin{longtable}{p{1.6cm} p{2.8cm} p{1.1cm} p{0.8cm} p{4.8cm} p{4.6cm}}
+\caption{Yêu cầu chức năng -- Tồn kho và báo cáo tài chính (FR-14)}\\
+\toprule
+\textbf{Mã FR} & \textbf{Tên chức năng} & \textbf{Vai trò} & \textbf{ƯT} & \textbf{Mô tả yêu cầu} & \textbf{Tiêu chí nghiệm thu} \\
+\midrule
+\endhead
+FR-14-01 & Quản lý số lượng tồn kho & ADM & M & Cập nhật số lượng tồn kho thủ công từng thiết bị. & Lưu chính xác; từ chối số âm. \\
+FR-14-02 & Tra cứu tồn kho thiết bị & ADM & M & Hiển thị số lượng tồn thực tế của thiết bị. & Khớp dữ liệu tồn kho mới nhất. \\
+FR-14-03 & Thống kê bán hàng cơ bản & ADM & S & Xem thống kê số lượng thiết bị đã xác nhận bán theo kỳ. & Phản ánh đúng đơn hàng đã xác nhận. \\
+FR-14-04 & Báo cáo doanh thu xác nhận & ADM & S & Tổng hợp doanh thu từ dữ liệu bán hàng xác nhận (không cộng BOQ). & Chỉ tính trên giao dịch thực tế đã xác nhận (BR-19). \\
+FR-14-05 & Lọc và xuất báo cáo & ADM & S & Lọc tồn kho, doanh thu theo thời gian/loại và kết xuất báo cáo. & Xuất báo cáo chính xác theo bộ lọc. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Các luồng nghiệp vụ trên ứng dụng di động -- Hoãn sau v1 (FR-15)}
+\begin{longtable}{p{1.6cm} p{2.8cm} p{1.1cm} p{0.8cm} p{4.8cm} p{4.6cm}}
+\caption{Yêu cầu chức năng -- Nền tảng di động Flutter (FR-15)}\\
+\toprule
+\textbf{Mã FR} & \textbf{Tên chức năng} & \textbf{Vai trò} & \textbf{ƯT} & \textbf{Mô tả yêu cầu} & \textbf{Tiêu chí nghiệm thu} \\
+\midrule
+\endhead
+FR-15-01 & Giám sát tiến độ di động & HD, CUS & C & Xem tiến độ và mốc dự án qua Flutter (sau v1). & Dữ liệu đồng bộ với Web. \\
+FR-15-02 & Kiểm duyệt nhanh di động & HD & C & Phê duyệt hoặc yêu cầu sửa hồ sơ trên di động (sau v1). & Quyết định lưu và cập nhật ngay lên hệ thống. \\
+FR-15-03 & Xem trước 3D \& BOQ di động & CUS & C & Xem trước mô hình 3D và BOQ trên di động (sau v1). & Hiển thị tương thích màn hình di động. \\
+FR-15-04 & Tra cứu tồn kho \& tài chính & ADM & C & Tra cứu tồn kho và tổng quan doanh thu trên di động (sau v1). & Hiển thị chính xác từ backend. \\
+FR-15-05 & Thông báo đẩy (Push) & HD, CUS, ADM & C & Gửi thông báo đẩy khi có sự kiện duyệt/phát hành (sau v1). & Nhận kịp thời và điều hướng đúng màn hình. \\
+FR-15-06 & Đồng bộ phiên di động & SYS & C & Phản ánh tức thì thao tác di động lên giao diện Web (sau v1). & Dữ liệu Web và Mobile thống nhất. \\
+\bottomrule
+\end{longtable}
+
+% ==================== SECTION 5 ====================
+\section{Quy tắc nghiệp vụ}
+Chương này tổng hợp 20 quy tắc nghiệp vụ cốt lõi (BR-01 -- BR-20) chi phối hành vi của hệ thống RASora.
+
+\begin{longtable}{p{1.4cm} p{3.6cm} p{8.4cm} p{2.4cm}}
+\caption{Tổng hợp 20 quy tắc nghiệp vụ cốt lõi (BR-01 -- BR-20)}\\
+\toprule
+\textbf{Mã BR} & \textbf{Tên quy tắc} & \textbf{Nội dung quy tắc nghiệp vụ} & \textbf{FR liên quan} \\
+\midrule
+\endhead
+BR-01 & Phân quyền truy cập & Mọi chức năng bảo vệ đều yêu cầu phiên hợp lệ, đúng vai trò RBAC và quyền sở hữu/phân công dự án tại phía máy chủ. & FR-01, FR-03 \\
+BR-02 & Khởi tạo phiên bản đầu tiên & Khi tạo mới dự án, hệ thống tự động khởi tạo ngay phiên bản đầu tiên V1.0.0. & FR-03-01, FR-11-01 \\
+BR-03 & Kiểm tra đầu vào bắt buộc & Mọi thông số bắt buộc, đơn vị đo và miền giá trị phải hợp lệ trước khi chạy bộ máy tính toán. & FR-05-06, FR-06 \\
+BR-04 & Truy xuất mô hình \& giả định & Mọi phép tính phải dùng phương trình có nguồn, hiển thị đơn vị tường minh, giả định và định danh mô hình. & FR-06-12 \\
+BR-05 & Vô hiệu hóa Stale Data & Thay đổi đầu vào, thiết bị hoặc đường ống làm mất hiệu lực kết quả tính toán, kiểm tra và BOQ phụ thuộc cho tới khi tính lại. & FR-05-07, FR-06-13, FR-08-11, FR-10-08 \\
+BR-06 & Tương thích công suất & Thiết bị chỉ xác nhận hợp lệ khi công suất đáp ứng nhu cầu tính toán và quy tắc an toàn; thiếu công suất phải bị cảnh báo. & FR-07-02, FR-07-04, FR-07-07 \\
+BR-07 & Ràng buộc không gian 2D/3D & Thiết bị phải nằm hoàn toàn trong ranh giới mặt bằng và không chồng lấn hình học; mọi vi phạm báo cáo trong kết quả kiểm tra. & FR-08-06, FR-09-04 \\
+BR-08 & Giới hạn vai trò AI & AI chỉ diễn giải lỗi từ bộ quy tắc và gợi ý tham khảo; không thay thế bộ tính toán, không tự sửa thiết kế hay thay thế kỹ sư. & FR-09-06, FR-09-07 \\
+BR-09 & Tính nhất quán BOQ & Khối lượng, đơn giá, đơn vị, tiền tệ và mã phiên bản trên BOQ phải khớp dữ liệu hiện hành; thiếu đơn giá phải đánh dấu rõ. & FR-10-01 -- FR-10-04 \\
+BR-10 & Xử lý vượt ngân sách & Vượt ngân sách phải lập phương án thay thế; nếu không có thiết bị rẻ hơn thì ghi nhận quyết định khách hàng (tăng ngân sách hoặc đóng phiên bản). & FR-10-06 -- FR-10-09 \\
+BR-11 & Điều kiện cổng kiểm duyệt & Phiên bản còn lỗi Blocking hoặc có kết quả stale không đủ điều kiện gửi kiểm duyệt nội bộ. & FR-09-09, FR-12-01 \\
+BR-12 & Thẩm quyền kiểm duyệt & Chỉ Trưởng nhóm thiết kế (HD) được phân công mới có quyền phê duyệt nội bộ hoặc yêu cầu chỉnh sửa. & FR-12-04, FR-12-05 \\
+BR-13 & Điều kiện phát hành hồ sơ & Chỉ phiên bản Đã phê duyệt nội bộ mới được xuất PDF chính thức, tạo liên kết chia sẻ và phát hành. & FR-13-01 -- FR-13-04 \\
+BR-14 & Quyền truy cập khách hàng & Khách hàng chỉ có quyền xem (read-only) đúng phiên bản phát hành; chỉ tài khoản/phiên hợp lệ mới gửi phản hồi/phê duyệt. & FR-13-03 -- FR-13-09 \\
+BR-15 & Tính bất biến bản lưu & Phiên bản đã phát hành hoặc phê duyệt bị khóa chỉnh sửa trực tiếp; mọi điều chỉnh phải tạo bản mới. & FR-11-02, FR-11-03, FR-11-07 \\
+BR-16 & Gắn quyết định theo phiên bản & Mọi bản ghi duyệt nội bộ, phản hồi và quyết định khách hàng gắn chặt đúng mã phiên bản. & FR-12, FR-13-12 \\
+BR-17 & Điều kiện đóng phiên bản & Đóng phiên bản và lưu lý do khi: (1) Khách duyệt, (2) Khách từ chối cuối, (3) Quá hạn phản hồi, (4) Từ chối tăng ngân sách. & FR-11-08, FR-13-07, FR-13-08, FR-13-11 \\
+BR-18 & Đánh số MAJOR.MINOR.PATCH & Khởi tạo V1.0.0; tăng PATCH khi xác nhận sửa đổi; tăng MAJOR (đặt MINOR.PATCH = 0.0) khi tái sử dụng dự án đã đóng; MINOR chờ TBD3. & FR-11-01, FR-11-03, FR-11-09 \\
+BR-19 & Tách bạch dự toán \& doanh thu & BOQ và việc khách duyệt đề xuất không tự hạch toán doanh thu; báo cáo doanh thu chỉ tổng hợp từ dữ liệu bán hàng xác nhận. & FR-14-04 \\
+BR-20 & Giới hạn phạm vi chuyên môn & Thiết kế và kết quả tính chỉ phục vụ mục đích sơ bộ và lập đề xuất; bắt buộc kỹ sư chuyên môn thẩm định trước thi công. & FR-06, FR-09, FR-13 \\
+\bottomrule
+\end{longtable}
+
+% ==================== SECTION 6 ====================
+\section{Yêu cầu giao diện}
+
+\subsection{Giao diện người dùng}
+Hệ thống cung cấp giao diện nhất quán trên Web và Di động, hiển thị tường minh đơn vị đo chuẩn SI, mã tiền tệ và trạng thái phiên bản:
+\begin{itemize}
+    \item \textbf{Web cho DES và HD:} Quản lý dự án \& phiên bản (\texttt{V\{MAJOR\}.\{MINOR\}.\{PATCH\}}), biểu mẫu đầu vào \& bảng tính toán truy vết, trình biên tập 2D/3D (Three.js), bảng kiểm tra quy tắc \& hộp thoại AI tham khảo, BOQ, so sánh phương án và rà soát nội bộ.
+    \item \textbf{Cổng xem cho Khách hàng (CUS):} Liên kết chia sẻ chỉ đọc (3D, BOQ, tải PDF); tài khoản được gán bổ sung mốc tiến độ, phản hồi và phê duyệt/từ chối.
+    \item \textbf{Giao diện Quản trị (ADM):} Quản trị tài khoản/RBAC, danh mục tham chiếu, tồn kho thiết bị và thống kê doanh thu cơ bản.
+    \item \textbf{Ứng dụng Di động (Flutter):} Tối ưu cảm ứng theo vai trò cho HD, CUS và ADM (triển khai sau v1).
+\end{itemize}
+
+\subsection{Giao diện phần mềm và tích hợp}
+\begin{longtable}{p{3.6cm} p{2.4cm} p{3.6cm} p{6.2cm}}
+\caption{Các thành phần tích hợp phần mềm trong và ngoài hệ thống}\\
+\toprule
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Giao thức / Công nghệ} & \textbf{Mục đích và dữ liệu trao đổi} \\
+\midrule
+\endhead
+Kong API Gateway & Nội bộ & HTTPS / REST (JWT RS256) & Reverse Proxy, định tuyến API, xác thực JWT, Rate-limiting và CORS. \\
+Google Identity Service & Bên ngoài & OAuth 2.0 / OIDC & Xác thực tài khoản Google, lấy Google ID Token và thông tin cơ bản. \\
+NestJS Microservices & Nội bộ (Đồng bộ) & NestJS TCP & Giao tiếp RPC trực tiếp giữa các dịch vụ nội bộ. \\
+RabbitMQ Broker & Nội bộ (Bất đồng bộ) & AMQP (Topic Exchange) & Phát/nhận sự kiện domain (\texttt{InputChanged}, \texttt{LayoutSaved}, \texttt{ProposalExported}). \\
+AI Verification Service & Bên ngoài & HTTPS / REST API & Gửi mã lỗi và ngữ cảnh kỹ thuật (không PII), nhận giải thích tham khảo. \\
+Email Service & Bên ngoài & SMTP / REST API & Gửi email thông báo duyệt nội bộ và liên kết chia sẻ khách hàng. \\
+Object Storage (S3/MinIO) & Nội bộ / Ngoài & S3 API / HTTPS & Lưu tệp mô hình 3D (GLTF/GLB), ảnh mặt bằng và tệp PDF đề xuất. \\
+PostgreSQL & CSDL quan hệ & TCP / TypeORM hoặc Prisma & Lưu dữ liệu quan hệ ACID theo mô hình Database-per-Service. \\
+MongoDB & CSDL tài liệu & TCP / Mongoose & Lưu mặt bằng 2D/3D, kết quả kiểm tra AI và nhật ký hoạt động. \\
+PDF Generation Engine & Thư viện nội bộ & Puppeteer / PDFKit & Kết xuất hồ sơ sang PDF 1.7 hỗ trợ Unicode tiếng Việt. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Giao diện phần cứng}
+Hệ thống không giao tiếp trực tiếp với cảm biến IoT. Yêu cầu phần cứng gồm: Máy tính hỗ trợ WebGL 2.0 (màn hình $\ge 1280 \times 720$, chuột và bàn phím); Thiết bị di động Android 10+ hoặc iOS 14+; Máy chủ Linux hỗ trợ Docker Container.
+
+\subsection{Giao diện truyền thông}
+Chuẩn hóa giao tiếp trên 3 lớp tách biệt:
+\begin{itemize}
+    \item \textbf{Client $\leftrightarrow$ Kong API Gateway:} RESTful API (HTTPS/JSON), tiền tố \texttt{/api/v1/...}, URL kebab-case, JSON camelCase, UUID, ISO-8601 (UTC), JWT RS256 (15 phút) + \texttt{refreshToken} cookie HttpOnly (7 ngày); liên kết chia sẻ chỉ GET tại \texttt{/api/v1/public/shares/\{shareToken\}} (30 req/phút/IP); header \texttt{X-Correlation-Id} và \texttt{Idempotency-Key} (24h); lỗi theo RFC 9457; tác vụ nặng trả \texttt{202 Accepted} kèm \texttt{jobId}.
+    \item \textbf{Service $\leftrightarrow$ Service (Đồng bộ):} NestJS TCP theo mẫu \texttt{\{ cmd: '<domain>.<entity>.<action>' \}}, truyền \texttt{meta.correlationId}, lỗi \texttt{RpcException}, timeout mặc định 3s (tối đa 10s cho AI), bọc qua lớp Adapter.
+    \item \textbf{Event-Driven (RabbitMQ):} Topic exchange \texttt{rasora.events}, routing key \texttt{<domain>.<entity>.<event>.v1}, xử lý idempotent theo \texttt{eventId}, retry tối đa 3 lần trước khi đẩy vào DLQ.
+\end{itemize}
+
+% ==================== SECTION 7 ====================
+\section{Yêu cầu dữ liệu}
+
+\subsection{Mô hình dữ liệu logic và các thực thể chính}
+\begin{longtable}{p{3.4cm} p{2.4cm} p{4.8cm} p{5.2cm}}
+\caption{Các nhóm thực thể dữ liệu theo kiến trúc Database-per-Service}\\
+\toprule
+\textbf{Dịch vụ sở hữu} & \textbf{Hệ CSDL} & \textbf{Các nhóm thực thể chính} & \textbf{Vai trò lưu trữ} \\
+\midrule
+\endhead
+\texttt{identity-service} & PostgreSQL & Users, RefreshTokens & Tài khoản, vai trò RBAC, Google OAuth và phiên làm mới. \\
+\texttt{catalog-service} & PostgreSQL & SpeciesProfiles, EquipmentCatalog, ReferenceParameters, DesignTemplates & Danh mục loài, thiết bị, đơn giá, đường dẫn 3D, tham số công thức và mẫu thiết kế. \\
+\texttt{project-service} & PostgreSQL & Projects, ProjectAssignments, Tasks, Milestones, DesignVersions, DesignInputs, InternalReviews & Hồ sơ dự án, phân công, tiến độ, vòng đời phiên bản, đầu vào và kiểm duyệt nội bộ. \\
+\texttt{project-service} (Mặt bằng) & MongoDB & LayoutScenes & Hình học mặt bằng 2D/3D, tọa độ, góc xoay, tuyến ống theo \texttt{versionId}. \\
+\texttt{calculation-service} & PostgreSQL & CalculationResults, SelectedEquipments, ProcessTrains & Kết quả tính toán, giả định, thiết bị đã chọn và chuỗi xử lý nước. \\
+\texttt{verification-service} & MongoDB & VerificationRuns, RuleViolations, AiExplanations & Lịch sử chạy quy tắc, lỗi chặn/cảnh báo và giải thích AI. \\
+\texttt{proposal-service} & PostgreSQL + S3/MinIO & BOQItems, AlternativeOptions, Proposals, ShareLinks, ClientFeedbacks, ExportJobs & BOQ, đơn giá chụp, phương án so sánh, hồ sơ, băm SHA-256 liên kết, phản hồi và PDF. \\
+\texttt{inventory-finance-service} & PostgreSQL & InventoryRecords, SalesRecords & Tồn kho thiết bị và dữ liệu bán hàng/doanh thu xác nhận. \\
+\texttt{audit-service} & MongoDB & AuditLogs, ActivityLogs & Nhật ký kiểm toán thao tác hệ thống. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Phân bổ lưu trữ, tính toàn vẹn, lưu trữ dài hạn và sao lưu}
+\begin{itemize}
+    \item \textbf{Phân bổ lưu trữ:} PostgreSQL cho dữ liệu quan hệ ACID; MongoDB cho dữ liệu bán cấu trúc (mặt bằng 2D/3D, kiểm tra AI, nhật ký); S3/MinIO cho tệp 3D và PDF. Các CSDL liên kết xuyên suốt qua khóa \texttt{versionId} (UUID).
+    \item \textbf{Kiểm tra hợp lệ \& Tính nhất quán:} Kiểm tra chặt chẽ ở Backend (đơn vị SI, miền giá trị, không gán 0 cho mục thiếu giá); Strong Consistency (ACID) trong nội bộ dịch vụ; đồng bộ liên dịch vụ qua RabbitMQ (bật \texttt{isStale = true}, chặn gửi duyệt bằng \texttt{422 PROPOSAL\_STALE\_DATA}) và Idempotent Consumer theo \texttt{eventId}.
+    \item \textbf{Lưu trữ dài hạn \& Khởi tạo:} Phiên bản đã phát hành/đóng lưu bất biến; Refresh Token tối đa 7 ngày; \texttt{Idempotency-Key} 24h; nạp sẵn (Data Seeding) tài khoản ADM, 4 vai trò RBAC, 1 loài hỗ trợ v1 và danh mục thiết bị mẫu.
+    \item \textbf{Sao lưu \& Phục hồi:} Sao lưu tự động hằng ngày (PostgreSQL, MongoDB, S3/MinIO) và hỗ trợ khôi phục bản nháp mới từ bất kỳ phiên bản lịch sử nào mà không ghi đè bản gốc.
+\end{itemize}
+
+% ==================== SECTION 8 ====================
+\section{Yêu cầu phi chức năng}
+\begin{longtable}{p{2cm} p{3.4cm} p{6.8cm} p{3.6cm}}
+\caption{Tổng hợp 12 nhóm yêu cầu phi chức năng (NFR-01 -- NFR-12)}\\
+\toprule
+\textbf{Mã NFR} & \textbf{Tiêu chí} & \textbf{Yêu cầu định lượng / Chi tiết} & \textbf{Cách kiểm chứng} \\
+\midrule
+\endhead
+NFR-01-01 & Thời gian phản hồi CRUD & p95 API thông thường qua Kong $\le 500$ ms ở tải chuẩn. & Kiểm thử tải k6/JMeter. \\
+NFR-01-02 & Thời gian tính toán RAS & Toàn bộ chuỗi tính toán (FR-06-01 -- 10) hoàn tất $\le 2$ giây. & Kiểm thử tích hợp mẫu. \\
+NFR-01-03 & Khung hình không gian 3D & Duy trì $\ge 30$ FPS với tối đa 50 mô hình thiết bị. & Chrome DevTools / Stats.js. \\
+NFR-01-04 & Thời gian tải mặt bằng 3D & Nạp hoàn chỉnh mặt bằng 3D đã lưu $\le 5$ giây. & Lighthouse / Network tab. \\
+NFR-01-05 & Tác vụ chạy lâu (PDF, AI) & Trả \texttt{202 Accepted} $\le 500$ ms; xuất PDF hoàn chỉnh $\le 10$ giây. & E2E test qua RabbitMQ. \\
+NFR-02-01 & Mã hóa truyền tải & 100\% lưu lượng Client $\leftrightarrow$ Kong dùng HTTPS (TLS 1.2+). & Kiểm tra SSL/TLS. \\
+NFR-02-02 & Xác thực JWT RS256 & Access Token 15 phút (JWKS); Refresh Token 7 ngày xoay vòng (HttpOnly). & Test xác thực \& cookie. \\
+NFR-02-03 & Phân quyền máy chủ & 100\% RBAC và ownership thực thi phía server; Kong lọc header giả. & Authorization Boundary Test. \\
+NFR-02-04 & Bảo mật liên kết chia sẻ & Mã 256-bit (lưu SHA-256), chỉ GET, rate-limit 30 req/phút/IP, quá hạn 410. & Test phương thức ghi (405). \\
+NFR-02-05 & Phòng chống OWASP Top 10 & ORM tham số hóa, ValidationPipe nghiêm ngặt, kiểm soát CORS. & Code review / OWASP ZAP. \\
+NFR-02-06 & Bảo vệ mật khẩu \& khóa & Băm bcrypt/Argon2; không lưu khóa bí mật trong Git. & Secret scanning. \\
+NFR-03-01 & Thời gian hoạt động & Uptime $\ge 99\%$ trong giai đoạn nghiệm thu/trình diễn. & Theo dõi \texttt{/health/*}. \\
+NFR-03-02 & Cô lập lỗi dịch vụ ngoài & AI/Email gián đoạn (503) không làm gián đoạn chức năng lõi. & Fault injection test. \\
+NFR-03-03 & Khởi động lại tự động & Container cấu hình restart policy tự phục hồi khi sự cố. & Test dừng container. \\
+NFR-04-01 & Toàn vẹn giao dịch & ACID trong PostgreSQL; lỗi mạng không làm hỏng bản lưu trước đó. & Test rollback giao dịch. \\
+NFR-04-02 & Timeout nội bộ & NestJS TCP timeout $\le 3$s (tối đa 10s cho AI). & Latency injection test. \\
+NFR-04-03 & Độ tin cậy hàng đợi & Idempotent Consumer theo \texttt{eventId}, retry 3 lần $\rightarrow$ DLQ. & Test gửi trùng sự kiện. \\
+NFR-04-04 & Chống gửi trùng POST & Hỗ trợ header \texttt{Idempotency-Key} cho thao tác quan trọng. & Test lặp request. \\
+NFR-04-05 & Sao lưu và khôi phục & Backup hằng ngày (PostgreSQL, MongoDB); khôi phục từ lịch sử. & Thực nghiệm restore. \\
+NFR-05-01 & Mở rộng dữ liệu & Thêm loài/thiết bị/3D qua UI quản trị không sửa mã lõi. & Test thêm mới qua UI. \\
+NFR-05-02 & Mở rộng ngang & Microservice phi trạng thái, tăng replica độc lập. & Chạy đa instance sau Kong. \\
+NFR-05-03 & Tách lớp giao tiếp & Bọc NestJS TCP qua Adapter để dễ chuyển sang gRPC/Python. & Architecture Review. \\
+NFR-06-01 & Phân tách trách nhiệm & Tách biệt 4 lớp: Tính toán, Danh mục, Quy tắc, Trình diễn. & Rà soát cấu trúc module. \\
+NFR-06-02 & Quy chuẩn mã nguồn & ESLint/Prettier, OpenAPI 3.1, chuẩn lỗi RFC 9457. & CI/CD \& PR Review. \\
+NFR-06-03 & Bao phủ Unit Test & Tối thiểu 80\% coverage cho \texttt{calculation} và \texttt{verification}. & Báo cáo Jest coverage. \\
+NFR-07-01 & Đơn vị SI \& trạng thái & Hiển thị tường minh đơn vị SI, tiền tệ, trạng thái phiên bản \& stale. & UI Walkthrough. \\
+NFR-07-02 & Thông báo lỗi rõ ràng & Lỗi RFC 9457 chỉ rõ trường/thiết bị lỗi và hướng xử lý. & Test nhập sai dữ liệu. \\
+NFR-07-03 & Phân biệt AI tham khảo & Gắn nhãn tham khảo cho AI, cảnh báo thiết kế sơ bộ. & Kiểm tra UI \& PDF. \\
+NFR-07-04 & Trải nghiệm khách \& Mobile & Tối đa 3 thao tác từ link chia sẻ để xem 3D/BOQ/phản hồi. & UAT vai khách hàng. \\
+NFR-08-01 & Tương thích trình duyệt & Chrome, Edge, Firefox, Safari (2 bản gần nhất) hỗ trợ WebGL 2.0. & Cross-browser testing. \\
+NFR-08-02 & Tương thích di động & Flutter tương thích Android 10+ và iOS 14+. & Test trên thiết bị/giả lập. \\
+NFR-08-03 & Tương thích tệp PDF & PDF 1.7 hiển thị đúng Unicode tiếng Việt, BOQ và hình mặt bằng. & Mở trên đa trình đọc PDF. \\
+NFR-09-01 & Distributed Tracing & Gắn \texttt{X-Correlation-Id} xuyên Kong $\rightarrow$ TCP $\rightarrow$ RabbitMQ. & Đối chiếu log liên dịch vụ. \\
+NFR-09-02 & Structured Logging & Log JSON chuẩn UTC, không lộ mật khẩu/JWT/khóa bí mật. & Kiểm tra log container. \\
+NFR-09-03 & Audit Trail & Lưu vết ai/khi nào/phiên bản cho các hành động trọng yếu. & Đối chiếu bảng AuditLogs. \\
+NFR-10-01 & Cô lập dữ liệu khách & Không rò rỉ dự án/đơn giá sang khách hàng khác. & Test truy cập chéo. \\
+NFR-10-02 & Giảm thiểu dữ liệu AI & Payload gửi AI không chứa PII hay dữ liệu nhạy cảm. & Kiểm tra log payload AI. \\
+NFR-10-03 & Lọc dữ liệu công khai & DTO công khai loại bỏ nhận xét nội bộ và giá vốn. & Kiểm tra JSON phản hồi. \\
+NFR-11-01 & Độ chính xác tính toán & Khớp bộ tham chiếu trong ngưỡng sai số $\le 0.5\%$ (hoặc TBD4). & Unit Test đối chiếu chuẩn. \\
+NFR-11-02 & Truy vết tính toán & Lưu đầu vào, đơn vị, trung gian, giả định, tên/phiên bản mô hình. & Kiểm tra chi tiết bản ghi. \\
+NFR-11-03 & Tính xác định & Cùng đầu vào luôn cho cùng đầu ra; AI không can thiệp số liệu. & Chạy lặp đối chiếu. \\
+NFR-12-01 & Liên kết đồng bộ phiên bản & Bảo toàn liên kết 5 thành phần theo \texttt{V\{MAJOR\}.\{MINOR\}.\{PATCH\}}. & Đối chiếu ID phiên bản. \\
+NFR-12-02 & Đánh dấu \& chặn Stale & Sửa đầu vào/thiết bị/ống bật \texttt{isStale = true}, chặn duyệt (422). & Test sửa đầu vào sau BOQ. \\
+NFR-12-03 & Bất biến bản phát hành & Bản phát hành/đóng khóa bất biến; PDF khớp 100\% snapshot. & Test đổi giá danh mục. \\
+\bottomrule
+\end{longtable}
+
+% ==================== SECTION 9 ====================
+\section{Tiêu chí nghiệm thu}
+
+\subsection{Bộ tiêu chí nghiệm thu hệ thống (AC-01 -- AC-10)}
+\begin{longtable}{p{1.5cm} p{3.2cm} p{8.8cm} p{2.3cm}}
+\caption{Bộ tiêu chí nghiệm thu hệ thống (AC-01 -- AC-10)}\\
+\toprule
+\textbf{Mã AC} & \textbf{Hạng mục} & \textbf{Điều kiện đạt (Pass Criteria)} & \textbf{Mức độ} \\
+\midrule
+\endhead
+AC-01 & Xác thực, phân quyền \& cô lập & Đăng nhập Google \& Email/Mật khẩu (RS256 + Refresh xoay vòng); ranh giới RBAC chặn truy cập chéo; link công khai chỉ GET (ghi trả 405/403), quá hạn 410, ẩn dữ liệu nội bộ. & Bắt buộc (v1) \\
+AC-02 & Luồng đầu--cuối (E2E) & Thông suốt UD1 $\rightarrow$ UD12: tạo dự án (V1.0.0) $\rightarrow$ nhập thông số (1 loài v1) $\rightarrow$ tính toán $\rightarrow$ chọn thiết bị $\rightarrow$ 2D/3D \& ống $\rightarrow$ quy tắc/AI $\rightarrow$ BOQ/so sánh $\rightarrow$ duyệt nội bộ $\rightarrow$ PDF/link $\rightarrow$ khách phản hồi. & Bắt buộc (v1) \\
+AC-03 & Chính xác \& truy vết tính toán & Khớp bộ tham chiếu đúng đơn vị SI trong sai số $\le 0,5\%$; lưu đủ đầu vào, trung gian, giả định, mô hình; chạy lặp cho cùng kết quả. & Bắt buộc (v1) \\
+AC-04 & Stale Data \& phiên bản & Sửa đầu vào/thiết bị/ống bật stale qua RabbitMQ và chặn duyệt/PDF (422); tăng đúng PATCH/MAJOR; bản phát hành bất biến (409) và giữ nguyên đơn giá chụp. & Bắt buộc (v1) \\
+AC-05 & 2D/3D, đường ống \& xung đột & Đồng bộ 2D/3D; khôi phục đúng tọa độ/góc xoay/ống; phát hiện đủ chồng lấn và vượt biên; đạt $\ge 30$ FPS ($\sim 50$ thiết bị) và tải $\le 5$s. & Bắt buộc (v1) \\
+AC-06 & Kiểm tra quy tắc \& AI & Bắt đúng lỗi Blocking và chặn gửi duyệt; payload AI không chứa PII, gắn nhãn tham khảo; ngắt AI không ảnh hưởng chức năng lõi. & Bắt buộc (v1) \\
+AC-07 & BOQ, so sánh \& PDF & Khớp số lượng $\times$ đơn giá; mục thiếu giá đánh dấu rõ; xuất PDF trả 202 kèm \texttt{jobId}, hoàn tất PDF 1.7 tiếng Việt $\le 10$s. & Bắt buộc (v1) \\
+AC-08 & Hiệu năng \& tin cậy & CRUD p95 $\le 500$ ms, tính RAS $\le 2$s; lỗi RFC 9457 kèm \texttt{X-Correlation-Id}; TCP timeout, RabbitMQ idempotent và DLQ. & Bắt buộc (v1) \\
+AC-09 & Tồn kho, doanh thu \& Mobile & ADM cập nhật tồn kho thủ công (chặn âm), doanh thu chỉ từ bán hàng xác nhận. Sau v1 (Flutter): đồng bộ hoàn toàn với Web. & v1 (Web) / Sau v1 (Mobile) \\
+AC-10 & Tài liệu \& kiểm thử & Bàn giao mã nguồn, \texttt{docker-compose.yml}, \texttt{kong.yml}, OpenAPI 3.1, SRS/ADR/ERD, bộ tham chiếu và báo cáo test ($\ge 80\%$ unit test coverage). & Bắt buộc (v1) \\
+\bottomrule
+\end{longtable}
+
+\subsection{Bộ dữ liệu tính toán và đối chuẩn}
+\begin{longtable}{p{1.4cm} p{3.8cm} p{4.2cm} p{4.4cm} p{2cm}}
+\caption{Bộ dữ liệu tính toán và đối chuẩn (RC-01 -- RC-03)}\\
+\toprule
+\textbf{Mã ca} & \textbf{Kịch bản kiểm thử} & \textbf{Thông số đầu vào chuẩn} & \textbf{Đầu ra đối chiếu (Tính tay/Excel)} & \textbf{Sai số} \\
+\midrule
+\endhead
+RC-01 & Sinh khối, thể tích bể, thức ăn, tải chất thải và oxy & Sản lượng mục tiêu, mật độ nuôi, tỷ lệ cho ăn, nhiệt độ nước & Sinh khối, thể tích bể, lượng thức ăn, tải TAN/TSS, nhu cầu O$_2$ & $\le 0,5\%$ \\
+RC-02 & Cân bằng nước, lưu lượng tuần hoàn và lọc sinh học & Tải TAN từ RC-01, hiệu suất nitrat hóa, tỷ lệ thay nước & Lưu lượng tuần hoàn $Q$ (m$^3$/h), thể tích vật liệu lọc sinh học & $\le 0,5\%$ \\
+RC-03 & Tổn thất cột áp thủy lực và điểm làm việc máy bơm & Lưu lượng $Q$, chiều dài và đường kính ống, độ cao hình học, hệ số tổn thất & Tổng cột áp động TDH (m), điểm làm việc bơm $(Q, H)$ & $\le 0,5\%$ \\
+\bottomrule
+\end{longtable}
+
+\subsection{Phân kỳ phát hành sản phẩm}
+\begin{itemize}
+    \item \textbf{Mốc v1 (MVP bảo vệ):} Hoàn thành và đạt AC-01 đến AC-08, phần Web của AC-09 và AC-10 trên kiến trúc Microservices cốt lõi với 1 loài thủy sản chuẩn.
+    \item \textbf{Mốc mở rộng (Sau v1 / v2--v3):} Bổ sung ứng dụng di động Flutter (UC-15), mở rộng nhiều loài thủy sản, nâng cấp so sánh chi tiết lịch sử phiên bản, mẫu thiết kế tái sử dụng và bóc tách đường ống nâng cao.
+\end{itemize}
+
+% ==================== SECTION 10 ====================
+\section{Ma trận truy vết yêu cầu}
+
+\subsection{Ma trận truy vết yêu cầu chức năng}
+\begin{longtable}{p{3cm} p{2.8cm} p{1.3cm} p{2.8cm} p{2cm} p{3.7cm}}
+\caption{Ma trận truy vết yêu cầu chức năng (UD $\leftrightarrow$ FR $\leftrightarrow$ UC $\leftrightarrow$ BR $\leftrightarrow$ AC)}\\
+\toprule
+\textbf{Bước quy trình (UD)} & \textbf{Nhóm FR (SL)} & \textbf{UC} & \textbf{Quy tắc (BR)} & \textbf{Tiêu chí AC} & \textbf{Bộ kiểm thử (Test Suite)} \\
+\midrule
+\endhead
+UD1: Đăng nhập & FR-01-01--05 (5) & UC-01 & BR-01 & AC-01, AC-08 & TS-01: Auth, RS256 \& RBAC \\
+Quản trị tài khoản & FR-02-01--05 (5) & UC-02 & BR-01 & AC-01 & TS-02: User Admin \& Revocation \\
+UD2: Tạo dự án & FR-03-01--09 (9) & UC-03 & BR-01, BR-02 & AC-01, AC-02 & TS-03: Project CRUD \& V1.0.0 \\
+Danh mục tham chiếu & FR-04-01--08 (8) & UC-04 & BR-04, BR-06 & AC-02, AC-03 & TS-04: Catalog \& 3D Asset CRUD \\
+UD3: Nhập thông tin & FR-05-01--07 (7) & UC-05 & BR-03, BR-05 & AC-02, AC-04 & TS-05: Input Validation \& Event \\
+UD4: Tính toán & FR-06-01--13 (13) & UC-06 & BR-03--05, BR-20 & AC-03, AC-08 & TS-06: RAS Reference Cases \\
+UD5: Chọn thiết bị & FR-07-01--07 (7) & UC-07 & BR-05, BR-06 & AC-02, AC-04 & TS-07: Capacity \& Process Train \\
+UD6: 2D/3D \& ống & FR-08-01--13 (13) & UC-08 & BR-05, BR-07 & AC-04, AC-05 & TS-08: 2D/3D Layout \& Conflict \\
+UD7: Quy tắc \& AI & FR-09-01--09 (9) & UC-09 & BR-07, BR-08, BR-11, BR-20 & AC-06 & TS-09: Rule Engine \& AI Fallback \\
+UD8: BOQ \& ngân sách & FR-10-01--09 (9) & UC-10 & BR-05, BR-09, BR-10 & AC-02, AC-07 & TS-10: BOQ, Compare \& Budget \\
+Phiên bản thiết kế & FR-11-01--09 (9) & UC-11 & BR-02, BR-15, BR-17, BR-18 & AC-04 & TS-11: Snapshot, PATCH/MAJOR \\
+UD9a: Duyệt nội bộ & FR-12-01--06 (6) & UC-12 & BR-11, BR-12, BR-16 & AC-01, AC-02 & TS-12: Internal Review \\
+UD9b, 10--12: Đề xuất & FR-13-01--12 (12) & UC-13 & BR-13--17, BR-20 & AC-01, AC-04, AC-07 & TS-13: Async PDF \& Share Link \\
+Tồn kho \& doanh thu & FR-14-01--05 (5) & UC-14 & BR-01, BR-19 & AC-09 & TS-14: Inventory \& Sales \\
+Ứng dụng di động & FR-15-01--06 (6) & UC-15 & BR-01, BR-12, BR-14, BR-19 & AC-09 (Sau v1) & TS-15: Flutter Sync (Sau v1) \\
+\bottomrule
+\end{longtable}
+
+\subsection{Ma trận truy vết yêu cầu phi chức năng}
+\begin{longtable}{p{4.2cm} p{3.2cm} p{8.4cm}}
+\caption{Ma trận truy vết yêu cầu phi chức năng (NFR $\leftrightarrow$ AC $\leftrightarrow$ Kiểm thử)}\\
+\toprule
+\textbf{Nhóm NFR (Chương 8)} & \textbf{Tiêu chí AC} & \textbf{Nhóm kiểm thử / Minh chứng} \\
+\midrule
+\endhead
+NFR-01 Performance & AC-05, AC-07, AC-08 & Kiểm thử tải k6/JMeter qua Kong, đo FPS Three.js, đo thời gian job PDF. \\
+NFR-02 Security & AC-01 & Kiểm thử RS256/JWKS, RBAC boundary, share link GET-only \& quét OWASP. \\
+NFR-03 Availability & AC-06, AC-08 & Kiểm tra \texttt{/health/*}, fault injection ngắt AI/Email, Docker restart policy. \\
+NFR-04 Reliability & AC-04, AC-08 & Test rollback ACID, TCP timeout, RabbitMQ idempotency/DLQ, backup/restore. \\
+NFR-05 Scalability & AC-10 & Rà soát kiến trúc stateless, thêm loài/thiết bị mới qua UI không sửa mã lõi. \\
+NFR-06 Maintainability & AC-10 & Lint CI (ESLint/Prettier), Spectral OpenAPI 3.1, coverage Jest ($\ge 80\%$). \\
+NFR-07 Usability & AC-02, AC-06 & UI walkthrough đơn vị SI, cảnh báo stale, nhãn AI tham khảo và UAT. \\
+NFR-08 Compatibility & AC-05, AC-07 & Kiểm thử chéo trình duyệt (WebGL 2.0) và kiểm tra font tiếng Việt PDF 1.7. \\
+NFR-09 Observability & AC-08 & Đối chiếu \texttt{X-Correlation-Id} xuyên Kong/TCP/RabbitMQ và bảng AuditLogs. \\
+NFR-10 Privacy \& Compliance & AC-01, AC-06 & Kiểm thử truy cập chéo dự án, rà payload gửi AI (không PII) và DTO công khai. \\
+NFR-11 Calculation Accuracy & AC-03 & Unit Test tự động đối chiếu bộ bài toán RAS tham chiếu. \\
+NFR-12 Data Consistency & AC-04, AC-07 & Kiểm thử sự kiện \texttt{InputChanged} $\rightarrow$ cờ stale $\rightarrow$ lỗi 422 và khóa PDF bất biến. \\
+\bottomrule
+\end{longtable}
+
+\end{document}
