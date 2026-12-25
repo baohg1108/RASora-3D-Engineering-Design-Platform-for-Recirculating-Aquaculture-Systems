@@ -2,37 +2,37 @@ openapi: 3.1.0
 info:
   title: RASora — Identity Service API
   version: 1.0.0
-  summary: Dịch vụ xác thực, quản lý phiên đăng nhập và phân quyền người dùng (RBAC)
+  summary: Service for authentication, session management, and user authorization (RBAC)
   description: |
-    Đặc tả OpenAPI 3.1.0 khung cho **identity-service** (Sprint 1), tuân thủ đầy đủ quy chuẩn
-    tại `docs/architecture/api-conventions.md` (`RAS-18`):
-    - Xác thực JWT bất đối xứng **RS256** (Kong xác thực lớp biên bằng JWKS).
-    - Refresh token lưu trong cookie `HttpOnly; Secure; SameSite=Lax`.
-    - Chuẩn phản hồi lỗi **RFC 9457** (`application/problem+json`).
+    OpenAPI 3.1.0 skeleton specification for **identity-service** (Sprint 1), fully compliant with the conventions
+    in `docs/architecture/api-conventions.md` (`RAS-18`):
+    - Asymmetric **RS256** JWT authentication (Kong performs edge validation using JWKS).
+    - Refresh tokens stored in an `HttpOnly; Secure; SameSite=Lax` cookie.
+    - **RFC 9457** error response format (`application/problem+json`).
   contact:
     name: RASora Engineering Team
 
 servers:
   - url: http://localhost:8000
-    description: Môi trường phát triển nội bộ (qua Kong Gateway)
+    description: Internal development environment (through Kong Gateway)
   - url: https://api-staging.rasora.vn
-    description: Môi trường Staging
+    description: Staging environment
 
 tags:
   - name: Auth
-    description: Đăng nhập (Google OAuth / Email), làm mới phiên, đăng xuất và hồ sơ cá nhân
+    description: Sign in (Google OAuth / email), refresh sessions, sign out, and view the profile
   - name: Users
-    description: Quản trị tài khoản và phân quyền vai trò (chỉ dành cho Administrator)
+    description: Account administration and role assignment (for Administrators only)
   - name: JWKS
-    description: Cung cấp khóa công khai RS256 phục vụ Kong Gateway xác thực JWT
+    description: Provides the RS256 public key for JWT validation by the Kong Gateway
 
 paths:
   /api/v1/auth/google:
     post:
       tags: [Auth]
       operationId: loginWithGoogle
-      summary: Đăng nhập bằng tài khoản Google (OAuth 2.0)
-      description: Xác thực Google ID Token (hoặc Authorization Code), cấp JWT Access Token (RS256) và đặt Refresh Token vào HttpOnly Cookie.
+      summary: Sign in with a Google account (OAuth 2.0)
+      description: Validates a Google ID Token (or Authorization Code), issues an RS256 JWT Access Token, and sets a Refresh Token in an HttpOnly cookie.
       parameters:
         - $ref: '#/components/parameters/CorrelationIdHeader'
       requestBody:
@@ -43,10 +43,10 @@ paths:
               $ref: '#/components/schemas/GoogleLoginRequest'
       responses:
         '200':
-          description: Đăng nhập thành công
+          description: Sign-in successful
           headers:
             Set-Cookie:
-              description: Cookie chứa refreshToken (`HttpOnly; Secure; SameSite=Lax; Path=/api/v1/auth/refresh`)
+              description: Cookie containing the refreshToken (`HttpOnly; Secure; SameSite=Lax; Path=/api/v1/auth/refresh`)
               schema:
                 type: string
             X-Correlation-Id:
@@ -68,8 +68,8 @@ paths:
     post:
       tags: [Auth]
       operationId: loginWithEmailPassword
-      summary: Đăng nhập bằng Email và Mật khẩu (Tùy chọn theo TBD1)
-      description: Xác thực tài khoản nội bộ bằng email và mật khẩu, trả về Access Token và đặt Refresh Token vào HttpOnly Cookie.
+      summary: Sign in with email and password (Optional per TBD1)
+      description: Authenticates an internal account using email and password, returns an Access Token, and sets a Refresh Token in an HttpOnly cookie.
       parameters:
         - $ref: '#/components/parameters/CorrelationIdHeader'
       requestBody:
@@ -80,10 +80,10 @@ paths:
               $ref: '#/components/schemas/EmailLoginRequest'
       responses:
         '200':
-          description: Đăng nhập thành công
+          description: Sign-in successful
           headers:
             Set-Cookie:
-              description: Cookie chứa refreshToken (`HttpOnly; Secure; SameSite=Lax; Path=/api/v1/auth/refresh`)
+              description: Cookie containing the refreshToken (`HttpOnly; Secure; SameSite=Lax; Path=/api/v1/auth/refresh`)
               schema:
                 type: string
             X-Correlation-Id:
@@ -103,18 +103,18 @@ paths:
     post:
       tags: [Auth]
       operationId: refreshAccessToken
-      summary: Làm mới Access Token
-      description: Đọc Refresh Token từ HttpOnly Cookie, xoay vòng (rotate) token mới và cấp Access Token mới.
+      summary: Refresh the Access Token
+      description: Reads the Refresh Token from an HttpOnly cookie, rotates it, and issues a new Access Token.
       security:
         - RefreshTokenCookie: []
       parameters:
         - $ref: '#/components/parameters/CorrelationIdHeader'
       responses:
         '200':
-          description: Cấp lại Access Token thành công
+          description: Access Token successfully reissued
           headers:
             Set-Cookie:
-              description: Refresh Token mới sau khi xoay vòng
+              description: New Refresh Token after rotation
               schema:
                 type: string
             X-Correlation-Id:
@@ -130,15 +130,15 @@ paths:
     post:
       tags: [Auth]
       operationId: logoutCurrentSession
-      summary: Đăng xuất và thu hồi phiên hiện tại
-      description: Thu hồi Refresh Token hiện tại trong cơ sở dữ liệu và xóa cookie phiên trên trình duyệt.
+      summary: Sign out and revoke the current session
+      description: Revokes the current Refresh Token in the database and clears the session cookie in the browser.
       security:
         - BearerAuth: []
       parameters:
         - $ref: '#/components/parameters/CorrelationIdHeader'
       responses:
         '204':
-          description: Đăng xuất thành công
+          description: Sign-out successful
           headers:
             X-Correlation-Id:
               $ref: '#/components/headers/CorrelationId'
@@ -149,14 +149,14 @@ paths:
     get:
       tags: [Auth]
       operationId: getCurrentUserProfile
-      summary: Lấy thông tin người dùng đang đăng nhập
+      summary: Get the currently signed-in user's profile
       security:
         - BearerAuth: []
       parameters:
         - $ref: '#/components/parameters/CorrelationIdHeader'
       responses:
         '200':
-          description: Trả về hồ sơ tài khoản hiện tại
+          description: Returns the current account profile
           headers:
             X-Correlation-Id:
               $ref: '#/components/headers/CorrelationId'
@@ -171,8 +171,8 @@ paths:
     get:
       tags: [Users]
       operationId: listUsers
-      summary: Lấy danh sách người dùng (Phân trang & Lọc)
-      description: Chỉ dành cho vai trò `ADMIN`. Hỗ trợ phân trang offset, lọc theo vai trò/trạng thái và tìm kiếm theo tên hoặc email.
+      summary: List users (pagination and filtering)
+      description: For the `ADMIN` role only. Supports offset pagination, filtering by role/status, and searching by name or email.
       security:
         - BearerAuth: []
       parameters:
@@ -181,30 +181,30 @@ paths:
         - $ref: '#/components/parameters/LimitParam'
         - name: sort
           in: query
-          description: Sắp xếp theo danh sách trắng (`createdAt`, `fullName`, `role`)
+          description: Sort by allowlisted fields (`createdAt`, `fullName`, `role`)
           schema:
             type: string
             default: createdAt:desc
             example: createdAt:desc
         - name: search
           in: query
-          description: Tìm theo họ tên hoặc email
+          description: Search by full name or email
           schema:
             type: string
             example: nguyen
         - name: role
           in: query
-          description: Lọc theo vai trò
+          description: Filter by role
           schema:
             $ref: '#/components/schemas/UserRole'
         - name: status
           in: query
-          description: Lọc theo trạng thái tài khoản
+          description: Filter by account status
           schema:
             $ref: '#/components/schemas/UserStatus'
       responses:
         '200':
-          description: Danh sách người dùng có phân trang
+          description: Paginated user list
           headers:
             X-Correlation-Id:
               $ref: '#/components/headers/CorrelationId'
@@ -222,8 +222,8 @@ paths:
     post:
       tags: [Users]
       operationId: createUser
-      summary: Tạo tài khoản người dùng mới
-      description: Chỉ dành cho vai trò `ADMIN` để cấp tài khoản và gán vai trò ban đầu.
+      summary: Create a new user account
+      description: For the `ADMIN` role only; creates an account and assigns its initial role.
       security:
         - BearerAuth: []
       parameters:
@@ -237,7 +237,7 @@ paths:
               $ref: '#/components/schemas/CreateUserRequest'
       responses:
         '201':
-          description: Tạo tài khoản thành công
+          description: Account created successfully
           headers:
             X-Correlation-Id:
               $ref: '#/components/headers/CorrelationId'
@@ -260,7 +260,7 @@ paths:
     get:
       tags: [Users]
       operationId: getUserById
-      summary: Xem chi tiết một tài khoản người dùng
+      summary: View a user's account details
       security:
         - BearerAuth: []
       parameters:
@@ -268,7 +268,7 @@ paths:
         - $ref: '#/components/parameters/UserIdPathParam'
       responses:
         '200':
-          description: Thông tin chi tiết tài khoản
+          description: Account details
           headers:
             X-Correlation-Id:
               $ref: '#/components/headers/CorrelationId'
@@ -288,8 +288,8 @@ paths:
     patch:
       tags: [Users]
       operationId: updateUser
-      summary: Cập nhật thông tin, vai trò hoặc trạng thái khóa/mở tài khoản
-      description: Chỉ dành cho vai trò `ADMIN`. Nếu vô hiệu hóa tài khoản (`status = INACTIVE`), hệ thống tự động thu hồi mọi Refresh Token đang hoạt động.
+      summary: Update account details, role, or active/locked status
+      description: For the `ADMIN` role only. When an account is deactivated (`status = INACTIVE`), the system automatically revokes all active Refresh Tokens.
       security:
         - BearerAuth: []
       parameters:
@@ -303,7 +303,7 @@ paths:
               $ref: '#/components/schemas/UpdateUserRequest'
       responses:
         '200':
-          description: Cập nhật tài khoản thành công
+          description: Account updated successfully
           headers:
             X-Correlation-Id:
               $ref: '#/components/headers/CorrelationId'
@@ -326,11 +326,11 @@ paths:
     get:
       tags: [JWKS]
       operationId: getJwksPublicKeys
-      summary: Lấy danh sách khóa công khai RS256 (JWKS)
-      description: Điểm cuối cung cấp Public Key cho Kong API Gateway và các microservice xác thực chữ ký JWT mà không cần gọi sang identity-service trên mỗi request.
+      summary: Get the RS256 public keys (JWKS)
+      description: Endpoint provides the Public Key to the Kong API Gateway and microservices for JWT signature validation without calling identity-service for every request.
       responses:
         '200':
-          description: Danh sách JWK hợp lệ
+          description: Valid JWK set
           content:
             application/json:
               schema:
@@ -368,16 +368,16 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: JWT Access Token ký bằng thuật toán RS256 (hạn 15 phút)
+      description: JWT Access Token signed with RS256 (15-minute lifetime)
     RefreshTokenCookie:
       type: apiKey
       in: cookie
       name: refreshToken
-      description: Refresh Token lưu trong HttpOnly Cookie (hạn 7 ngày)
+      description: Refresh Token stored in an HttpOnly cookie (7-day lifetime)
 
   headers:
     CorrelationId:
-      description: Mã định danh duy nhất dùng để truy vết yêu cầu xuyên microservice
+      description: Unique identifier used to trace a request across microservices
       schema:
         type: string
         format: uuid
@@ -388,7 +388,7 @@ components:
       name: X-Correlation-Id
       in: header
       required: false
-      description: UUID v4 truy vết request (Kong tự sinh nếu client không truyền)
+      description: UUID v4 for request tracing (generated by Kong if not supplied by the client)
       schema:
         type: string
         format: uuid
@@ -396,7 +396,7 @@ components:
       name: Idempotency-Key
       in: header
       required: false
-      description: UUID v4 chống tạo trùng bản ghi khi mạng chập chờn
+      description: UUID v4 to prevent duplicate records during network interruptions
       schema:
         type: string
         format: uuid
@@ -404,7 +404,7 @@ components:
       name: userId
       in: path
       required: true
-      description: Mã UUID của người dùng
+      description: User UUID
       schema:
         type: string
         format: uuid
@@ -412,7 +412,7 @@ components:
     PageParam:
       name: page
       in: query
-      description: Số trang (bắt đầu từ 1)
+      description: Page number (starting from 1)
       schema:
         type: integer
         minimum: 1
@@ -420,7 +420,7 @@ components:
     LimitParam:
       name: limit
       in: query
-      description: Số phần tử mỗi trang (tối đa 100)
+      description: Number of items per page (maximum 100)
       schema:
         type: integer
         minimum: 1
@@ -446,7 +446,7 @@ components:
         idToken:
           type: string
           minLength: 20
-          description: Google OAuth 2.0 ID Token nhận từ phía Client
+          description: Google OAuth 2.0 ID Token received from the client
           example: eyJhbGciOiJSUzI1NiIsImtpZCI6IjEyMzQ1In0...
 
     EmailLoginRequest:
@@ -516,7 +516,7 @@ components:
           type: string
           format: password
           minLength: 8
-          description: Tùy chọn nếu tạo tài khoản đăng nhập bằng Email/Mật khẩu
+          description: Optional when creating an account that signs in with email/password
 
     UpdateUserRequest:
       type: object
@@ -549,7 +549,7 @@ components:
               example: Bearer
             expiresIn:
               type: integer
-              description: Thời gian sống của Access Token tính bằng giây
+              description: Access Token lifetime in seconds
               example: 900
             user:
               $ref: '#/components/schemas/UserDto'
@@ -611,11 +611,11 @@ components:
           example: INVALID_EMAIL
         message:
           type: string
-          example: Địa chỉ email không đúng định dạng.
+          example: The email address is not in a valid format.
 
     ProblemDetails:
       type: object
-      description: Chuẩn phản hồi lỗi theo RFC 9457 (`application/problem+json`)
+      description: RFC 9457 error response format (`application/problem+json`)
       required: [type, title, status, detail, instance, errorCode, correlationId, timestamp]
       properties:
         type:
@@ -624,13 +624,13 @@ components:
           example: https://api.rasora.vn/errors/validation-failed
         title:
           type: string
-          example: Dữ liệu đầu vào không hợp lệ
+          example: Invalid input data
         status:
           type: integer
           example: 422
         detail:
           type: string
-          example: Một hoặc nhiều trường dữ liệu không hợp lệ.
+          example: One or more fields contain invalid data.
         instance:
           type: string
           example: /api/v1/users
@@ -652,97 +652,97 @@ components:
 
   responses:
     BadRequestError:
-      description: Yêu cầu sai cú pháp hoặc định dạng tham số
+      description: Malformed request or invalid parameter format
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetails'
           example:
             type: https://api.rasora.vn/errors/malformed-request
-            title: Yêu cầu không hợp lệ
+            title: Invalid request
             status: 400
-            detail: Tham số userId không đúng định dạng UUID.
+            detail: The userId parameter is not a valid UUID.
             instance: /api/v1/users/invalid-id
             errorCode: COMMON_MALFORMED_REQUEST
             correlationId: f47ac10b-58cc-4372-a567-0e02b2c3d479
             timestamp: '2026-12-21T08:00:00.000Z'
 
     UnauthorizedError:
-      description: Thiếu JWT, token sai chữ ký hoặc hết hạn
+      description: JWT is missing, has an invalid signature, or has expired
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetails'
           example:
             type: https://api.rasora.vn/errors/unauthorized
-            title: Chưa xác thực
+            title: Unauthorized
             status: 401
-            detail: Access token đã hết hạn hoặc không hợp lệ.
+            detail: The Access Token has expired or is invalid.
             instance: /api/v1/auth/me
             errorCode: AUTH_TOKEN_EXPIRED
             correlationId: f47ac10b-58cc-4372-a567-0e02b2c3d479
             timestamp: '2026-12-21T08:00:00.000Z'
 
     ForbiddenError:
-      description: Không đủ quyền truy cập tài nguyên
+      description: Insufficient permissions to access the resource
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetails'
           example:
             type: https://api.rasora.vn/errors/forbidden
-            title: Không có quyền truy cập
+            title: Forbidden
             status: 403
-            detail: Tài khoản hiện tại không có vai trò ADMIN để thực hiện thao tác này.
+            detail: The current account does not have the ADMIN role required to perform this operation.
             instance: /api/v1/users
             errorCode: AUTH_FORBIDDEN
             correlationId: f47ac10b-58cc-4372-a567-0e02b2c3d479
             timestamp: '2026-12-21T08:00:00.000Z'
 
     NotFoundError:
-      description: Không tìm thấy tài nguyên yêu cầu
+      description: The requested resource was not found
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetails'
           example:
             type: https://api.rasora.vn/errors/not-found
-            title: Không tìm thấy tài nguyên
+            title: Resource not found
             status: 404
-            detail: Không tìm thấy người dùng với mã định danh đã cung cấp.
+            detail: No user was found with the supplied identifier.
             instance: /api/v1/users/8a9f2d3c-1234-4abc-9def-0123456789ab
             errorCode: AUTH_USER_NOT_FOUND
             correlationId: f47ac10b-58cc-4372-a567-0e02b2c3d479
             timestamp: '2026-12-21T08:00:00.000Z'
 
     ConflictError:
-      description: Xung đột dữ liệu duy nhất
+      description: Unique data conflict
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetails'
           example:
             type: https://api.rasora.vn/errors/conflict
-            title: Xung đột dữ liệu
+            title: Data conflict
             status: 409
-            detail: Email này đã được đăng ký trong hệ thống.
+            detail: This email address is already registered.
             instance: /api/v1/users
             errorCode: AUTH_EMAIL_ALREADY_EXISTS
             correlationId: f47ac10b-58cc-4372-a567-0e02b2c3d479
             timestamp: '2026-12-21T08:00:00.000Z'
 
     ValidationError:
-      description: Dữ liệu không vượt qua kiểm tra hợp lệ
+      description: Data failed validation
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetails'
 
     RateLimitError:
-      description: Vượt quá giới hạn tần suất gọi API tại Kong
+      description: Kong API rate limit exceeded
       headers:
         Retry-After:
-          description: Số giây cần chờ trước khi gửi lại yêu cầu
+          description: Number of seconds to wait before retrying the request
           schema:
             type: integer
             example: 60
@@ -752,9 +752,9 @@ components:
             $ref: '#/components/schemas/ProblemDetails'
           example:
             type: https://api.rasora.vn/errors/rate-limit-exceeded
-            title: Vượt giới hạn truy cập
+            title: Rate limit exceeded
             status: 429
-            detail: Bạn đã gửi quá nhiều yêu cầu đăng nhập. Vui lòng thử lại sau 60 giây.
+            detail: Too many sign-in requests. Please try again in 60 seconds.
             instance: /api/v1/auth/login
             errorCode: COMMON_RATE_LIMIT_EXCEEDED
             correlationId: f47ac10b-58cc-4372-a567-0e02b2c3d479

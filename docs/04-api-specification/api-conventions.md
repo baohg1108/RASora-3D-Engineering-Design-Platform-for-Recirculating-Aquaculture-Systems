@@ -1,108 +1,108 @@
-# RASora - Quy chuẩn Thiết kế API và Tích hợp Microservices
+# RASora - API Design and Microservices Integration Conventions
 
-| Thông tin           | Chi tiết                                                                                                                          |
+| Information         | Details                                                                                                                           |
 | :------------------ | :-------------------------------------------------------------------------------------------------------------------------------- |
-| **Mã tài liệu**     | Jira `RAS-18`                                                                                                                     |
-| **Trạng thái**      | `Đề xuất`                                                                                                                         |
-| **Phiên bản**       | `1.0.0`                                                                                                                           |
-| **Phạm vi áp dụng** | REST API công khai (qua Kong), RPC nội bộ (NestJS TCP), Sự kiện bất đồng bộ (RabbitMQ)                                            |
-| **Công nghệ**       | Web: Next.js + Tailwind CSS + Three.js (TS) · Mobile: Flutter · Backend: NestJS (TS) · Gateway: Kong (DB-less) · Broker: RabbitMQ |
+| **Document ID**     | Jira `RAS-18`                                                                                                                     |
+| **Status**          | `Proposed`                                                                                                                        |
+| **Version**         | `1.0.0`                                                                                                                           |
+| **Scope**           | Public REST API (via Kong), internal RPC (NestJS TCP), asynchronous events (RabbitMQ)                                            |
+| **Technology**      | Web: Next.js + Tailwind CSS + Three.js (TS) · Mobile: Flutter · Backend: NestJS (TS) · Gateway: Kong (DB-less) · Broker: RabbitMQ |
 
 ---
 
-## 1. Mục đích và Phạm vi áp dụng
+## 1. Purpose and Scope
 
-Tài liệu này quy định các tiêu chuẩn bắt buộc về thiết kế API và giao tiếp liên dịch vụ trong nền tảng **RASora**, nhằm đảm bảo:
+This document defines mandatory API design and inter-service communication standards for the **RASora** platform to ensure:
 
-1. **Tính nhất quán:** Mọi microservice đều cung cấp cấu trúc đường dẫn, dữ liệu JSON, phân trang và định dạng lỗi đồng nhất cho Web App và Mobile App.
-2. **Che giấu kiến trúc nội bộ:** API công khai được thiết kế theo miền tài nguyên (Domain Resource) đứng sau **Kong API Gateway**, không làm lộ cấu trúc hay cổng nội bộ của từng microservice.
-3. **Chuẩn hóa đầu vào cho OpenAPI:** Là tiêu chuẩn trực tiếp để viết đặc tả OpenAPI 3.1 (`RAS-19`) và rà soát Pull Request từ Sprint 1 trở đi.
+1. **Consistency:** Every microservice provides consistent path structures, JSON data, pagination, and error formats to the Web App and Mobile App.
+2. **Hide internal architecture:** Public APIs are designed around domain resources behind the **Kong API Gateway** and do not expose each microservice's internal structure or ports.
+3. **Standardize OpenAPI inputs:** This is the direct standard for writing OpenAPI 3.1 specifications (`RAS-19`) and reviewing Pull Requests starting in Sprint 1.
 
-Quy chuẩn áp dụng cho **3 lớp giao tiếp**:
+These conventions apply to **three communication layers**:
 
-- **Lớp 1 (Bên ngoài - Client ↔ Gateway):** `web-app` / `mobile-app` → `api-gateway` (Kong) → Microservices qua **HTTP/REST (JSON)**.
-- **Lớp 2 (Đồng bộ nội bộ - Service ↔ Service):** Gọi trực tiếp giữa các service NestJS qua **NestJS TCP (`Transport.TCP`)**.
-- **Lớp 3 (Bất đồng bộ nội bộ - Event-Driven):** Phát và nhận sự kiện nghiệp vụ qua **RabbitMQ**.
+- **Layer 1 (External - Client ↔ Gateway):** `web-app` / `mobile-app` → `api-gateway` (Kong) → microservices over **HTTP/REST (JSON)**.
+- **Layer 2 (Internal synchronous - Service ↔ Service):** Direct calls between NestJS services over **NestJS TCP (`Transport.TCP`)**.
+- **Layer 3 (Internal asynchronous - Event-Driven):** Publish and consume business events through **RabbitMQ**.
 
 ---
 
-## 2. Định tuyến qua Kong API Gateway
+## 2. Routing Through the Kong API Gateway
 
-Kong vận hành theo chế độ **DB-less (cấu hình qua file `kong.yml` lưu trên Git)** và mở các tuyến đường theo miền nghiệp vụ dưới tiền tố `/api/v1/...`. Client tuyệt đối không gọi trực tiếp vào port của microservice và không đưa hậu tố `-service` vào URL công khai.
+Kong runs in **DB-less mode (configured through the `kong.yml` file stored in Git)** and exposes business-domain routes under the `/api/v1/...` prefix. Clients must never call a microservice port directly or include the `-service` suffix in public URLs.
 
-| Đường dẫn công khai (Kong)             | Dịch vụ đích (Upstream)     | Trách nhiệm chính                                                                    | Cơ chế xác thực                |
+| Public path (Kong)                    | Target service (Upstream)   | Primary responsibility                                                              | Authentication mechanism      |
 | :------------------------------------- | :-------------------------- | :----------------------------------------------------------------------------------- | :----------------------------- |
-| `/api/v1/auth/**`                      | `identity-service`          | Đăng nhập (Google OAuth / Email), làm mới token, đăng xuất                           | Công khai / Refresh Cookie     |
-| `/api/v1/users/**`                     | `identity-service`          | Hồ sơ cá nhân, quản trị tài khoản và phân quyền (Admin)                              | JWT (RBAC)                     |
-| `/api/v1/catalog/**`                   | `catalog-service`           | Danh mục loài nuôi, thiết bị, đơn giá, thông số tham chiếu                           | JWT (Đọc: Tất cả · Ghi: Admin) |
-| `/api/v1/projects/**`                  | `project-service`           | Dự án, phiên bản (`MAJOR.MINOR.PATCH`), đầu vào, mặt bằng 2D/3D, duyệt nội bộ        | JWT (RBAC)                     |
-| `/api/v1/calculations/**`              | `calculation-service`       | Tính toán kỹ thuật RAS và đề xuất/chọn thiết bị                                      | JWT (RBAC)                     |
-| `/api/v1/verifications/**`             | `verification-service`      | Kiểm tra theo bộ quy tắc xác định trước và giải thích qua AI                         | JWT (RBAC)                     |
-| `/api/v1/proposals/**`                 | `proposal-service`          | Bảng BOQ, so sánh phương án, xuất PDF, quản lý liên kết chia sẻ                      | JWT (RBAC)                     |
-| `/api/v1/public/shares/**`             | `proposal-service`          | Cổng xem hồ sơ **chỉ đọc** cho khách hàng qua liên kết chia sẻ (không cần tài khoản) | Share Token (Chỉ `GET`)        |
-| `/api/v1/notifications/**` _(Mở rộng)_ | `notification-service`      | Danh sách thông báo trong ứng dụng                                                   | JWT                            |
-| `/api/v1/audit-logs/**` _(Mở rộng)_    | `audit-service`             | Tra cứu nhật ký kiểm toán hệ thống                                                   | JWT (Admin)                    |
-| `/api/v1/inventory/**` _(Mở rộng)_     | `inventory-finance-service` | Tra cứu tồn kho thiết bị và thống kê doanh thu cơ bản                                | JWT (Admin)                    |
+| `/api/v1/auth/**`                     | `identity-service`          | Sign in (Google OAuth / Email), refresh tokens, and sign out                         | Public / Refresh Cookie        |
+| `/api/v1/users/**`                    | `identity-service`          | User profiles, account administration, and authorization (Admin)                    | JWT (RBAC)                      |
+| `/api/v1/catalog/**`                  | `catalog-service`           | Species, equipment, unit prices, and reference parameters                           | JWT (Read: all · Write: Admin) |
+| `/api/v1/projects/**`                 | `project-service`           | Projects, versions (`MAJOR.MINOR.PATCH`), inputs, 2D/3D layouts, and internal review | JWT (RBAC)                      |
+| `/api/v1/calculations/**`             | `calculation-service`       | RAS engineering calculations and equipment recommendations/selections               | JWT (RBAC)                      |
+| `/api/v1/verifications/**`            | `verification-service`      | Checks against predefined rules and AI-assisted explanations                       | JWT (RBAC)                      |
+| `/api/v1/proposals/**`                | `proposal-service`          | BOQ, option comparisons, PDF exports, and shared-link management                    | JWT (RBAC)                      |
+| `/api/v1/public/shares/**`            | `proposal-service`          | **Read-only** proposal viewer for customers via a shared link (no account required) | Share Token (`GET` only)        |
+| `/api/v1/notifications/**` _(Extension)_ | `notification-service`   | In-app notification list                                                            | JWT                             |
+| `/api/v1/audit-logs/**` _(Extension)_ | `audit-service`             | System audit log lookup                                                             | JWT (Admin)                     |
+| `/api/v1/inventory/**` _(Extension)_  | `inventory-finance-service` | Equipment inventory lookup and basic revenue statistics                             | JWT (Admin)                     |
 
-> **Quy tắc bảo mật cổng biên:** Các đường dẫn nội bộ như `/health/live`, `/health/ready`, `/metrics` và giao diện `/docs` (Swagger) không được mở ra internet trên môi trường production.
+> **Edge security rule:** Internal paths such as `/health/live`, `/health/ready`, `/metrics`, and the `/docs` (Swagger) UI must not be exposed to the internet in production.
 
 ---
 
-## 3. Quy ước URL, Phương thức HTTP và Định dạng Dữ liệu
+## 3. URL, HTTP Method, and Data Format Conventions
 
-### 3.1. Quy tắc đặt đường dẫn (URI Path)
+### 3.1. URI Path Rules
 
-- **Chữ thường và `kebab-case`:** `/api/v1/equipment-items`, `/api/v1/design-inputs` (không dùng dấu gạch dưới `_`, không dùng `camelCase` trên URL).
-- **Danh từ số nhiều cho tập tài nguyên:** `/projects`, `/versions`, `/proposals`.
-- **Không có dấu `/` ở cuối:** Dùng `/api/v1/projects`, không dùng `/api/v1/projects/`.
-- **Lồng cấp tối đa 2 tầng:**
-  - Nên dùng: `/api/v1/projects/{projectId}/versions` hoặc làm phẳng thành `/api/v1/versions/{versionId}/boq-items`.
-  - Tránh: `/api/v1/projects/{projectId}/versions/{versionId}/boq/{boqId}/items/{itemId}`.
-- **Endpoint hành động nghiệp vụ (chuyển trạng thái / tính toán / xuất file):** Dùng phương thức `POST` kèm động từ ở nhánh con:
-  - `POST /api/v1/versions/{versionId}/submit` (Gửi duyệt nội bộ)
-  - `POST /api/v1/versions/{versionId}/approve-internal` (Trưởng nhóm thiết kế phê duyệt)
-  - `POST /api/v1/versions/{versionId}/reject-internal` (Yêu cầu chỉnh sửa)
-  - `POST /api/v1/versions/{versionId}/calculations/run` (Chạy bộ tính toán RAS)
-  - `POST /api/v1/proposals/{proposalId}/export-pdf` (Kích hoạt tác vụ xuất PDF nền)
+- **Lowercase and `kebab-case`:** `/api/v1/equipment-items`, `/api/v1/design-inputs` (do not use underscores `_` or `camelCase` in URLs).
+- **Plural nouns for resource collections:** `/projects`, `/versions`, `/proposals`.
+- **No trailing slash:** Use `/api/v1/projects`, not `/api/v1/projects/`.
+- **At most two nested levels:**
+  - Prefer `/api/v1/projects/{projectId}/versions` or flatten it to `/api/v1/versions/{versionId}/boq-items`.
+  - Avoid `/api/v1/projects/{projectId}/versions/{versionId}/boq/{boqId}/items/{itemId}`.
+- **Business-action endpoints (state transitions / calculations / file exports):** Use `POST` with a verb in the sub-path:
+  - `POST /api/v1/versions/{versionId}/submit` (Submit for internal review)
+  - `POST /api/v1/versions/{versionId}/approve-internal` (Approval by the Head Designer)
+  - `POST /api/v1/versions/{versionId}/reject-internal` (Request revisions)
+  - `POST /api/v1/versions/{versionId}/calculations/run` (Run the RAS calculation engine)
+  - `POST /api/v1/proposals/{proposalId}/export-pdf` (Start a background PDF export job)
 
-### 3.2. Ánh xạ Phương thức HTTP và Mã trạng thái
+### 3.2. HTTP Method and Status Code Mapping
 
-| Phương thức | Ý nghĩa sử dụng                                                      | Idempotent | Mã thành công chuẩn                                                                  |
+| Method      | Usage                                                               | Idempotent | Standard success code                                                                |
 | :---------- | :------------------------------------------------------------------- | :--------: | :----------------------------------------------------------------------------------- |
-| `GET`       | Lấy danh sách hoặc chi tiết tài nguyên                               |     Có     | `200 OK`                                                                             |
-| `POST`      | Tạo mới tài nguyên, chạy hành động nghiệp vụ hoặc tạo tác vụ nền     |   Không*   | `201 Created` (tạo mới) · `200 OK` (hành động đồng bộ) · `202 Accepted` (tác vụ nền) |
-| `PUT`       | Thay thế toàn bộ tài nguyên (ví dụ: lưu trọn bộ bản vẽ mặt bằng 3D)  |     Có     | `200 OK`                                                                             |
-| `PATCH`     | Cập nhật một phần trường dữ liệu (ví dụ: đổi tên dự án, đổi vai trò) |   Không*   | `200 OK`                                                                             |
-| `DELETE`    | Xóa hoặc xóa mềm tài nguyên                                          |     Có     | `204 No Content`                                                                     |
+| `GET`       | Retrieve a resource list or details                                  |    Yes     | `200 OK`                                                                             |
+| `POST`      | Create a resource, perform a business action, or create a background job | No*   | `201 Created` (creation) · `200 OK` (synchronous action) · `202 Accepted` (background job) |
+| `PUT`       | Replace an entire resource (for example, save a complete 3D layout) |    Yes     | `200 OK`                                                                             |
+| `PATCH`     | Update selected fields (for example, rename a project or change a role) | No*    | `200 OK`                                                                             |
+| `DELETE`    | Delete or soft-delete a resource                                     |    Yes     | `204 No Content`                                                                     |
 
-_\*Các lệnh `POST` quan trọng hỗ trợ chống gửi trùng thông qua header `Idempotency-Key` (mục 6.2)._
+_\*Important `POST` operations support duplicate-request protection through the `Idempotency-Key` header (Section 6.2)._
 
-### 3.3. Quy ước đặt tên và kiểu dữ liệu JSON
+### 3.3. JSON Naming and Data Type Conventions
 
-- **Tên trường JSON:** Thống nhất dùng **`camelCase`** cho toàn bộ request body, response body và query params (đồng bộ giữa NestJS DTO và Next.js TypeScript).
-- **Mã định danh (ID):** Dùng chuỗi **UUID v4 / UUID v7** (`"550e8400-e29b-41d4-a716-446655440000"`). Không để lộ số nguyên tự tăng (auto-increment) ra API công khai.
-- **Ngày giờ:** Chuẩn **ISO-8601 theo múi giờ UTC** có hậu tố `Z` (`"2026-12-21T08:00:00.000Z"`). Tầng giao diện chịu trách nhiệm quy đổi sang giờ địa phương (`Asia/Ho_Chi_Minh`).
-- **Giá trị liệt kê (Enum):** Dùng chuỗi `UPPER_SNAKE_CASE` (ví dụ: `"DRAFT"`, `"IN_REVIEW"`, `"APPROVED_INTERNAL"`, `"CLOSED"`).
-- **Tiền tệ (BOQ / Dự toán):** Biểu diễn số tiền dưới dạng chuỗi thập phân (hoặc số nguyên đơn vị nhỏ nhất) đi kèm mã tiền tệ ISO-4217 để tránh sai số dấu phẩy động:
+- **JSON field names:** Use **`camelCase`** consistently for all request bodies, response bodies, and query parameters (consistent with NestJS DTOs and Next.js TypeScript).
+- **Identifiers (IDs):** Use **UUID v4 / UUID v7** strings (`"550e8400-e29b-41d4-a716-446655440000"`). Do not expose auto-incrementing integers through public APIs.
+- **Date and time:** Use **ISO-8601 in UTC** with the `Z` suffix (`"2026-12-21T08:00:00.000Z"`). The UI layer is responsible for conversion to local time (`Asia/Ho_Chi_Minh`).
+- **Enum values:** Use `UPPER_SNAKE_CASE` strings (for example, `"DRAFT"`, `"IN_REVIEW"`, `"APPROVED_INTERNAL"`, `"CLOSED"`).
+- **Currency (BOQ / estimates):** Represent monetary amounts as decimal strings (or integers in the smallest currency unit) paired with an ISO-4217 currency code to avoid floating-point errors:
   ```json
   { "amount": "125000000", "currency": "VND" }
   ```
-- **Thông số kỹ thuật RAS:** Chuẩn hóa theo hệ đo lường **SI** (`m`, `m3`, `m3/h`, `kg/m3`, `kW`, `bar`) và ghi rõ đơn vị trong tài liệu OpenAPI. Khi cần làm rõ đơn vị động, trả về đối tượng có kèm trường `unit`:
+- **RAS engineering parameters:** Standardize on **SI** units (`m`, `m3`, `m3/h`, `kg/m3`, `kW`, `bar`) and specify units in the OpenAPI documentation. When a dynamic unit needs to be explicit, return an object with a `unit` field:
   ```json
   { "flowRate": { "value": 45.5, "unit": "m3/h" } }
   ```
-- **Quy tắc `null` và trường rỗng:**
-  - Trong `PATCH`: không gửi trường = _giữ nguyên_; gửi `null` = _xóa giá trị trường đó_.
-  - Danh sách rỗng bắt buộc trả về `[]`, tuyệt đối không trả về `null`.
+- **`null` and empty field rules:**
+  - In `PATCH`: an omitted field means _leave unchanged_; `null` means _clear that field's value_.
+  - Empty lists must be returned as `[]`, never as `null`.
 
 ---
 
-## 4. Phiên bản hóa API (Versioning) và Chính sách Ngừng hỗ trợ
+## 4. API Versioning and Deprecation Policy
 
-- **Chiến lược:** Đánh số phiên bản chính trên đường dẫn URI: `/api/v1/...`.
-- **Thay đổi tương thích ngược (giữ nguyên `v1`):** Thêm trường tùy chọn mới vào response/request, thêm endpoint mới, thêm bộ lọc query không bắt buộc.
-- **Thay đổi phá vỡ tương thích (bắt buộc nâng lên `v2`):** Xóa/đổi tên trường, đổi kiểu dữ liệu, đổi trường tùy chọn thành bắt buộc, hoặc thay đổi cấu trúc phân trang/lỗi.
-- **Ngừng hỗ trợ (Deprecation):** Khi có phiên bản mới thay thế, endpoint cũ phải trả kèm các header chuẩn RFC 8594 ít nhất 1 sprint trước khi gỡ bỏ:
+- **Strategy:** Put the major version in the URI path: `/api/v1/...`.
+- **Backward-compatible changes (keep `v1`):** Add an optional response/request field, a new endpoint, or an optional query filter.
+- **Breaking changes (require `v2`):** Remove/rename a field, change a data type, make an optional field required, or change the pagination/error structure.
+- **Deprecation:** When a new version replaces an endpoint, the old endpoint must return the RFC 8594 headers below for at least one sprint before removal:
   ```http
   Deprecation: true
   Sunset: Wed, 01 Jul 2027 00:00:00 GMT
@@ -111,18 +111,18 @@ _\*Các lệnh `POST` quan trọng hỗ trợ chống gửi trùng thông qua he
 
 ---
 
-## 5. Xác thực, Phân quyền và Truy cập Không cần Tài khoản
+## 5. Authentication, Authorization, and Accountless Access
 
-### 5.1. Người dùng có tài khoản (`ADMIN`, `HEAD_DESIGNER`, `DESIGNER`, `CUSTOMER`)
+### 5.1. Authenticated Users (`ADMIN`, `HEAD_DESIGNER`, `DESIGNER`, `CUSTOMER`)
 
-- **Thuật toán ký JWT:** Sử dụng mã hóa bất đối xứng **RS256**.
-  - Duy nhất `identity-service` nắm giữ **Private Key** để ký token và công bố **Public Key** tại `/.well-known/jwks.json`.
-  - **Access Token:** Thời hạn ngắn (`15 phút`), gửi qua HTTP header:
+- **JWT signing algorithm:** Use asymmetric **RS256**.
+  - Only `identity-service` holds the **Private Key** to sign tokens and publishes the **Public Key** at `/.well-known/jwks.json`.
+  - **Access Token:** Short-lived (`15 minutes`), sent in the HTTP header:
     ```http
     Authorization: Bearer <access_token>
     ```
-  - **Refresh Token:** Thời hạn `7 ngày`, xoay vòng (rotate) sau mỗi lần làm mới và lưu trong cookie `HttpOnly; Secure; SameSite=Lax` (`Path=/api/v1/auth/refresh`) nhằm chống tấn công XSS trên Next.js.
-- **Cấu trúc payload JWT chuẩn:**
+  - **Refresh Token:** Valid for `7 days`, rotated on each refresh, and stored in an `HttpOnly; Secure; SameSite=Lax` cookie (`Path=/api/v1/auth/refresh`) to mitigate XSS attacks in Next.js.
+- **Standard JWT payload structure:**
   ```json
   {
     "sub": "8a9f2d3c-1234-4abc-9def-0123456789ab",
@@ -133,53 +133,53 @@ _\*Các lệnh `POST` quan trọng hỗ trợ chống gửi trùng thông qua he
     "iss": "rasora-identity"
   }
   ```
-- **Luồng bảo vệ 2 lớp (Kong + NestJS):**
-  1. **Tại Kong (Lớp biên):** Kiểm tra chữ ký và hạn dùng JWT bằng Public Key (RS256). Token không hợp lệ hoặc hết hạn bị chặn ngay (`401 Unauthorized`). Kong đồng thời xóa toàn bộ header `X-User-*` từ client gửi lên để chống giả mạo danh tính.
-  2. **Tại từng NestJS Service:** Dùng chung thư viện nội bộ `@rasora/auth` (Guard) để đọc thông tin người dùng từ token, kiểm tra phân quyền vai trò (`@Roles(...)`) và kiểm tra quyền sở hữu dự án ở tầng nghiệp vụ.
+- **Two-layer protection flow (Kong + NestJS):**
+  1. **At Kong (edge layer):** Validate the JWT signature and expiration using the Public Key (RS256). Immediately reject invalid or expired tokens (`401 Unauthorized`). Kong also removes all client-supplied `X-User-*` headers to prevent identity spoofing.
+  2. **At each NestJS service:** Use the shared internal `@rasora/auth` library (Guard) to read user information from the token, check role authorization (`@Roles(...)`), and verify project ownership at the business layer.
 
-### 5.2. Khách hàng xem qua liên kết chia sẻ (Không cần tạo tài khoản - Chỉ đọc)
+### 5.2. Customers Viewing Shared Links (No Account Required - Read Only)
 
-Dành cho khách hàng chỉ cần mở liên kết để xem hồ sơ đề xuất (mặt bằng 3D, tóm tắt kỹ thuật, BOQ/PDF) và **tuyệt đối không có quyền sửa, xóa hay truy cập dữ liệu khác**:
+For customers who only need to open a link to view a proposal (3D layout, technical summary, BOQ/PDF) and **must not be able to edit, delete, or access any other data**:
 
-- **Sinh mã chia sẻ:** `proposal-service` sinh chuỗi ngẫu nhiên mật mã 256-bit (URL-safe), chỉ lưu giá trị băm **SHA-256** vào CSDL kèm `proposalId`, `versionId`, `expiresAt` và `revokedAt`.
-- **Phạm vi truy cập (CHỈ CHO PHÉP `GET`):**
-  - `GET /api/v1/public/shares/{shareToken}` - Lấy thông tin đề xuất, ảnh/mô hình 3D xem trước và bảng BOQ chỉ đọc.
-  - `GET /api/v1/public/shares/{shareToken}/pdf` - Lấy đường dẫn tải file PDF có thời hạn ngắn (hoặc trả trực tiếp luồng PDF).
-- **Ràng buộc bảo mật:**
-  - Mọi phương thức `POST`, `PUT`, `PATCH`, `DELETE` gọi vào `/api/v1/public/shares/**` bị chặn ngay tại Kong (`405 Method Not Allowed`).
-  - Dữ liệu trả về sử dụng DTO riêng, loại bỏ hoàn toàn nhận xét duyệt nội bộ, giá vốn và mã dự án khác.
-  - Áp dụng giới hạn tần suất nghiêm ngặt theo IP tại Kong (`30 yêu cầu/phút`) để chống dò mã.
-  - Mã chia sẻ hết hạn hoặc bị thu hồi trả về `410 Gone`; mã không tồn tại trả về `404 Not Found`.
+- **Share token generation:** `proposal-service` generates a cryptographically secure, URL-safe 256-bit random string and stores only its **SHA-256** hash in the database with `proposalId`, `versionId`, `expiresAt`, and `revokedAt`.
+- **Access scope (`GET` ONLY):**
+  - `GET /api/v1/public/shares/{shareToken}` - Retrieve proposal details, a 3D preview image/model, and the read-only BOQ.
+  - `GET /api/v1/public/shares/{shareToken}/pdf` - Retrieve a short-lived PDF download URL (or return the PDF stream directly).
+- **Security constraints:**
+  - All `POST`, `PUT`, `PATCH`, and `DELETE` requests to `/api/v1/public/shares/**` are blocked at Kong (`405 Method Not Allowed`).
+  - Use a dedicated response DTO that completely omits internal review comments, cost prices, and other project identifiers.
+  - Apply a strict IP-based rate limit at Kong (`30 requests/minute`) to prevent token guessing.
+  - Expired or revoked share tokens return `410 Gone`; nonexistent tokens return `404 Not Found`.
 
 ---
 
-## 6. Header Chuẩn, Truy vết và Chống gửi trùng
+## 6. Standard Headers, Tracing, and Idempotency
 
-### 6.1. Danh sách Header chuẩn
+### 6.1. Standard Header List
 
-| Header             |   Chiều    |             Bắt buộc              | Mô tả                                                                                                |
+| Header             | Direction | Required                         | Description                                                                                         |
 | :----------------- | :--------: | :-------------------------------: | :--------------------------------------------------------------------------------------------------- |
-| `Content-Type`     | Gửi / Nhận |         Có (khi có body)          | `application/json` (thành công) · `application/problem+json` (lỗi) · `multipart/form-data` (tải tệp) |
-| `Accept`           |    Gửi     |            Khuyến nghị            | `application/json`                                                                                   |
-| `Authorization`    |    Gửi     |           Route bảo vệ            | `Bearer <accessToken>`                                                                               |
-| `X-Correlation-Id` | Gửi / Nhận |            Kong tự cấp            | UUID v4 dùng để truy vết log xuyên suốt Kong, các lệnh NestJS TCP và sự kiện RabbitMQ                |
-| `Idempotency-Key`  |    Gửi     | Khuyến nghị cho `POST` quan trọng | UUID v4 do Client sinh để chống thực thi lặp (xuất PDF, tạo version, duyệt nội bộ)                   |
-| `X-RateLimit-*`    |    Nhận    |            Kong Plugin            | Thông tin hạn mức gọi API (`Limit`, `Remaining`, `Reset`)                                            |
+| `Content-Type`     | Send / Receive | Yes (when body is present)    | `application/json` (success) · `application/problem+json` (error) · `multipart/form-data` (file upload) |
+| `Accept`           | Send      | Recommended                       | `application/json`                                                                                  |
+| `Authorization`    | Send      | Protected route                    | `Bearer <accessToken>`                                                                              |
+| `X-Correlation-Id` | Send / Receive | Set by Kong                    | UUID v4 for tracing logs across Kong, NestJS TCP calls, and RabbitMQ events                         |
+| `Idempotency-Key`  | Send      | Recommended for important `POST`  | Client-generated UUID v4 to prevent duplicate execution (PDF export, version creation, internal approval) |
+| `X-RateLimit-*`    | Receive   | Kong plugin                        | API rate-limit information (`Limit`, `Remaining`, `Reset`)                                          |
 
-### 6.2. Cơ chế Idempotency (Chống thực thi trùng)
+### 6.2. Idempotency Mechanism (Duplicate Execution Protection)
 
-Với các thao tác `POST` tạo tác động nghiệp vụ (`export-pdf`, `submit`, `approve-internal`), dịch vụ lưu tạm kết quả theo khóa `(userId, route, Idempotency-Key)` trong **24 giờ**:
+For `POST` operations with business effects (`export-pdf`, `submit`, `approve-internal`), the service temporarily stores the result using the `(userId, route, Idempotency-Key)` key for **24 hours**:
 
-- Cùng khóa + cùng nội dung request → trả về kết quả đã lưu mà không chạy lại.
-- Cùng khóa + khác nội dung request → trả về lỗi `409 Conflict` (`COMMON_IDEMPOTENCY_CONFLICT`).
+- Same key + same request body → return the stored result without re-executing.
+- Same key + different request body → return `409 Conflict` (`COMMON_IDEMPOTENCY_CONFLICT`).
 
 ---
 
-## 7. Cấu trúc Phản hồi, Phân trang, Lọc và Sắp xếp
+## 7. Response Structure, Pagination, Filtering, and Sorting
 
-### 7.1. Phản hồi một bản ghi đơn
+### 7.1. Single-Record Response
 
-Bọc dữ liệu trong trường `data` để dễ mở rộng thêm `meta` sau này mà không gây breaking change:
+Wrap data in a `data` field so that `meta` can be added later without a breaking change:
 
 ```json
 {
@@ -196,17 +196,17 @@ Bọc dữ liệu trong trường `data` để dễ mở rộng thêm `meta` sau
 }
 ```
 
-### 7.2. Phản hồi danh sách và Phân trang mặc định (Offset)
+### 7.2. List Response and Default Pagination (Offset)
 
-Tham số truy vấn chuẩn:
+Standard query parameters:
 
-- `page`: Số trang (bắt đầu từ `1`, mặc định `1`).
-- `limit`: Số bản ghi mỗi trang (mặc định `20`, tối đa `100`; vượt quá 100 trả về `422`).
-- `sort`: Sắp xếp dạng `tenTruong:asc|desc`, phân tách bằng dấu phẩy (chỉ cho phép các trường nằm trong danh sách trắng). Ví dụ: `?sort=updatedAt:desc,name:asc`.
-- `search`: Tìm kiếm theo từ khóa tự do.
-- Bộ lọc trường: khớp chính xác (`?status=IN_REVIEW`) hoặc nhiều giá trị (`?status=DRAFT,IN_REVIEW`).
+- `page`: Page number (starts at `1`, default `1`).
+- `limit`: Number of records per page (default `20`, maximum `100`; values above 100 return `422`).
+- `sort`: Sort in `tenTruong:asc|desc` format, separated by commas (only allowlisted fields are permitted). Example: `?sort=updatedAt:desc,name:asc`.
+- `search`: Free-text keyword search.
+- Field filters: exact match (`?status=IN_REVIEW`) or multiple values (`?status=DRAFT,IN_REVIEW`).
 
-Ví dụ: `GET /api/v1/projects?status=IN_REVIEW&page=1&limit=20&sort=updatedAt:desc`
+Example: `GET /api/v1/projects?status=IN_REVIEW&page=1&limit=20&sort=updatedAt:desc`
 
 ```json
 {
@@ -231,22 +231,22 @@ Ví dụ: `GET /api/v1/projects?status=IN_REVIEW&page=1&limit=20&sort=updatedAt:
 }
 ```
 
-> _Ghi chú:_ Với các bảng nhật ký phát sinh liên tục khối lượng lớn (`audit-logs`, `notifications`), có thể dùng phân trang theo con trỏ (`?cursor=<token>&limit=20`) và trả về `meta.pagination.nextCursor`.
+> _Note:_ For continuously growing, high-volume log tables (`audit-logs`, `notifications`), cursor pagination (`?cursor=<token>&limit=20`) may be used and return `meta.pagination.nextCursor`.
 
 ---
 
-## 8. Chuẩn Xử lý Lỗi - RFC 9457 (`application/problem+json`)
+## 8. Error Handling Standard - RFC 9457 (`application/problem+json`)
 
-Mọi phản hồi lỗi từ Kong hoặc bất kỳ dịch vụ NestJS nào đều phải tuân thủ chuẩn **RFC 9457** với header `Content-Type: application/problem+json`.
+All error responses from Kong or any NestJS service must comply with **RFC 9457** and use the `Content-Type: application/problem+json` header.
 
-### 8.1. Cấu trúc JSON lỗi chuẩn
+### 8.1. Standard Error JSON Structure
 
 ```json
 {
   "type": "https://api.rasora.vn/errors/validation-failed",
-  "title": "Dữ liệu đầu vào không hợp lệ",
+  "title": "Invalid input data",
   "status": 422,
-  "detail": "Một hoặc nhiều thông số thiết kế không thỏa mãn điều kiện kỹ thuật.",
+  "detail": "One or more design parameters do not meet the engineering requirements.",
   "instance": "/api/v1/versions/3fa85f64-5717-4562-b3fc-2c963f66afa6/calculations/run",
   "errorCode": "CALC_VALIDATION_FAILED",
   "correlationId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
@@ -255,42 +255,42 @@ Mọi phản hồi lỗi từ Kong hoặc bất kỳ dịch vụ NestJS nào đ�
     {
       "field": "stockingDensity",
       "code": "MIN_VALUE",
-      "message": "Mật độ nuôi phải lớn hơn 0 kg/m3."
+      "message": "Stocking density must be greater than 0 kg/m3."
     }
   ]
 }
 ```
 
-### 8.2. Quy tắc bắt buộc
+### 8.2. Mandatory Rules
 
-- **Không lộ thông tin nội bộ:** Tuyệt đối không trả stack trace, câu lệnh SQL hay tên host nội bộ trong trường `detail` trên môi trường staging/production.
-- **Mã lỗi `errorCode` ổn định:** Đặt theo quy tắc `<MIỀN>_<TÊN_LỖI>` viết hoa (`AUTH_*`, `PROJECT_*`, `CALC_*`, `CATALOG_*`, `PROPOSAL_*`, `VERIFY_*`, `COMMON_*`) để Frontend ánh xạ thông báo hiển thị chính xác.
-- Mảng `errors` chỉ xuất hiện khi có lỗi kiểm tra dữ liệu (`400` / `422`), các lỗi khác lược bỏ trường này.
+- **Do not expose internal information:** Never return stack traces, SQL statements, or internal hostnames in `detail` in staging/production.
+- **Stable `errorCode` values:** Use uppercase `<DOMAIN>_<ERROR_NAME>` values (`AUTH_*`, `PROJECT_*`, `CALC_*`, `CATALOG_*`, `PROPOSAL_*`, `VERIFY_*`, `COMMON_*`) so the frontend can map them to the correct user-facing message.
+- Include the `errors` array only for data validation errors (`400` / `422`); omit it for other errors.
 
-### 8.3. Bảng ánh xạ Mã HTTP Status chuẩn
+### 8.3. Standard HTTP Status Code Mapping
 
-| Mã HTTP                     | `errorCode` mặc định                                   | Tình huống sử dụng trong RASora                                                                |
+| HTTP code                  | Default `errorCode`                                    | RASora use case                                                                               |
 | :-------------------------- | :----------------------------------------------------- | :--------------------------------------------------------------------------------------------- |
-| `400 Bad Request`           | `COMMON_MALFORMED_REQUEST`                             | JSON sai cú pháp, UUID trên đường dẫn không đúng định dạng                                     |
-| `401 Unauthorized`          | `AUTH_UNAUTHORIZED` / `AUTH_TOKEN_EXPIRED`             | Thiếu JWT, token sai chữ ký hoặc đã hết hạn                                                    |
-| `403 Forbidden`             | `AUTH_FORBIDDEN`                                       | Đã đăng nhập nhưng không đủ vai trò hoặc không được phân công dự án                            |
-| `404 Not Found`             | `COMMON_RESOURCE_NOT_FOUND`                            | Không tìm thấy tài nguyên                                                                      |
-| `405 Method Not Allowed`    | `COMMON_METHOD_NOT_ALLOWED`                            | Gọi `POST`/`PATCH`/`DELETE` vào cổng chỉ đọc `/public/shares/**`                               |
-| `409 Conflict`              | `PROJECT_INVALID_STATE_TRANSITION` / `COMMON_CONFLICT` | Trùng email/mã dự án, duyệt bản nháp sai quy trình, xung đột sửa đồng thời                     |
-| `410 Gone`                  | `PROPOSAL_SHARE_LINK_EXPIRED`                          | Liên kết chia sẻ đã hết hạn hoặc bị thu hồi                                                    |
-| `422 Unprocessable Entity`  | `COMMON_VALIDATION_FAILED` / `PROPOSAL_STALE_DATA`     | Sai dữ liệu đầu vào hoặc xuất báo giá khi dữ liệu Tính toán – 3D – BOQ đang lỗi thời (`stale`) |
-| `429 Too Many Requests`     | `COMMON_RATE_LIMIT_EXCEEDED`                           | Vượt ngưỡng gọi API tại Kong (trả kèm header `Retry-After`)                                    |
-| `500 Internal Server Error` | `COMMON_INTERNAL_ERROR`                                | Lỗi máy chủ không lường trước                                                                  |
-| `503 Service Unavailable`   | `COMMON_UPSTREAM_UNAVAILABLE`                          | Dịch vụ nội bộ hoặc dịch vụ AI bên ngoài tạm gián đoạn / quá thời gian chờ                     |
+| `400 Bad Request`           | `COMMON_MALFORMED_REQUEST`                             | Malformed JSON or an incorrectly formatted UUID in a path                                    |
+| `401 Unauthorized`          | `AUTH_UNAUTHORIZED` / `AUTH_TOKEN_EXPIRED`             | Missing JWT, invalid signature, or expired token                                              |
+| `403 Forbidden`             | `AUTH_FORBIDDEN`                                       | Authenticated user lacks the required role or project assignment                              |
+| `404 Not Found`             | `COMMON_RESOURCE_NOT_FOUND`                            | Resource not found                                                                            |
+| `405 Method Not Allowed`    | `COMMON_METHOD_NOT_ALLOWED`                            | `POST`/`PATCH`/`DELETE` request to the read-only `/public/shares/**` endpoint                  |
+| `409 Conflict`              | `PROJECT_INVALID_STATE_TRANSITION` / `COMMON_CONFLICT` | Duplicate email/project code, invalid draft approval workflow, or concurrent-edit conflict   |
+| `410 Gone`                  | `PROPOSAL_SHARE_LINK_EXPIRED`                          | Shared link has expired or been revoked                                                       |
+| `422 Unprocessable Entity`  | `COMMON_VALIDATION_FAILED` / `PROPOSAL_STALE_DATA`     | Invalid input or quote export with stale Calculation–3D–BOQ data                              |
+| `429 Too Many Requests`     | `COMMON_RATE_LIMIT_EXCEEDED`                           | Kong API rate limit exceeded (include the `Retry-After` header)                               |
+| `500 Internal Server Error` | `COMMON_INTERNAL_ERROR`                                | Unexpected server error                                                                       |
+| `503 Service Unavailable`   | `COMMON_UPSTREAM_UNAVAILABLE`                          | Internal service or external AI service is temporarily unavailable or timed out               |
 
 ---
 
-## 9. Xử lý Tác vụ chạy lâu (`202 Accepted`)
+## 9. Handling Long-Running Tasks (`202 Accepted`)
 
-Các tác vụ mất trên 2 giây (xuất file PDF báo giá, phân tích giải thích AI phức tạp) không được giữ kết nối HTTP chờ đồng bộ:
+Tasks that take more than 2 seconds (quote PDF exports, complex AI analysis/explanations) must not hold the HTTP connection open while waiting synchronously:
 
-1. **Client kích hoạt:** `POST /api/v1/proposals/{proposalId}/export-pdf`
-2. **Hệ thống trả ngay `202 Accepted`** kèm header `Location`:
+1. **Client starts the task:** `POST /api/v1/proposals/{proposalId}/export-pdf`
+2. **The system immediately returns `202 Accepted`** with a `Location` header:
    ```json
    {
      "data": {
@@ -300,22 +300,22 @@ Các tác vụ mất trên 2 giây (xuất file PDF báo giá, phân tích giả
      }
    }
    ```
-3. **Client kiểm tra tiến độ:** `GET /api/v1/proposals/jobs/{jobId}` (`QUEUED` → `PROCESSING` → `COMPLETED` / `FAILED`). Khi `COMPLETED`, phản hồi trả về đường dẫn tải file PDF có thời hạn.
+3. **Client checks progress:** `GET /api/v1/proposals/jobs/{jobId}` (`QUEUED` → `PROCESSING` → `COMPLETED` / `FAILED`). When `COMPLETED`, the response includes a time-limited PDF download URL.
 
 ---
 
-## 10. Giao tiếp Nội bộ giữa các Microservices
+## 10. Inter-Service Communication
 
-### 10.1. Giao tiếp đồng bộ nội bộ - NestJS TCP (`Transport.TCP`)
+### 10.1. Internal Synchronous Communication - NestJS TCP (`Transport.TCP`)
 
-Áp dụng cho truy vấn liên dịch vụ cần kết quả ngay (ví dụ: `calculation-service` lấy thông số thiết bị từ `catalog-service`).
+Use for inter-service queries that need an immediate result (for example, `calculation-service` retrieving equipment parameters from `catalog-service`).
 
-- **Quy tắc đặt tên mẫu thông điệp (`MessagePattern`):** Bắt buộc dạng đối tượng `{ cmd: '<tên-miền>.<thực-thể>.<hành-động>' }` viết thường:
+- **`MessagePattern` naming convention:** Use the lowercase object format `{ cmd: '<domain>.<entity>.<action>' }`:
   - `{ cmd: 'catalog.equipment.getByIds' }`
   - `{ cmd: 'catalog.species.getById' }`
   - `{ cmd: 'project.version.getSnapshot' }`
   - `{ cmd: 'calculation.result.getByVersion' }`
-- **Gói dữ liệu chuẩn (truyền ngữ cảnh truy vết):** Mọi lời gọi TCP phải kèm `meta.correlationId`:
+- **Standard payload (with tracing context):** Every TCP call must include `meta.correlationId`:
   ```ts
   export interface InternalRpcRequest<T> {
     meta: {
@@ -326,26 +326,26 @@ Các tác vụ mất trên 2 giây (xuất file PDF báo giá, phân tích giả
     payload: T;
   }
   ```
-- **Giới hạn thời gian (Timeout):** Mọi lời gọi `ClientProxy.send(...)` phải bọc `timeout(3000)` (mặc định 3 giây; tối đa 10 giây cho luồng gọi AI) để tránh nghẽn dây chuyền.
-- **Chuẩn hóa lỗi (`RpcException`):** Service đích ném lỗi có cấu trúc thống nhất để service gọi chuyển ngược thành phản hồi HTTP RFC 9457 thông qua Global Exception Filter:
+- **Timeout:** Wrap every `ClientProxy.send(...)` call with `timeout(3000)` (3 seconds by default; up to 10 seconds for AI calls) to prevent cascading congestion.
+- **Normalize errors (`RpcException`):** The target service throws a consistently structured error so the calling service can convert it to an HTTP RFC 9457 response through the Global Exception Filter:
   ```ts
   throw new RpcException({
     status: 404,
     errorCode: 'CATALOG_EQUIPMENT_NOT_FOUND',
-    message: 'Không tìm thấy thiết bị trong danh mục.',
+    message: 'Equipment was not found in the catalog.',
   });
   ```
-- **Nguyên tắc đóng gói (Adapter Pattern):** Mọi lời gọi TCP phải đặt trong lớp Client riêng (ví dụ `CatalogRpcClient`) để nếu sau này cần chuyển sang gRPC hoặc REST nội bộ thì không ảnh hưởng tầng nghiệp vụ.
+- **Encapsulation (Adapter Pattern):** Put every TCP call in a dedicated client class (for example, `CatalogRpcClient`) so that a future migration to gRPC or internal REST does not affect the business layer.
 
-### 10.2. Giao tiếp bất đồng bộ - RabbitMQ
+### 10.2. Asynchronous Communication - RabbitMQ
 
-Áp dụng cho các luồng tách phụ thuộc (cập nhật cờ dữ liệu lỗi thời `stale`, xuất PDF, gửi thông báo, ghi nhật ký kiểm toán).
+Use for decoupled workflows (updating the `stale` data flag, PDF exports, sending notifications, and writing audit logs).
 
 - **Exchange:** Topic exchange `rasora.events` (`durable = true`).
-- **Định dạng Routing Key:** `<miền-phát>.<thực-thể>.<sự-kiện-quá-khứ>.v1`
-- **Danh mục sự kiện chuẩn (khớp sơ đồ hệ thống):**
+- **Routing key format:** `<miền-phát>.<thực-thể>.<sự-kiện-quá-khứ>.v1`
+- **Standard event catalog (aligned with the system diagram):**
 
-| Tên sự kiện             | Routing Key                       | Dịch vụ phát           | Dịch vụ nhận                                                                   |
+| Event name              | Routing Key                       | Producer service       | Consumer services                                                             |
 | :---------------------- | :-------------------------------- | :--------------------- | :----------------------------------------------------------------------------- |
 | `InputChanged`          | `project.input.changed.v1`        | `project-service`      | `calculation-service`, `proposal-service`, `audit-service`                     |
 | `LayoutSaved`           | `project.layout.saved.v1`         | `project-service`      | `verification-service`, `proposal-service`, `audit-service`                    |
@@ -356,7 +356,7 @@ Các tác vụ mất trên 2 giây (xuất file PDF báo giá, phân tích giả
 | `ProposalExported`      | `proposal.pdf.exported.v1`        | `proposal-service`     | `notification-service`, `audit-service`                                        |
 | `VerificationCompleted` | `verification.check.completed.v1` | `verification-service` | `project-service`, `audit-service`                                             |
 
-- **Gói sự kiện tiêu chuẩn:**
+- **Standard event envelope:**
   ```json
   {
     "eventId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
@@ -372,8 +372,8 @@ Các tác vụ mất trên 2 giây (xuất file PDF báo giá, phân tích giả
     }
   }
   ```
-- **Quy tắc độ tin cậy:**
-  - **Chống xử lý trùng (Idempotent Consumer):** Mỗi service nhận phải kiểm tra `eventId` đã xử lý hay chưa.
-  - **Hàng đợi lỗi (Dead Letter Queue):** Thử lại tối đa 3 lần theo cấp số nhân, sau đó đẩy sang `<tên-queue>.dlq` để kiểm tra.
+- **Reliability rules:**
+  - **Duplicate processing protection (Idempotent Consumer):** Each consumer service must check whether it has already processed the `eventId`.
+  - **Dead Letter Queue:** Retry up to 3 times with exponential backoff, then route the message to `<tên-queue>.dlq` for inspection.
 
 ---

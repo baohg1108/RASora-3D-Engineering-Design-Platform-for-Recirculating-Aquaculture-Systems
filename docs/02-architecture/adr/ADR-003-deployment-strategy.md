@@ -1,121 +1,121 @@
-# ADR-003 – Chiến lược triển khai hệ thống (Deployment Strategy)
+# ADR-003 – Deployment Strategy
 
-| Thông tin           | Nội dung                       |
+| Information         | Content                        |
 | ------------------- | ------------------------------ |
-| Dự án               | RASora                         |
-| Ngày lập            | 20/12/2026                     |
-| Người lập           | Văn Ngọc Phương                |
-| Người duyệt dự kiến | Hoàng Gia Bảo – Project Leader |
-| Trạng thái          | Proposed – Chờ nhóm phê duyệt  |
+| Project             | RASora                         |
+| Date                | 20/12/2026                     |
+| Author              | Văn Ngọc Phương                |
+| Proposed approver   | Hoàng Gia Bảo – Project Leader |
+| Status              | Proposed – Awaiting team approval |
 
-## 1. Context – Bối cảnh
+## 1. Context
 
-RASora cần triển khai web Next.js, API NestJS, PostgreSQL, MongoDB và ứng dụng Flutter để kiểm thử quy trình thiết kế, xem phương án 3D, quản lý phiên bản và phê duyệt đề xuất. Các môi trường cần hạn chế khác biệt cấu hình, bảo vệ dữ liệu, hỗ trợ kiểm thử và phục hồi khi phát hành gặp lỗi.
+RASora must deploy a Next.js web application, NestJS API, PostgreSQL, MongoDB, and Flutter application to test the design workflow, view 3D alternatives, manage versions, and approve proposals. Environments should minimize configuration differences, protect data, support testing, and enable recovery from release failures.
 
-Nhóm có hai thành viên và thời gian Capstone 14 tuần. Giải pháp triển khai phải dễ thiết lập, chi phí phù hợp, đủ ổn định cho staging và buổi demo. Proposal chưa quy định nhà cung cấp hosting cụ thể, vì vậy quyết định này tập trung vào mô hình triển khai thay vì cam kết một dịch vụ thương mại.
+The two-member team has a 14-week Capstone schedule. The deployment solution must be easy to set up, affordable, and stable enough for staging and demonstrations. The Proposal does not specify a hosting provider, so this decision focuses on the deployment model rather than committing to a commercial service.
 
-## 2. Decision – Quyết định
+## 2. Decision
 
-Đề xuất đóng gói web và backend bằng Docker, điều phối các dịch vụ bằng Docker Compose, sử dụng GitHub Actions cho CI/CD và triển khai bản demo trên máy chủ Linux/VPS phù hợp. Mobile được build và phân phối riêng, kết nối đến cùng backend theo môi trường.
+Package the web application and backend with Docker, orchestrate services with Docker Compose, use GitHub Actions for CI/CD, and deploy the demo to a suitable Linux/VPS server. Build and distribute the mobile application separately, connecting it to the same environment-specific backend.
 
-### 2.1. Phân chia môi trường
+### 2.1. Environment Separation
 
-| Môi trường             | Mục đích                                          | Phương án triển khai                                                                          |
+| Environment            | Purpose                                           | Deployment approach                                                                          |
 | ---------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Development (DEV)      | Lập trình, kiểm thử nội bộ                        | Máy thành viên; Docker Compose dựng các dịch vụ phụ thuộc; web/API chạy local hoặc container. |
-| Staging (STG)          | Kiểm thử tích hợp, nghiệm thu SRS, chạy dự án mẫu | Máy chủ kiểm thử; thông tin kết nối, cơ sở dữ liệu và dữ liệu mẫu riêng.                      |
-| Production/Demo (PROD) | Bản ổn định trình diễn, bàn giao Capstone         | Máy chủ Linux/VPS; phiên bản đã qua staging, endpoint HTTPS, dữ liệu độc lập.                 |
+| Development (DEV)      | Development and internal testing                  | Team members' machines; Docker Compose starts dependent services; web/API run locally or in containers. |
+| Staging (STG)          | Integration testing, SRS acceptance, and sample project runs | Test server; separate connection details, databases, and sample data.             |
+| Production/Demo (PROD) | Stable demo and Capstone handoff                  | Linux/VPS server; a version that passed staging, HTTPS endpoints, and independent data.       |
 
-Production trong ADR này là môi trường demo/bàn giao Capstone, không phải cam kết hệ thống giám sát hoặc điều khiển trại nuôi thật. DEV, STG và PROD phải có cấu hình, credentials và dữ liệu phân tách. Nếu ngân sách hạn chế và STG/PROD dùng chung máy chủ, cần tách container/network, database/volume, secrets và tên miền; chấp nhận rủi ro cùng điểm lỗi máy chủ.
+In this ADR, Production means the Capstone demo/handoff environment, not a commitment to a system for monitoring or controlling a real farm. DEV, STG, and PROD must have separate configuration, credentials, and data. If budget constraints require STG/PROD to share a server, separate containers/networks, databases/volumes, secrets, and domains, while accepting the shared-server failure risk.
 
-### 2.2. Mô hình triển khai
+### 2.2. Deployment Model
 
 ```mermaid
 flowchart TD
-    U[Trinh duyet web] -->|HTTPS| P[Reverse proxy]
+    U[Web browser] -->|HTTPS| P[Reverse proxy]
     M[Flutter mobile] -->|HTTPS API| P
     P --> W[Next.js web]
     P --> A[NestJS API]
     W -->|REST API| A
     A --> DB[(PostgreSQL)]
     A --> MD[(MongoDB)]
-    A -->|HTTPS| AI[Dich vu AI]
-    A --> F[(Luu tru tep / proposal)]
+    A -->|HTTPS| AI[AI service]
+    A --> F[(File storage / proposal)]
     DB --> B[Backup]
     MD --> B
     F --> B
 ```
 
-| Thành phần                 | Cách triển khai                                                                                                                                       |
+| Component                  | Deployment approach                                                                                                                                   |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Web                        | Container Next.js; công bố qua reverse proxy và HTTPS.                                                                                                |
-| API                        | Container NestJS; kiểm soát xác thực, phân quyền và nghiệp vụ ở backend.                                                                              |
-| PostgreSQL                 | Dịch vụ DB trong mạng nội bộ; volume lưu trữ bền vững và backup.                                                                                      |
-| MongoDB                    | Dịch vụ DB trong mạng nội bộ; volume riêng và backup.                                                                                                 |
-| Tệp, model và proposal PDF | Lưu trữ bền vững thông qua volume hoặc object storage phù hợp; tài liệu giới hạn quyền truy cập.                                                      |
-| Reverse proxy              | Điểm truy cập HTTPS, chuyển tiếp request đến web và API; đề xuất Nginx hoặc phương án tương đương.                                                    |
-| Mobile                     | Build Flutter với cấu hình endpoint theo môi trường; ưu tiên Android APK để demo nếu nhóm thống nhất phạm vi Android, iOS xem xét theo điều kiện SRS. |
-| AI                         | Backend gọi dịch vụ bên ngoài; API key chỉ lưu phía server. Lỗi dịch vụ phải được xử lý rõ ràng.                                                      |
+| Web                        | Next.js container; exposed through a reverse proxy and HTTPS.                                                                                         |
+| API                        | NestJS container; backend controls authentication, authorization, and business logic.                                                                 |
+| PostgreSQL                 | Database service on an internal network; persistent storage volume and backups.                                                                       |
+| MongoDB                    | Database service on an internal network; separate volume and backups.                                                                                 |
+| Files, models, and proposal PDFs | Persist through a suitable volume or object storage; restrict access to documents.                                                              |
+| Reverse proxy              | HTTPS entry point that forwards requests to the web application and API; Nginx or an equivalent is proposed.                                           |
+| Mobile                     | Build Flutter with environment-specific endpoints; prioritize an Android APK for demos if the team agrees on Android scope, and consider iOS per SRS conditions. |
+| AI                         | Backend calls the external service; keep API keys on the server only. Handle service failures explicitly.                                             |
 
-Chưa lựa chọn tên nhà cung cấp VPS, tên miền, cấu hình CPU/RAM, quota lưu trữ hoặc chi phí cụ thể. Các thông số này sẽ được xác nhận theo bài kiểm thử tải, dữ liệu demo, ngân sách và NFR.
+The VPS provider, domain, CPU/RAM configuration, storage quota, and exact costs have not yet been selected. Confirm these based on load tests, demo data, budget, and NFRs.
 
-### 2.3. Quy trình CI/CD
+### 2.3. CI/CD Workflow
 
-| Giai đoạn                 | Hoạt động                                                                                                           |
+| Stage                     | Activity                                                                                                            |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Pull Request              | Kiểm tra lint, kiểu dữ liệu, unit test, test công thức RAS, API và các build bị ảnh hưởng.                          |
-| Merge vào main            | Build artifact/image có định danh phiên bản; chỉ phát hành lên staging khi các kiểm tra bắt buộc thành công.        |
-| Staging                   | Chạy migration phù hợp, deploy, kiểm tra health và smoke test các luồng chính; ghi nhận kết quả.                    |
-| Phát hành production/demo | Project Leader xác nhận staging đạt yêu cầu; sao lưu dữ liệu, triển khai đúng artifact đã kiểm thử và kiểm tra lại. |
-| Mobile                    | Build APK/bản thử nghiệm theo môi trường và bản API tương thích; phân phối bản release đã được kiểm tra.            |
+| Pull Request              | Run lint, type checks, unit tests, RAS formula tests, API tests, and builds affected by the changes.                |
+| Merge into main           | Build a version-identified artifact/image; deploy to staging only after all required checks pass.                    |
+| Staging                   | Run appropriate migrations, deploy, check health, smoke-test key workflows, and record results.                    |
+| Production/demo release   | The Project Leader confirms staging acceptance; back up data, deploy the tested artifact, and verify it again.       |
+| Mobile                    | Build an environment-specific APK/test build compatible with the API version; distribute a tested release build.    |
 
-Không tự động nâng cấp production theo mọi commit. CI/CD cần có dấu vết phiên bản, người duyệt, thời điểm phát hành và kết quả kiểm thử.
+Do not automatically upgrade production with every commit. CI/CD must retain the version, approver, release time, and test results.
 
-### 2.4. Bảo mật, dữ liệu và khả năng phục hồi
+### 2.4. Security, Data, and Recoverability
 
-- Dùng HTTPS cho truy cập web/API ở staging và production; DB không mở trực tiếp ra Internet. Giới hạn quyền truy cập máy chủ và database.
-- Quản lý mật khẩu, token, OAuth credentials và AI secret bằng secrets của CI hoặc cấu hình server có giới hạn quyền; không commit vào repository.
-- Tách thông tin xác thực theo môi trường; dữ liệu staging dùng bộ dữ liệu giả lập hoặc được phép sử dụng.
-- Backup PostgreSQL, MongoDB và tệp cần thiết trước release có migration; đề xuất backup định kỳ hằng ngày cho demo và kiểm thử phục hồi trước bàn giao. Lịch lưu giữ backup và mục tiêu RPO/RTO cần đối chiếu NFR để chốt.
-- Dùng health check, log lỗi có định danh request, theo dõi tài nguyên và trạng thái dịch vụ; không ghi bí mật hay thông tin nhạy cảm vào log.
-- Khi release lỗi, dừng phát hành, đánh giá tình trạng migration/dữ liệu, quay về artifact trước nếu schema tương thích; nếu không, dùng phương án migration phục hồi đã kiểm thử hoặc khôi phục backup theo quy trình và xác nhận nguy cơ mất dữ liệu trước khi thực hiện.
-- Kiểm tra tính nhất quán giữa thông số, kết quả tính toán, layout, BOQ và hồ sơ PDF theo cùng DesignVersion sau khi deploy.
+- Use HTTPS for web/API access in staging and production; do not expose databases directly to the Internet. Restrict server and database access.
+- Manage passwords, tokens, OAuth credentials, and AI secrets using CI secrets or access-restricted server configuration; do not commit them to the repository.
+- Separate credentials by environment; staging data must be simulated or otherwise approved for use.
+- Back up PostgreSQL, MongoDB, and required files before releases with migrations; daily backups are proposed for demos, with recovery testing before handoff. Align backup retention and RPO/RTO targets with the NFRs.
+- Use health checks, request-identified error logs, resource and service-status monitoring; do not log secrets or sensitive information.
+- If a release fails, stop the rollout and assess migration/data status. Revert to the previous artifact if the schema is compatible; otherwise use a tested recovery migration or restore from backup according to procedure, after confirming the risk of data loss.
+- After deployment, verify consistency among parameters, calculation results, layouts, BOQs, and PDF proposals for the same DesignVersion.
 
-## 3. Rationale – Lý do lựa chọn
+## 3. Rationale
 
-| Phương án                            | Đánh giá                                                                                                                                                                    |
+| Approach                             | Assessment                                                                                                                                                                  |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Linux/VPS + Docker Compose (đề xuất) | Hỗ trợ chạy nhiều dịch vụ với cấu hình tái lập; phù hợp phạm vi demo, dễ quản lý trong một nhóm nhỏ. Nhóm chịu trách nhiệm bảo trì, backup và bảo mật máy chủ.              |
-| PaaS / managed database              | Có thể giảm công sức quản trị hạ tầng, nhưng cần kiểm tra chi phí, giới hạn tài nguyên, lưu trữ và khả năng triển khai từng dịch vụ. Đây là phương án thay thế khi phù hợp. |
-| Kubernetes                           | Có lợi khi cần quản lý nhiều instance và mở rộng phức tạp; chưa cần thiết với quy mô Capstone hiện tại, làm tăng công sức học và vận hành.                                  |
+| Linux/VPS + Docker Compose (proposed) | Runs multiple services with reproducible configuration; suitable for the demo scope and manageable by a small team. The team is responsible for server maintenance, backups, and security. |
+| PaaS / managed database              | May reduce infrastructure administration, but costs, resource limits, storage, and per-service deployment capabilities must be checked. An alternative if suitable. |
+| Kubernetes                           | Useful for managing multiple instances and complex scaling; unnecessary for the current Capstone scale and increases learning and operational effort. |
 
-Docker Compose giúp chuẩn hóa các dịch vụ ở DEV và máy chủ demo. CI/CD giảm thao tác thủ công; staging giúp nhóm phát hiện lỗi tích hợp trước khi bàn giao. Việc tách bản release ổn định khỏi môi trường phát triển phù hợp yêu cầu kiểm thử và phục hồi của SRS.
+Docker Compose standardizes services in DEV and on the demo server. CI/CD reduces manual work, while staging helps the team detect integration issues before handoff. Separating stable releases from development aligns with the SRS testing and recovery requirements.
 
-## 4. Consequences – Hệ quả
+## 4. Consequences
 
-### 4.1. Tích cực
+### 4.1. Benefits
 
-- Có môi trường phát triển và triển khai nhất quán, dễ hướng dẫn thành viên mới thiết lập.
-- Mỗi bản phát hành có thể truy vết về commit và bộ kiểm thử tương ứng.
-- Giảm nguy cơ đưa code chưa kiểm thử vào bản demo.
-- Dữ liệu lưu trên volume/lưu trữ bền vững, không mất chỉ vì thay container.
+- Provides consistent development and deployment environments that are easy to set up for new team members.
+- Each release can be traced to its commit and corresponding test suite.
+- Reduces the risk of deploying untested code to the demo.
+- Data stored in persistent volumes/storage is not lost merely because a container is replaced.
 
-### 4.2. Hạn chế và biện pháp xử lý
+### 4.2. Limitations and Mitigations
 
-| Hạn chế / rủi ro                                                      | Biện pháp xử lý                                                                                                          |
+| Limitation / risk                                                     | Mitigation                                                                                                               |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Một VPS có thể là điểm lỗi duy nhất, không bảo đảm tính sẵn sàng cao. | Backup ngoài máy chủ, kiểm tra phục hồi, chuẩn bị dự án demo local dự phòng.                                             |
-| Phải quản lý hai DB và storage.                                       | Tách volume, thiết lập backup và kiểm tra phục hồi đủ các thành phần liên quan.                                          |
-| Migration có thể làm schema cũ không tương thích khi rollback.        | Kiểm tra migration trên staging, backup trước release và xác định quy trình phục hồi.                                    |
-| OAuth hoặc AI phụ thuộc dịch vụ ngoài.                                | Quản lý timeout, thông báo lỗi rõ ràng, không cho AI làm gián đoạn bộ kiểm tra quy tắc. Chuẩn bị phương án demo phù hợp. |
-| Chi phí và hiệu năng phụ thuộc hạ tầng và dữ liệu.                    | Đo trên dự án mẫu, chọn tài nguyên theo kết quả thực tế và ngân sách, không cam kết thông số khi chưa kiểm thử.          |
+| A single VPS may be a single point of failure and cannot guarantee high availability. | Keep off-server backups, test recovery, and prepare a local backup demo project.                         |
+| Two databases and storage must be managed.                             | Separate volumes, configure backups, and test recovery for all relevant components.                                      |
+| A migration may make the previous schema incompatible with rollback.  | Test migrations in staging, back up before release, and define a recovery procedure.                                      |
+| OAuth or AI depends on external services.                              | Set timeouts, provide clear error messages, prevent AI failures from disrupting rule checks, and prepare an appropriate demo fallback. |
+| Cost and performance depend on infrastructure and data.                | Measure with a sample project, select resources based on actual results and budget, and avoid untested performance claims. |
 
-## 5. Điều kiện xác nhận quyết định
+## 5. Decision Validation Conditions
 
-- [ ] Nhóm thống nhất Docker Compose, CI/CD GitHub Actions và mô hình môi trường.
-- [ ] Chốt nhà cung cấp, ngân sách, phạm vi mobile demo và cấu hình hạ tầng.
-- [ ] Kiểm thử triển khai staging; truy cập được web/API qua HTTPS và mobile kết nối đúng môi trường.
-- [ ] Kiểm tra việc lưu dữ liệu bền vững, backup/restore, xử lý migration và rollback.
-- [ ] Kiểm thử luồng tạo dự án → tính toán → chọn thiết bị → layout → BOQ → kiểm duyệt → xuất proposal.
-- [ ] Chốt các chỉ tiêu NFR, log, thời gian lưu backup và mục tiêu khôi phục.
-- [ ] Hoàng Gia Bảo duyệt ADR và chuyển trạng thái sang Accepted.
+- [ ] The team agrees on Docker Compose, GitHub Actions CI/CD, and the environment model.
+- [ ] Finalize the provider, budget, mobile demo scope, and infrastructure configuration.
+- [ ] Test staging deployment; verify web/API access over HTTPS and mobile connectivity to the correct environment.
+- [ ] Verify persistent data storage, backup/restore, migration handling, and rollback.
+- [ ] Test the workflow: create project → calculate → select equipment → layout → BOQ → review → export proposal.
+- [ ] Finalize NFR targets, logging, backup retention, and recovery objectives.
+- [ ] Hoàng Gia Bảo approves the ADR and changes its status to Accepted.

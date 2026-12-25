@@ -1,69 +1,69 @@
 # RASora – Event/Message Contract Skeleton
 
-| Thông tin           | Nội dung                       |
+| Information         | Content                        |
 | ------------------- | ------------------------------ |
-| Dự án               | RASora                         |
-| Ngày lập            | 22/12/2026                     |
-| Người lập           | Văn Ngọc Phương                |
-| Người duyệt dự kiến | Hoàng Gia Bảo – Project Leader |
-| Trạng thái          | Proposed – Chờ review          |
+| Project             | RASora                         |
+| Date created        | 22/12/2026                     |
+| Author              | Văn Ngọc Phương                |
+| Planned reviewer    | Hoàng Gia Bảo – Project Leader |
+| Status              | Proposed – Awaiting review     |
 
 ## 1. Purpose and Scope
 
-Tài liệu liệt kê các topic, event/job chính và cấu trúc message dùng khi giao tiếp bất đồng bộ trong RASora. Đây là skeleton theo ADR-005, không phải yêu cầu triển khai một message broker trong Sprint 0.
+This document lists the main topics, events/jobs, and message structures used for asynchronous communication in RASora. This is a skeleton based on ADR-005, not a requirement to implement a message broker in Sprint 0.
 
-MVP sử dụng backend NestJS theo Modular Monolith, PostgreSQL job/outbox và background processor. Topic trong tài liệu là tên định tuyến logic của message, chưa phải topic Kafka, queue RabbitMQ hoặc cấu hình hạ tầng thực tế. Các thao tác cần xác nhận tức thời vẫn sử dụng REST API hoặc lời gọi module đồng bộ.
+The MVP uses a NestJS Modular Monolith backend, PostgreSQL jobs/outbox, and a background processor. Topics in this document are logical message-routing names, not Kafka topics, RabbitMQ queues, or actual infrastructure configuration. Operations that require immediate confirmation continue to use the REST API or synchronous module calls.
 
-Hợp đồng JSON kiểm tra được bằng công cụ validation: [Event Message JSON Schema](event-message-schemas.json).
+The JSON contract can be checked with a validation tool: [Event Message JSON Schema](event-message-schemas.json).
 
 ## 2. Main Topics and Event Types
 
-Quy ước topic: `rasora.<domain>.<action>.v1`. Message loại EVENT ghi nhận việc đã xảy ra; COMMAND yêu cầu processor thực hiện một tác vụ. Tên và ranh giới module dưới đây là đề xuất theo ADR-004/005, không khẳng định đã được triển khai.
+Topic convention: `rasora.<domain>.<action>.v1`. An EVENT message records something that has happened; a COMMAND asks a processor to perform a task. The module names and boundaries below are proposals based on ADR-004/005 and are not claims about what has been implemented.
 
-| Topic                                     | Message type / kind                   | Producer                             | Consumer / Handler                | Mục đích                                                       |
+| Topic                                     | Message type / kind                   | Producer                             | Consumer / Handler                | Purpose                                                        |
 | ----------------------------------------- | ------------------------------------- | ------------------------------------ | --------------------------------- | -------------------------------------------------------------- |
-| `rasora.design.inputs.updated.v1`         | DesignInputsUpdated / EVENT           | Project & Design module              | Calculation, Verification, BOQ    | Thông báo thay đổi đầu vào; xác định kết quả cần kiểm tra lại. |
-| `rasora.verification.requested.v1`        | DesignVerificationRequested / COMMAND | Design / Verification module         | Verification Background Processor | Chạy kiểm tra rule-based cho revision cụ thể.                  |
-| `rasora.ai.explanation.requested.v1`      | AiExplanationRequested / COMMAND      | Verification module                  | AI Integration Processor          | Diễn giải kết quả rule-based đã lưu.                           |
-| `rasora.proposal.generation.requested.v1` | ProposalGenerationRequested / COMMAND | Proposal / Review module             | Document Generation Processor     | Xuất hồ sơ PDF từ đúng phiên bản thiết kế.                     |
-| `rasora.activity.recorded.v1`             | ActivityRecorded / EVENT              | Module nghiệp vụ phát sinh hoạt động | Activity & Metadata module        | Đồng bộ bản ghi hoạt động bổ trợ.                              |
+| `rasora.design.inputs.updated.v1`         | DesignInputsUpdated / EVENT           | Project & Design module              | Calculation, Verification, BOQ    | Notify consumers of input changes and identify results to recheck. |
+| `rasora.verification.requested.v1`        | DesignVerificationRequested / COMMAND | Design / Verification module         | Verification Background Processor | Run rule-based checks for a specific revision.                 |
+| `rasora.ai.explanation.requested.v1`      | AiExplanationRequested / COMMAND      | Verification module                  | AI Integration Processor          | Explain a saved rule-based result.                              |
+| `rasora.proposal.generation.requested.v1` | ProposalGenerationRequested / COMMAND | Proposal / Review module             | Document Generation Processor     | Generate a PDF proposal from the exact design version.         |
+| `rasora.activity.recorded.v1`             | ActivityRecorded / EVENT              | Business module that generated activity | Activity & Metadata module     | Synchronize a supplementary activity record.                   |
 
-Việc đánh dấu kết quả tính toán/BOQ không còn hiện hành khi input thay đổi phải được thực hiện đồng bộ trong transaction nghiệp vụ; event DesignInputsUpdated chỉ dùng cho xử lý bổ trợ sau commit. Audit nghiệp vụ bắt buộc và quyết định phê duyệt không được chuyển thành event bổ trợ duy nhất.
+When inputs change, calculation/BOQ results must be marked stale synchronously within the business transaction; the DesignInputsUpdated event is only for supplementary post-commit processing. Required business audits and approval decisions must not be handled solely as supplementary events.
 
-## 3. Common Message Envelope – Cấu trúc message chung
+## 3. Common Message Envelope
 
-| Trường          | Kiểu dữ liệu       | Bắt buộc    | Ý nghĩa                                                                                              |
+| Field           | Data type          | Required    | Meaning                                                                                              |
 | --------------- | ------------------ | ----------- | ---------------------------------------------------------------------------------------------------- |
-| messageId       | string             | Có          | ID duy nhất của một message; giữ nguyên khi xử lý lại.                                               |
-| messageType     | string             | Có          | Tên event hoặc command đã đăng ký.                                                                   |
-| kind            | string enum        | Có          | EVENT hoặc COMMAND.                                                                                  |
-| topic           | string             | Có          | Topic logic phù hợp với messageType/kind.                                                            |
-| schemaVersion   | integer            | Có          | Phiên bản schema, baseline là 1.                                                                     |
-| createdAt       | string (date-time) | Có          | Thời điểm phát sinh message, ghi theo UTC.                                                           |
-| correlationId   | string             | Có          | ID truy vết luồng request/event/job liên quan.                                                       |
-| idempotencyKey  | string             | Có          | Khóa nhận diện xử lý lặp theo hợp đồng của producer/consumer.                                        |
-| projectId       | string             | Có          | ID dự án.                                                                                            |
-| designVersionId | string             | Có          | ID phiên bản thiết kế được tham chiếu.                                                               |
-| inputRevision   | string             | Có          | Định danh revision đầu vào tại thời điểm tạo message. Không giả định đây là số tăng dần.             |
-| actorId         | string             | Có          | ID người thực hiện/yêu cầu do backend xác nhận (hoặc principal hệ thống có kiểm soát đối với event). |
-| jobId           | string             | Chỉ COMMAND | ID công việc bền vững liên kết bản ghi job trong PostgreSQL.                                         |
-| payload         | object             | Có          | Dữ liệu riêng theo messageType, ưu tiên tham chiếu thay cho sao chép dữ liệu lớn.                    |
+| messageId       | string             | Yes         | Unique message ID; keep it unchanged when processing the message again.                              |
+| messageType     | string             | Yes         | Registered event or command name.                                                                    |
+| kind            | string enum        | Yes         | EVENT or COMMAND.                                                                                    |
+| topic           | string             | Yes         | Logical topic corresponding to messageType/kind.                                                     |
+| schemaVersion   | integer            | Yes         | Schema version; baseline is 1.                                                                       |
+| createdAt       | string (date-time) | Yes         | Message creation time, recorded in UTC.                                                              |
+| correlationId   | string             | Yes         | ID for tracing the related request/event/job flow.                                                   |
+| idempotencyKey  | string             | Yes         | Key used to identify duplicate processing under the producer/consumer contract.                      |
+| projectId       | string             | Yes         | Project ID.                                                                                          |
+| designVersionId | string             | Yes         | ID of the referenced design version.                                                                 |
+| inputRevision   | string             | Yes         | Input revision identifier when the message was created. It is not assumed to be an incrementing number. |
+| actorId         | string             | Yes         | ID of the actor/requester confirmed by the backend (or a controlled system principal for an event). |
+| jobId           | string             | COMMAND only | Persistent job ID linked to a job record in PostgreSQL.                                           |
+| payload         | object             | Yes         | Data specific to messageType; prefer references over copying large amounts of data.                  |
 
-Các ID là chuỗi định danh không rỗng. Cách biểu diễn UUID, số được chuyển thành chuỗi hay revision ID được chốt theo Data Design/API Specification. Không sử dụng ID làm bằng chứng xác thực hoặc cấp quyền. Trong COMMAND, actorId tương ứng requestedBy lưu trong Job Store theo ADR-005.
+IDs are non-empty identifier strings. Whether to use UUIDs, numbers converted to strings, or revision IDs is to be finalized in the Data Design/API Specification. Do not use an ID as proof of authentication or authorization. For COMMAND messages, actorId corresponds to requestedBy stored in the Job Store under ADR-005.
 
-## 4. Event Schemas – Danh sách payload
+## 4. Event Schemas – Payload catalog
 
-Envelope dùng chung cho cả 5 message; mỗi payload có schema riêng trong file JSON đính kèm. Các trường dưới đây là bắt buộc trong payload tương ứng.
+The envelope is shared by all 5 messages; each payload has its own schema in the attached JSON file. The fields below are required in their respective payloads.
 
-| Message type                | Trường payload                    | Kiểu                        | Ý nghĩa                                                                                                                        |
+| Message type                | Payload fields                   | Type                        | Meaning                                                                                                                       |
 | --------------------------- | --------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| DesignInputsUpdated         | changedAreas                      | array of strings            | Nhóm đầu vào đã thay đổi, ví dụ CULTURE, SITE, WATER_QUALITY, BUDGET hoặc REFERENCE_DATA. Không chứa giá trị đầu vào nhạy cảm. |
-| DesignVerificationRequested | ruleSetVersion                    | string                      | Phiên bản bộ quy tắc được dùng để kiểm tra.                                                                                    |
-| AiExplanationRequested      | verificationResultId              | string                      | Tham chiếu kết quả rule-based đã lưu của cùng revision.                                                                        |
-| ProposalGenerationRequested | format                            | string enum (PDF)           | Định dạng hồ sơ cần tạo.                                                                                                       |
-| ActivityRecorded            | activityType, resourceId, outcome | string, string, string enum | Loại hoạt động bổ trợ, tài nguyên liên quan, kết quả SUCCESS/FAILURE. Skeleton chỉ bao gồm hoạt động trong phạm vi thiết kế.   |
+| DesignInputsUpdated         | changedAreas                      | array of strings            | Input areas that changed, such as CULTURE, SITE, WATER_QUALITY, BUDGET, or REFERENCE_DATA. Contains no sensitive input values. |
+| DesignVerificationRequested | ruleSetVersion                    | string                      | Version of the rule set used for verification.                                                                                |
+| AiExplanationRequested      | verificationResultId              | string                      | Reference to the saved rule-based result for the same revision.                                                               |
+| ProposalGenerationRequested | format                            | string enum (PDF)           | Format of the proposal to generate.                                                                                            |
+| ActivityRecorded            | activityType, resourceId, outcome | string, string, string enum | Supplementary activity type, related resource, and SUCCESS/FAILURE outcome. The skeleton covers design-related activities only. |
 
-Ví dụ COMMAND yêu cầu tạo proposal PDF (dữ liệu minh họa):
+Example COMMAND requesting PDF proposal generation (illustrative data):
 
 ```json
 {
@@ -86,30 +86,30 @@ Ví dụ COMMAND yêu cầu tạo proposal PDF (dữ liệu minh họa):
 }
 ```
 
-JSON Schema cấm thêm trường ngoài hợp đồng v1, kiểm tra messageType, kind và topic tương ứng, yêu cầu jobId đối với COMMAND và kiểm tra payload theo đúng loại message. Khi triển khai validator, bật kiểm tra date-time format và kiểm tra UTC theo quy ước. Schema không tự kiểm tra quyền truy cập hoặc sự tồn tại, tính nhất quán của các ID trong database; đó là trách nhiệm backend.
+The JSON Schema disallows fields outside the v1 contract, checks the corresponding messageType, kind, and topic, requires jobId for COMMAND messages, and validates the payload for each message type. When implementing the validator, enable date-time format validation and enforce the UTC convention. The schema does not check access permissions or the existence and consistency of IDs in the database; those checks are the backend's responsibility.
 
 ## 5. Processing and Delivery Rules
 
-- Producer lưu job/outbox trong cùng transaction với thay đổi nghiệp vụ nếu tác vụ bắt buộc sinh message; chỉ dispatch sau khi commit.
-- Với EVENT: không có jobId trong envelope v1; sự kiện quan trọng lưu outbox bền vững, activity bổ trợ có thể xử lý sau commit theo ADR-005.
-- Với COMMAND: job có các trạng thái QUEUED, PROCESSING, SUCCEEDED, FAILED trong Job Store; attempts, nextAttemptAt, lease, updatedAt, resultRef và errorCode là metadata xử lý, không phải trường của message bất biến.
-- Processor nhận job nguyên tử và có thể xử lý lại khi gặp lỗi. Giữ nguyên messageId, jobId và idempotencyKey khi retry cùng message; chỉ retry lỗi tạm thời, giới hạn số lần theo cấu hình đã duyệt.
-- Consumer kiểm tra và ghi nhận idempotency trong phạm vi handler của mình; việc xử lý trùng không được tạo thêm proposal, dữ liệu hoặc kết quả có thẩm quyền. Một yêu cầu mới được phép có jobId riêng.
-- Kiểm tra lại quyền, project, DesignVersion, revision và điều kiện công bố trước khi thực hiện. Không ghi đè kết quả hiện hành bằng kết quả từ revision cũ.
-- AI chỉ tạo phần giải thích của kết quả rule-based đã lưu. Không dùng message để tự phê duyệt hoặc thay đổi kết quả kỹ thuật.
-- Job/handler chỉ trả resultRef và errorCode đã quy định; không đưa token, mật khẩu, OAuth secret, nội dung PDF/model hoặc dữ liệu cá nhân không cần thiết vào message.
-- Không yêu cầu một thứ tự nhận message toàn cục. Xử lý xung đột bằng kiểm tra revision và trạng thái nghiệp vụ.
-- Khi soạn hợp đồng v2 có thay đổi không tương thích, tăng schemaVersion và hậu tố topic; duy trì consumer v1 trong thời gian chuyển tiếp đã thống nhất. Vì v1 dùng schema nghiêm ngặt, việc thêm trường cũng cần được đánh giá và phối hợp nâng version trước khi phát hành.
+- If a task must produce a message, the producer stores the job/outbox in the same transaction as the business change and dispatches it only after commit.
+- For EVENT messages: jobId is not included in the v1 envelope; persist important events in the outbox, while supplementary activity may be processed after commit under ADR-005.
+- For COMMAND messages: jobs have QUEUED, PROCESSING, SUCCEEDED, and FAILED states in the Job Store; attempts, nextAttemptAt, lease, updatedAt, resultRef, and errorCode are processing metadata, not fields of the immutable message.
+- The processor claims jobs atomically and may retry them after failures. Keep messageId, jobId, and idempotencyKey unchanged when retrying the same message; retry only transient failures and cap attempts according to the approved configuration.
+- The consumer checks and records idempotency within its handler; duplicate processing must not create another proposal, data, or authoritative result. A new request may have its own jobId.
+- Recheck permissions, project, DesignVersion, revision, and publication conditions before execution. Do not overwrite a current result with one from an older revision.
+- AI only generates an explanation of a saved rule-based result. Do not use a message to approve a design automatically or change an engineering result.
+- Jobs/handlers return only the defined resultRef and errorCode; do not include tokens, passwords, OAuth secrets, PDF/model contents, or unnecessary personal data in messages.
+- No global message-receipt ordering is required. Resolve conflicts by checking revision and business state.
+- For a v2 contract with backward-incompatible changes, increment schemaVersion and the topic suffix; maintain the v1 consumer during the agreed transition period. Because v1 uses a strict schema, adding fields also requires evaluation and coordinated versioning before release.
 
 ## 6. Contract Validation and Completion Checklist
 
-- [x] Liệt kê 5 topic và event/job type theo ADR-005.
-- [x] Xác định producer, consumer, envelope, định nghĩa payload và version.
-- [x] Tạo JSON Schema v1 và ví dụ minh họa cho message.
-- [x] Kiểm tra schema bằng validator Draft 2020-12 (mẫu hợp lệ cho cả 5 message; từ chối sai topic/kind, thiếu jobId, sai payload và trường không khai báo).
-- [ ] Đối chiếu ID/revision, module và hợp đồng API thực tế với Data Design.
-- [ ] Thống nhất retry/timeout, idempotency storage và cơ chế xử lý background job.
-- [ ] Reviewer duyệt tài liệu, gắn link PR vào Jira RAS-21.
+- [x] List the 5 topics and event/job types under ADR-005.
+- [x] Define the producer, consumer, envelope, payload definitions, and version.
+- [x] Create the v1 JSON Schema and an example message.
+- [x] Validate the schema with a Draft 2020-12 validator (valid examples for all 5 messages; rejects incorrect topic/kind, missing jobId, invalid payload, and undeclared fields).
+- [ ] Align IDs/revisions, modules, and actual API contracts with the Data Design.
+- [ ] Agree on retry/timeout, idempotency storage, and background job handling.
+- [ ] Have a reviewer approve the document and link the PR to Jira RAS-21.
 
 ## 7. References
 
@@ -120,4 +120,4 @@ JSON Schema cấm thêm trường ngoài hợp đồng v1, kiểm tra messageTyp
 - [API Conventions](../api-conventions.md).
 - [Event Message JSON Schema](event-message-schemas.json).
 
-> Task RAS-21 là stretch task ở Sprint 0, chỉ xác định hợp đồng sơ bộ. Không khẳng định job store, message dispatcher, consumer hoặc broker đã được xây dựng; các phần đó thuộc task triển khai tiếp theo.
+> Task RAS-21 is a stretch task in Sprint 0 and defines only a preliminary contract. It does not claim that the job store, message dispatcher, consumer, or broker has been built; those are part of a subsequent implementation task.

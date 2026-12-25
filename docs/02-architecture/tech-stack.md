@@ -1,127 +1,127 @@
 # RASora – Technology Stack Document
 
-| Thông tin           | Nội dung                                                                                 |
+| Information         | Content                                                                                  |
 | ------------------- | ---------------------------------------------------------------------------------------- |
-| Dự án               | RASora – Hệ thống thiết kế hạ tầng và bố trí mặt bằng 3D cho hệ thống tuần hoàn thủy sản |
-| Ngày cập nhật       | 20/12/2026                                                                               |
-| Người lập           | Văn Ngọc Phương                                                                          |
-| Người duyệt dự kiến | Hoàng Gia Bảo – Project Leader                                                           |
-| Trạng thái          | Proposed – Chờ xác nhận phiên bản và phê duyệt                                           |
+| Project             | RASora – 3D infrastructure design and layout system for recirculating aquaculture systems |
+| Updated             | 20/12/2026                                                                               |
+| Author              | Văn Ngọc Phương                                                                          |
+| Proposed approver   | Hoàng Gia Bảo – Project Leader                                                           |
+| Status              | Proposed – Awaiting version confirmation and approval                                    |
 
-## 1. Mục đích và phạm vi
+## 1. Purpose and Scope
 
-Tài liệu xác định công nghệ, phiên bản mục tiêu và vai trò của từng thành phần trong hệ thống RASora, làm cơ sở thiết lập môi trường phát triển, quản lý dependency, kiểm thử và triển khai.
+This document defines the technologies, target versions, and roles of each component in the RASora system. It provides a basis for setting up the development environment, managing dependencies, testing, and deployment.
 
-Phạm vi gồm ứng dụng web, không gian thiết kế 2D/3D, backend, bộ tính toán RAS, dữ liệu, ứng dụng mobile, tích hợp AI và hạ tầng. Các lựa chọn công nghệ nền tảng bám sát Capstone Project Proposal và ADR-001; cách tổ chức và triển khai tham chiếu ADR-002, ADR-003.
+The scope includes the web application, 2D/3D design workspace, backend, RAS calculation engine, data, mobile application, AI integration, and infrastructure. The core technology choices align with the Capstone Project Proposal and ADR-001; organization and deployment refer to ADR-002 and ADR-003.
 
-**Quy ước phiên bản:**
+**Versioning conventions:**
 
-- **Đề xuất (baseline):** dòng phiên bản mục tiêu để nhóm xem xét, không phải phiên bản đang cài trong repository. Ký hiệu `x` đại diện cho các bản cập nhật trong dòng nêu trên.
-- **Thực tế:** phiên bản chính xác được xác nhận từ cấu hình, lockfile hoặc môi trường thực thi của nhóm.
-- **TBD (To Be Determined):** chưa xác nhận; cần bổ sung trước khi chốt tài liệu.
-- **N/A:** không áp dụng phiên bản package cục bộ (ví dụ: dịch vụ quản lý trực tuyến hoặc phương pháp kiến trúc).
+- **Proposed (baseline):** the target version line for team consideration; it is not necessarily the version currently installed in the repository. The symbol `x` represents updates within the stated version line.
+- **Actual:** the exact version confirmed from the configuration, lockfile, or the team's runtime environment.
+- **TBD (To Be Determined):** not yet confirmed; must be completed before this document is finalized.
+- **N/A:** a local package version does not apply (for example, a managed online service or an architectural approach).
 
-Tại thời điểm lập tài liệu, chưa có bản sao repository, lockfile và thông tin môi trường của nhóm để kiểm tra. Các phiên bản thực tế vì vậy chưa được xác nhận. Không tự nâng cấp skeleton hiện có chỉ để khớp bảng đề xuất.
+At the time this document was prepared, no repository copy, lockfiles, or team environment details were available for inspection. Actual versions have therefore not been confirmed. Do not upgrade the existing skeleton solely to match the proposed versions in the table.
 
-## 2. Technology stack theo từng tầng
+## 2. Technology Stack by Layer
 
-### 2.1. Presentation Layer – Web frontend và thiết kế 3D
+### 2.1. Presentation Layer – Web Frontend and 3D Design
 
-| Công nghệ         | Phiên bản đề xuất                    | Phiên bản thực tế    | Mục đích                                                                    |
+| Technology        | Proposed version                    | Actual version      | Purpose                                                                     |
 | ----------------- | ------------------------------------ | -------------------- | --------------------------------------------------------------------------- |
-| Next.js           | 16.x (LTS)                           | TBD                  | Xây dựng ứng dụng web, trang quản lý dự án, nhập thông số và hồ sơ đề xuất. |
-| React / React DOM | 19.x                                 | TBD                  | Tổ chức component, render giao diện và tương tác người dùng.                |
-| TypeScript        | 5.9.x                                | TBD                  | Kiểm tra kiểu dữ liệu và hợp đồng giữa các thành phần.                      |
-| Tailwind CSS      | 4.x                                  | TBD                  | Thiết kế giao diện đáp ứng và thống nhất.                                   |
-| Three.js          | r187 (npm 0.187.x)                   | TBD                  | Hiển thị mô hình, đặt/move/rotate thiết bị, biểu diễn kết nối và đường ống. |
-| WebGL             | 2.0                                  | TBD theo trình duyệt | Đồ họa tăng tốc phần cứng cho không gian thiết kế 3D.                       |
-| HTML / CSS        | HTML Living Standard / CSS hiện hành | N/A                  | Cấu trúc và trình bày giao diện web.                                        |
+| Next.js           | 16.x (LTS)                           | TBD                  | Build the web application, project management pages, input forms, and proposal files. |
+| React / React DOM | 19.x                                 | TBD                  | Organize components, render the interface, and support user interactions.  |
+| TypeScript        | 5.9.x                                | TBD                  | Check data types and contracts between components.                         |
+| Tailwind CSS      | 4.x                                  | TBD                  | Create a responsive and consistent interface.                              |
+| Three.js          | r187 (npm 0.187.x)                   | TBD                  | Display models, place/move/rotate equipment, and represent connections and pipes. |
+| WebGL             | 2.0                                  | TBD per browser      | Hardware-accelerated graphics for the 3D design workspace.                 |
+| HTML / CSS        | HTML Living Standard / current CSS  | N/A                  | Structure and presentation of the web interface.                            |
 
-Web là môi trường chính để nhà thiết kế thực hiện tính toán, lựa chọn thiết bị, bố trí mặt bằng 2D/3D, so sánh phương án, xem BOQ và chuẩn bị đề xuất.
+The web application is the primary environment for designers to perform calculations, select equipment, create 2D/3D layouts, compare alternatives, view the BOQ, and prepare proposals.
 
-### 2.2. Application & Domain Layer – Backend và nghiệp vụ
+### 2.2. Application & Domain Layer – Backend and Business Logic
 
-| Công nghệ               | Phiên bản đề xuất                                                | Phiên bản thực tế | Mục đích                                                                                                                     |
+| Technology              | Proposed version                                                | Actual version    | Purpose                                                                                                                      |
 | ----------------------- | ---------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Node.js                 | 24.x LTS                                                         | TBD               | Runtime thống nhất cho backend và công cụ build web.                                                                         |
-| NestJS                  | 11.x                                                             | TBD               | REST API, xác thực, phân quyền, quản lý dự án và module nghiệp vụ.                                                           |
-| TypeScript              | 5.9.x                                                            | TBD               | Phát triển logic nghiệp vụ và kiểm soát kiểu dữ liệu.                                                                        |
-| npm                     | Bản tương thích với Node.js 24.x; khóa sau kiểm tra              | TBD               | Quản lý dependency cho web và backend.                                                                                       |
-| Calculation Engine      | Module nội bộ RASora; version 1.0 dự kiến cho baseline công thức | TBD               | Tính sinh khối, thể tích bể, lượng thức ăn, tải xử lý, lọc sinh học, lưu lượng, thủy lực và chọn bơm trong phạm vi đã duyệt. |
-| Rule-based Verification | Module nội bộ RASora; version 1.0 dự kiến cho bộ quy tắc         | TBD               | Kiểm tra dữ liệu, phù hợp công suất, xung đột bố trí và tính nhất quán thiết kế.                                             |
-| BOQ & Design Versioning | Module nội bộ RASora; phiên bản theo bản phát hành API           | TBD               | Tổng hợp thiết bị, chi phí, so sánh phương án và lưu lịch sử các phiên bản thiết kế.                                         |
+| Node.js                 | 24.x LTS                                                         | TBD               | Shared runtime for the backend and web build tools.                                                                          |
+| NestJS                  | 11.x                                                             | TBD               | REST API, authentication, authorization, project management, and business modules.                                           |
+| TypeScript              | 5.9.x                                                            | TBD               | Develop business logic and enforce data types.                                                                               |
+| npm                     | Version compatible with Node.js 24.x; pin after verification     | TBD               | Manage dependencies for the web application and backend.                                                                     |
+| Calculation Engine      | RASora internal module; version 1.0 proposed for the formula baseline | TBD          | Calculate biomass, tank volume, feed quantity, treatment load, biofiltration, flow, hydraulics, and pump selection within the approved scope. |
+| Rule-based Verification | RASora internal module; version 1.0 proposed for the rule set    | TBD               | Check data, capacity suitability, layout conflicts, and design consistency.                                                 |
+| BOQ & Design Versioning | RASora internal module; versioned with API releases              | TBD               | Aggregate equipment and costs, compare alternatives, and retain design version history.                                     |
 
-Đề xuất backend dạng modular monolith theo ADR-001. Mỗi module có trách nhiệm riêng dù triển khai cùng một ứng dụng. Kết quả tính toán và kiểm duyệt do backend quản lý; frontend không thay thế bộ tính toán kỹ thuật. Phiên bản công thức/quy tắc được ghi nhận độc lập với phiên bản package và phiên bản thiết kế của dự án.
+The proposed backend follows the modular monolith approach in ADR-001. Each module has a distinct responsibility, even though they are deployed as a single application. The backend manages calculation and review results; the frontend does not replace the engineering calculation engine. Formula/rule versions are tracked independently from package versions and project design versions.
 
-### 2.3. Data Layer – Cơ sở dữ liệu và lưu trữ
+### 2.3. Data Layer – Databases and Storage
 
-| Công nghệ                   | Phiên bản đề xuất                       | Phiên bản thực tế | Mục đích                                                                                                            |
+| Technology                  | Proposed version                       | Actual version    | Purpose                                                                                                               |
 | --------------------------- | --------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------- |
-| PostgreSQL                  | 17.x                                    | TBD               | Nguồn dữ liệu nghiệp vụ chính: người dùng, dự án, thông số, kết quả, thiết bị, BOQ, quản lý phiên bản và tài chính. |
-| MongoDB                     | 8.0.x                                   | TBD               | Metadata linh hoạt, bản ghi hoạt động theo phạm vi thiết kế dữ liệu đã phân công.                                   |
-| Database driver / ORM / ODM | TBD – chốt theo skeleton và thử nghiệm  | TBD               | Truy cập database, quản lý migration và mapping dữ liệu.                                                            |
-| File storage                | Docker volume hoặc object storage (TBD) | TBD               | Lưu model 3D, tài liệu và hồ sơ đề xuất theo quyền truy cập.                                                        |
-| glTF / GLB                  | glTF 2.0 (đề xuất định dạng tài sản 3D) | TBD               | Lưu/chuyển mô hình thiết bị phục vụ không gian thiết kế.                                                            |
+| PostgreSQL                  | 17.x                                    | TBD               | Primary business data source: users, projects, parameters, results, equipment, BOQs, versioning, and financial data. |
+| MongoDB                     | 8.0.x                                   | TBD               | Flexible metadata and activity records within the assigned data design scope.                                     |
+| Database driver / ORM / ODM | TBD – finalize based on the skeleton and testing | TBD         | Access databases, manage migrations, and map data.                                                                 |
+| File storage                | Docker volume or object storage (TBD)   | TBD               | Store 3D models, documents, and proposals with access controls.                                                      |
+| glTF / GLB                  | glTF 2.0 (proposed 3D asset format)      | TBD               | Store/transfer equipment models for the design workspace.                                                          |
 
-PostgreSQL và MongoDB phải có ranh giới sở hữu dữ liệu rõ ràng. Không duy trì hai bản ghi nghiệp vụ có thẩm quyền được cập nhật độc lập. Schema, mapping, migration và loại lưu trữ model cụ thể được mô tả tại tài liệu Data Design.
+PostgreSQL and MongoDB must have clearly defined data ownership boundaries. Do not maintain two authoritative business records that can be updated independently. The Data Design document describes the schema, mapping, migrations, and specific model storage type.
 
-### 2.4. Mobile Layer – Ứng dụng di động
+### 2.4. Mobile Layer – Mobile Application
 
-| Công nghệ                             | Phiên bản đề xuất                                                   | Phiên bản thực tế | Mục đích                                                       |
+| Technology                           | Proposed version                                                   | Actual version    | Purpose                                                        |
 | ------------------------------------- | ------------------------------------------------------------------- | ----------------- | -------------------------------------------------------------- |
-| Flutter                               | 3.50.x stable                                                       | TBD               | Phát triển giao diện mobile theo vai trò người dùng.           |
-| Dart                                  | Bản SDK đi kèm Flutter 3.50.x; lấy chính xác từ `flutter --version` | TBD               | Ngôn ngữ lập trình ứng dụng di động.                           |
-| Android SDK / Gradle / JDK            | Theo bộ công cụ tương thích Flutter đã chọn                         | TBD               | Build ứng dụng Android phục vụ demo; chốt theo cấu hình dự án. |
-| Thư viện gọi API / quản lý trạng thái | TBD                                                                 | TBD               | Kết nối backend, quản lý trạng thái và xử lý lỗi.              |
+| Flutter                               | 3.50.x stable                                                       | TBD               | Develop mobile interfaces tailored to user roles.               |
+| Dart                                  | SDK bundled with Flutter 3.50.x; confirm with `flutter --version`   | TBD               | Programming language for the mobile application.                |
+| Android SDK / Gradle / JDK            | Per the selected compatible Flutter toolchain                       | TBD               | Build the Android demo application; finalize based on project configuration. |
+| API / state management libraries      | TBD                                                                 | TBD               | Connect to the backend, manage state, and handle errors.        |
 
-Mobile hỗ trợ Head Designer theo dõi và duyệt thiết kế, Customer xem tóm tắt và phản hồi đề xuất, Admin sử dụng các chức năng quản lý trong phạm vi SRS. Chưa giả định mobile có đầy đủ chức năng chỉnh sửa 3D như web. Nền tảng Android/iOS cần được nhóm xác nhận.
+The mobile application supports Head Designers in tracking and approving designs, Customers in viewing summaries and responding to proposals, and Admins in using management features within the SRS scope. Do not assume that mobile provides the same full 3D editing functionality as the web application. The team must confirm the Android/iOS platform scope.
 
-### 2.5. Integration & Security Layer – Giao tiếp, xác thực và AI
+### 2.5. Integration & Security Layer – Communication, Authentication, and AI
 
-| Công nghệ / giao thức | Phiên bản đề xuất                            | Phiên bản thực tế | Mục đích                                                                |
+| Technology / Protocol | Proposed version                            | Actual version    | Purpose                                                                 |
 | --------------------- | -------------------------------------------- | ----------------- | ----------------------------------------------------------------------- |
-| REST API              | API version v1 dự kiến                       | TBD               | Giao tiếp giữa web, mobile và backend.                                  |
-| JSON                  | RFC 8259                                     | N/A               | Định dạng trao đổi dữ liệu.                                             |
-| OpenAPI               | 3.0.x (đề xuất)                              | TBD               | Đặc tả endpoint, input, output, mã lỗi và hợp đồng API.                 |
-| Google sign-in        | OAuth 2.0 / OpenID Connect 1.0               | TBD cấu hình      | Đăng nhập qua Google theo yêu cầu tài khoản; không lưu mật khẩu Google. |
-| RBAC                  | Quy tắc nội bộ theo SRS                      | TBD               | Phân quyền theo vai trò và quyền truy cập từng dự án.                   |
-| HTTPS / TLS           | TLS 1.2 trở lên; ưu tiên 1.3 khi tương thích | TBD cấu hình      | Mã hóa kết nối web/API và dịch vụ ngoài.                                |
-| AI service            | Nhà cung cấp, API version và model ID: TBD   | TBD               | Diễn giải phát hiện của bộ kiểm tra quy tắc và hỗ trợ review thiết kế.  |
+| REST API              | API version v1 proposed                      | TBD               | Communication between the web application, mobile application, and backend. |
+| JSON                  | RFC 8259                                     | N/A               | Data interchange format.                                                |
+| OpenAPI               | 3.0.x (proposed)                             | TBD               | Specify endpoints, inputs, outputs, error codes, and API contracts.     |
+| Google sign-in        | OAuth 2.0 / OpenID Connect 1.0               | TBD configuration | Sign in with Google as required for accounts; Google passwords are not stored. |
+| RBAC                  | Internal rules per SRS                       | TBD               | Authorization by role and project-level access.                          |
+| HTTPS / TLS           | TLS 1.2 or later; prefer 1.3 when compatible | TBD configuration | Encrypt web/API and external service connections.                        |
+| AI service            | Provider, API version, and model ID: TBD     | TBD               | Explain findings from rule-based checks and assist with design reviews.  |
 
-Backend chịu trách nhiệm kiểm tra quyền truy cập và tính hợp lệ của thao tác. Chọn cơ chế session/token, thư viện xác thực và cấu hình OAuth trong thiết kế chi tiết. AI không thay thế công thức, không tự kết luận thiết kế đạt chuẩn kỹ thuật và không có quyền phê duyệt.
+The backend is responsible for checking access permissions and the validity of operations. Select the session/token mechanism, authentication library, and OAuth configuration during detailed design. AI does not replace formulas, independently certify that a design meets engineering standards, or have approval authority.
 
-### 2.6. Infrastructure & Deployment Layer – Hạ tầng triển khai
+### 2.6. Infrastructure & Deployment Layer
 
-| Công nghệ      | Phiên bản đề xuất                                      | Phiên bản thực tế | Mục đích                                                             |
+| Technology     | Proposed version                                      | Actual version    | Purpose                                                              |
 | -------------- | ------------------------------------------------------ | ----------------- | -------------------------------------------------------------------- |
-| Docker Engine  | 29.x (baseline đề xuất)                                | TBD               | Đóng gói web, API và dịch vụ phụ thuộc.                              |
-| Docker Compose | CLI v5.x hoặc v2.x tương thích môi trường đã kiểm thử  | TBD               | Quản lý container, network và volume; chốt một dòng phiên bản chung. |
-| GitHub Actions | Dịch vụ SaaS; phiên bản/action ref chốt trong workflow | TBD workflow      | CI/CD, build, kiểm thử và triển khai staging.                        |
-| Linux/VPS      | Bản Linux LTS còn hỗ trợ; distro và release TBD        | TBD               | Máy chủ staging và demo.                                             |
-| Reverse proxy  | Nginx hoặc phương án tương đương; release TBD          | TBD               | HTTPS và định tuyến truy cập.                                        |
-| Git            | 2.x; chọn bản được cập nhật bảo mật                    | TBD               | Quản lý mã nguồn, branch, commit và release tag.                     |
-| GitHub         | Dịch vụ SaaS (N/A)                                     | N/A               | Repository, Pull Request và review.                                  |
+| Docker Engine  | 29.x (proposed baseline)                               | TBD               | Package the web application, API, and dependent services.             |
+| Docker Compose | CLI v5.x or v2.x compatible with the tested environment | TBD             | Manage containers, networks, and volumes; standardize on one version line. |
+| GitHub Actions | SaaS; pin version/action refs in the workflow          | TBD workflow      | CI/CD, builds, testing, and staging deployment.                       |
+| Linux/VPS      | Supported Linux LTS release; distribution and release TBD | TBD           | Staging and demo server.                                              |
+| Reverse proxy  | Nginx or equivalent; release TBD                       | TBD               | HTTPS and access routing.                                             |
+| Git            | 2.x; select a security-maintained release              | TBD               | Manage source code, branches, commits, and release tags.              |
+| GitHub         | SaaS (N/A)                                             | N/A               | Repository, pull requests, and reviews.                               |
 
-Phân tách Development, Staging và Production/Demo; chọn nhà cung cấp máy chủ, image tag/digest, tài nguyên và lưu trữ sau khi nhóm xác nhận ngân sách và NFR. Không dùng tag `latest` cố định cho bản release. Tham chiếu ADR-003.
+Separate Development, Staging, and Production/Demo environments. Select the server provider, image tag/digest, resources, and storage after the team confirms the budget and NFRs. Do not pin a release to the `latest` tag. See ADR-003.
 
 ### 2.7. Testing, Documentation & Project Management
 
-| Công cụ                  | Phiên bản đề xuất                                              | Phiên bản thực tế | Mục đích                                          |
+| Tool                     | Proposed version                                              | Actual version    | Purpose                                           |
 | ------------------------ | -------------------------------------------------------------- | ----------------- | ------------------------------------------------- |
-| Jest                     | Bản tương thích skeleton NestJS (TBD)                          | TBD               | Unit/integration test, kiểm thử tính toán và API. |
-| Flutter test             | Đi kèm Flutter SDK                                             | TBD               | Kiểm thử unit/widget của mobile.                  |
-| ESLint / Prettier        | Bản tương thích dependency hiện có (TBD)                       | TBD               | Kiểm tra và định dạng mã nguồn TypeScript.        |
-| Postman hoặc tương đương | TBD                                                            | TBD               | Kiểm thử API thủ công và collection demo.         |
-| Jira                     | Dịch vụ SaaS (N/A)                                             | N/A               | Quản lý Sprint, task, lỗi và truy vết công việc.  |
-| Markdown / Mermaid       | Theo renderer của repository                                   | TBD               | ADR, tech stack, tài liệu và sơ đồ kiến trúc.     |
-| LaTeX / XeLaTeX          | Phiên bản môi trường build tài liệu TBD                        | TBD               | Soạn và build BRD, SRS theo cấu trúc hiện có.     |
-| Draw.io / Figma          | Công cụ thiết kế hỗ trợ (không bắt buộc là dependency runtime) | N/A               | Sơ đồ UML/kiến trúc và thiết kế giao diện.        |
+| Jest                     | Version compatible with the NestJS skeleton (TBD)              | TBD               | Unit/integration tests, including calculations and API tests. |
+| Flutter test             | Bundled with the Flutter SDK                                    | TBD               | Mobile unit and widget tests.                           |
+| ESLint / Prettier        | Version compatible with existing dependencies (TBD)            | TBD               | Check and format TypeScript source code.                 |
+| Postman or equivalent    | TBD                                                            | TBD               | Manual API testing and demo collections.                 |
+| Jira                     | SaaS (N/A)                                                     | N/A               | Manage Sprints, tasks, bugs, and work traceability.       |
+| Markdown / Mermaid       | Per the repository renderer                                    | TBD               | ADRs, technology stack, documentation, and architecture diagrams. |
+| LaTeX / XeLaTeX          | Documentation build environment version TBD                    | TBD               | Author and build BRD and SRS using the existing structure. |
+| Draw.io / Figma          | Supporting design tools (not necessarily runtime dependencies) | N/A               | UML/architecture diagrams and interface design.          |
 
-## 3. Kiểm tra phiên bản và khả năng tương thích
+## 3. Version and Compatibility Checks
 
-Phiên bản mục tiêu được chọn để thảo luận, không mặc định là bản mới nhất hay cấu hình đã kiểm thử. Next.js 16 yêu cầu tối thiểu Node.js 20.9 và TypeScript 5.1; NestJS 11 yêu cầu Node.js từ 20 trở lên. Node.js 24 LTS được đề xuất làm runtime dài hạn, nhưng vẫn phải kiểm tra toàn bộ package, build và test hiện có trước khi áp dụng.
+The target versions are proposed for discussion and are not assumed to be the latest versions or a tested configuration. Next.js 16 requires at least Node.js 20.9 and TypeScript 5.1; NestJS 11 requires Node.js 20 or later. Node.js 24 LTS is proposed as the long-term runtime, but all existing packages, builds, and tests must still be checked before adoption.
 
-Tại thư mục thực tế chứa dự án Node.js (repository hiện tại hoặc từng ứng dụng sau khi tổ chức monorepo), chạy:
+From the actual directory containing the Node.js project (the current repository or each application after monorepo organization), run:
 
 ```bash
 node --version
@@ -129,7 +129,7 @@ npm --version
 npm ls --depth=0
 ```
 
-Tại thư mục ứng dụng Flutter hoặc máy đã cài SDK, chạy:
+From the Flutter application directory or a machine with the SDK installed, run:
 
 ```bash
 flutter --version
@@ -138,7 +138,7 @@ flutter doctor -v
 flutter pub deps --style=compact
 ```
 
-Tại môi trường triển khai hoặc máy đã cài công cụ:
+In the deployment environment or on a machine with the tools installed:
 
 ```bash
 git --version
@@ -146,32 +146,32 @@ docker --version
 docker compose version
 ```
 
-Kiểm tra DB bằng truy vấn `SELECT version();` trên PostgreSQL và `db.version()` trong MongoDB shell khi đã kết nối đúng môi trường.
+Check the databases by running `SELECT version();` on PostgreSQL and `db.version()` in the MongoDB shell after connecting to the correct environment.
 
-| Thành phần     | Nguồn xác nhận phiên bản chính xác                                              |
+| Component      | Source for confirming the exact version                                        |
 | -------------- | ------------------------------------------------------------------------------- |
-| Node.js / npm  | Kết quả lệnh version, trường engines/packageManager, cấu hình CI và Dockerfile. |
-| Web / Backend  | package.json và lockfile tương ứng (ví dụ package-lock.json nếu dùng npm).      |
-| Flutter / Dart | flutter --version, pubspec.yaml, pubspec.lock, cấu hình SDK và CI.              |
-| Database       | Kết quả truy vấn phiên bản server, tag/digest image và cấu hình triển khai.     |
-| Hạ tầng / CI   | Dockerfile, compose.yaml, workflow GitHub Actions và cấu hình máy chủ.          |
-| AI             | Provider, API version, model ID do backend cấu hình; không ghi secret.          |
+| Node.js / npm  | Version command output, engines/packageManager fields, CI configuration, and Dockerfile. |
+| Web / Backend  | package.json and its corresponding lockfile (for example, package-lock.json if using npm). |
+| Flutter / Dart | flutter --version, pubspec.yaml, pubspec.lock, SDK configuration, and CI.       |
+| Database       | Server version query results, image tag/digest, and deployment configuration.  |
+| Infrastructure / CI | Dockerfile, compose.yaml, GitHub Actions workflow, and server configuration. |
+| AI             | Provider, API version, and model ID configured by the backend; do not record secrets. |
 
-## 4. Quy định quản lý phiên bản
+## 4. Version Management Requirements
 
-- Chốt cùng một dòng Node.js và công cụ quản lý dependency cho môi trường dev, CI và container liên quan.
-- Commit lockfile ứng dụng; ghi nhận phiên bản chính xác đã kiểm thử, không chỉ phạm vi semver trong manifest.
-- Chọn bản vá còn được duy trì và đã kiểm tra bảo mật; không nâng major version tự động giữa Sprint.
-- Khi thay đổi stack hoặc dependency quan trọng, đánh giá tương thích, chạy lại test và cập nhật tài liệu này cùng ADR liên quan nếu quyết định kiến trúc thay đổi.
-- Không lưu mật khẩu, API key, OAuth secret hay dữ liệu khách hàng thật trong tài liệu hoặc Git.
-- Các module nội bộ phải theo dõi phiên bản mô hình tính toán/quy tắc và hợp đồng API phù hợp. Không đánh đồng với DesignVersion nghiệp vụ.
+- Standardize the Node.js version line and dependency management tool across development, CI, and relevant containers.
+- Commit each application's lockfile; record the exact tested versions, not only the semver ranges in the manifest.
+- Select maintained, security-checked patch releases; do not automatically upgrade major versions during a Sprint.
+- When changing the stack or a critical dependency, assess compatibility, rerun tests, and update this document and the relevant ADR if the architectural decision changes.
+- Do not store passwords, API keys, OAuth secrets, or real customer data in documentation or Git.
+- Internal modules must track calculation/rule model versions and API contracts as appropriate. Do not conflate these with business DesignVersions.
 
-## 5. Checklist hoàn thành RAS-14
+## 5. RAS-14 Completion Checklist
 
-- [x] Liệt kê công nghệ và mục đích theo từng tầng.
-- [x] Đề xuất dòng phiên bản cho các thành phần nền tảng, liên kết ADR nhóm 1.
-- [ ] Đối chiếu phiên bản thực tế của repository và máy thành viên; điền các ô TBD cần thiết.
-- [ ] Chốt ORM/ODM, AI provider/model, phạm vi mobile, công cụ kiểm thử và hạ tầng.
-- [ ] Chạy build, test cơ bản và thử tích hợp để xác nhận bộ phiên bản tương thích.
-- [ ] Hoàng Gia Bảo review và duyệt tài liệu.
-- [ ] Commit tài liệu vào `docs/02-architecture/tech-stack.md` và gắn PR vào Jira RAS-14.
+- [x] List the technologies and purposes by layer.
+- [x] Propose version lines for core components and link them to the Group 1 ADRs.
+- [ ] Check the actual versions in the repository and on team members' machines; complete the necessary TBD fields.
+- [ ] Finalize the ORM/ODM, AI provider/model, mobile scope, testing tools, and infrastructure.
+- [ ] Run builds, basic tests, and integration checks to confirm version compatibility.
+- [ ] Hoàng Gia Bảo reviews and approves the document.
+- [ ] Commit the document to `docs/02-architecture/tech-stack.md` and link the PR in Jira RAS-14.

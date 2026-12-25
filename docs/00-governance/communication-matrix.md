@@ -1,98 +1,95 @@
-# RASora – RACI & Communication Plan
+# RASora - RACI & Communication Plan
 
-| Thông tin           | Nội dung                               |
-| ------------------- | -------------------------------------- |
-| Dự án               | RASora                                 |
-| Task Jira           | RAS-7 – GOV: RACI + Communication Plan |
-| Ngày cập nhật       | 19/12/2026                             |
-| Người lập           | Văn Ngọc Phương                        |
-| Người duyệt dự kiến | Hoàng Gia Bảo                          |
-| Trạng thái          | Dự thảo chờ nhóm xác nhận              |
+| Information       | Content         |
+| ----------------- | --------------- |
+| Project           | RASora          |
+| Updated           | 19/12/2026      |
+| Prepared by       | Văn Ngọc Phương |
+| Expected approver | Hoàng Gia Bảo   |
+| Status            | Draft           |
 
-## 1. Mục đích
+## 1. Purpose
 
-Xác định trách nhiệm, quyền ra quyết định và cách thức trao đổi thông tin giữa các thành viên, giảng viên hướng dẫn và các bên liên quan trong dự án RASora.
+Define the responsibilities, decision-making authority, and communication methods among team members, the supervising lecturer, and stakeholders in the RASora project.
 
-## 2. Danh sách thành viên và vai trò
+## 2. Roles & Responsibilities
 
-| Vai trò                            | Họ tên                         | Trách nhiệm chính                                                                                                                                                    |
-| ---------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Project Leader (PL)                | Hoàng Gia Bảo                  | Owns the 14-week Scrum schedule, sets sprint priorities, coordinates deliverables across teams, tracks risks, and manages final proposal readiness.                  |
-| Business Analyst (BA)              | Văn Ngọc Phương                | Elicits user workflows, defines the engineering scope, authors URD/SRS and acceptance criteria, and aligns business rules with technical tasks.                      |
-| Backend Developer (BE)             | Hoàng Gia Bảo, Văn Ngọc Phương | Builds NestJS APIs, PostgreSQL/MongoDB schemas, RBAC, the engineering calculation engine, versioning, BOQ logic, and AI verification integration.                    |
-| Frontend/3D Developer (FE)         | Hoàng Gia Bảo, Văn Ngọc Phương | Develops the Next.js/TypeScript web app and interactive Three.js 2D/3D layout workspace, connecting visual components to calculations and proposals.                 |
-| Mobile Developer (MB)              | Hoàng Gia Bảo, Văn Ngọc Phương | Builds the Flutter app for head designers (tracking, task assignment, reviews), customers (summaries, layout previews, approvals), and admins (inventory, finance).  |
-| Tester/QA (QA)                     | Hoàng Gia Bảo, Văn Ngọc Phương | Designs test plans and reference cases, validates calculation accuracy, 2D/3D conflict rules, API security/RBAC, and end-to-end version consistency.                 |
-| Giảng viên hướng dẫn (GV)          | Nguyễn Văn Chiến               | Advises on capstone scope and academic standards, reviews technical milestones and documentation, validates engineering methodology, and guides defense preparation. |
-| Khách hàng/đại diện nghiệp vụ (KH) | N/A                            | N/A – Chưa có khách hàng/đại diện nghiệp vụ thực tế.                                                                                                                 |
+| Role                                  | Full Name                      | Primary responsibilities                                                                                                                                             |
+| ------------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Project Leader (PL)                   | Hoàng Gia Bảo                  | Owns the 14-week Scrum schedule, sets sprint priorities, coordinates deliverables across teams, tracks risks, and manages final proposal readiness.                  |
+| Business Analyst (BA)                 | Văn Ngọc Phương                | Elicits user workflows, defines the engineering scope, authors URD/SRS and acceptance criteria, and aligns business rules with technical tasks.                      |
+| Backend Developer (BE)                | Hoàng Gia Bảo, Văn Ngọc Phương | Builds NestJS APIs, PostgreSQL/MongoDB schemas, RBAC, the engineering calculation engine, versioning, BOQ logic, and AI verification integration.                    |
+| Frontend/3D Developer (FE)            | Hoàng Gia Bảo, Văn Ngọc Phương | Develops the Next.js/TypeScript web app and interactive Three.js 2D/3D layout workspace, connecting visual components to calculations and proposals.                 |
+| Mobile Developer (MB)                 | Hoàng Gia Bảo, Văn Ngọc Phương | Builds the Flutter app for head designers (tracking, task assignment, reviews), customers (summaries, layout previews, approvals), and admins (inventory, finance).  |
+| Tester/QA (QA)                        | Hoàng Gia Bảo, Văn Ngọc Phương | Designs test plans and reference cases, validates calculation accuracy, 2D/3D conflict rules, API security/RBAC, and end-to-end version consistency.                 |
+| Supervising Lecturer (GV)             | Nguyễn Văn Chiến               | Advises on capstone scope and academic standards, reviews technical milestones and documentation, validates engineering methodology, and guides defense preparation. |
+| Customer/Business Representative (KH) | N/A                            | N/A - No actual customer or business representative is assigned.                                                                                                     |
 
-## 3. RACI Matrix – Ma trận phân công trách nhiệm
+## 3. RACI Matrix
 
-### 3.1. Quy ước
+### 3.1. Conventions
 
-- **R (Responsible):** Người trực tiếp thực hiện công việc.
-- **A (Accountable):** Người chịu trách nhiệm cuối cùng, có quyền phê duyệt hoặc ra quyết định trong phạm vi quản trị nội bộ.
-- **C (Consulted):** Người cần được tham vấn trước khi quyết định.
-- **I (Informed):** Người cần được thông báo về tiến độ hoặc kết quả.
-- **R/A:** Cùng một vai trò vừa thực hiện vừa chịu trách nhiệm cuối cùng.
-- **–:** Không tham gia công việc đó.
+- R (Responsible): The person who directly performs the work.
+- A (Accountable): The person who is ultimately answerable for the work and has the authority to approve or make decisions within the scope of internal governance.
+- C (Consulted): The person who must be consulted before a decision is made.
+- I (Informed): The person who must be kept informed of progress or results.
+- R/A: The same role both performs the work and is ultimately accountable for it.  
+  –: Not involved in the work.
 
-Mỗi công việc có ít nhất một R và đúng một A. Ma trận dưới đây là đề xuất phân công theo vai trò; do nhóm có hai thành viên kiêm nhiệm BE, FE, MB và QA, mỗi task Jira cần gán một assignee cụ thể là Hoàng Gia Bảo hoặc Văn Ngọc Phương. Người còn lại phối hợp hoặc kiểm tra chéo khi cần. Quyền phê duyệt nội bộ của PL không thay thế việc đánh giá học thuật của giảng viên. KH chưa có người đảm nhiệm nên cột này để –.
+Each work item has at least one R and exactly one A. The matrix below is a proposed role-based allocation of responsibilities. Since two team members share the BE, FE, MB, and QA roles, each Jira task must be assigned to one specific assignee, either Hoàng Gia Bảo or Văn Ngọc Phương. The other member collaborates or cross-checks when needed. The PL's internal approval authority does not replace the lecturer's academic assessment. As the Customer role is currently unfilled, its column is marked "–".
 
-### 3.2. Bảng phân công
+### 3.2. RACI Matrix
 
-| Công việc / quyết định                              | PL  | BA  | BE  | FE  | MB  | QA  | GV  | KH  |
-| --------------------------------------------------- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Xác định phạm vi và yêu cầu dự án                   | A   | R   | C   | C   | C   | C   | C   | –   |
-| Xây dựng URD, SRS và Use Case                       | A   | R   | C   | C   | C   | C   | C   | –   |
-| Thiết kế kiến trúc, cơ sở dữ liệu và API            | A   | C   | R   | C   | C   | C   | C   | –   |
-| Xác minh công thức và thông số kỹ thuật RAS         | A   | R   | R   | –   | –   | C   | C   | –   |
-| Phát triển bộ tính toán và lựa chọn thiết bị        | A   | C   | R   | C   | –   | C   | C   | –   |
-| Phát triển giao diện web, bố trí 2D/3D và đường ống | A   | C   | C   | R   | –   | C   | I   | –   |
-| Phát triển bộ kiểm tra quy tắc và hỗ trợ AI         | A   | C   | R   | R   | –   | C   | C   | –   |
-| Phát triển BOQ, dự toán và so sánh phương án        | A   | C   | R   | R   | –   | C   | I   | –   |
-| Quản lý phiên bản, kiểm duyệt và hồ sơ đề xuất      | A   | C   | R   | R   | C   | C   | I   | –   |
-| Phát triển ứng dụng di động                         | A   | C   | C   | C   | R   | C   | I   | –   |
-| Kiểm thử và xác nhận tiêu chí nghiệm thu            | A   | C   | C   | C   | C   | R   | C   | –   |
-| Quản lý Sprint, tiến độ và thay đổi phạm vi         | R/A | R   | C   | C   | C   | I   | C   | –   |
-| Triển khai, demo và bàn giao                        | A   | R   | R   | R   | R   | R   | C   | –   |
+| Work Item                                                                             | PL  | BA  | BE  | FE  | MB  | QA  | GV  | KH  |
+| ------------------------------------------------------------------------------------- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Scope & Requirements                                                                  | A   | R   | C   | C   | C   | C   | C   | –   |
+| URD, SRS, and Use Cases                                                               | A   | R   | C   | C   | C   | C   | C   | –   |
+| Design Infra, Database & API                                                          | A   | C   | R   | C   | C   | C   | C   | –   |
+| Verify RAS formulas and technical specifications                                      | A   | R   | R   | –   | –   | C   | C   | –   |
+| Develop the equipment sizing and selection module                                     | A   | C   | R   | C   | –   | C   | C   | –   |
+| Develop user interface, layout 2D/3D and piping                                       | A   | C   | C   | R   | –   | C   | I   | –   |
+| Develop rule checking module and AI support                                           | A   | C   | R   | R   | –   | C   | C   | –   |
+| Develop the Bill of Quantities (BOQ), cost estimation, and option comparison features | A   | C   | R   | R   | –   | C   | I   | –   |
+| Management of version, review and proposal documentation                              | A   | C   | R   | R   | C   | C   | I   | –   |
+| Develop the mobile app (planned after version 3)                                      | A   | C   | C   | C   | R   | C   | I   | –   |
+| Test and validate the developed features                                              | A   | C   | C   | C   | C   | R   | C   | –   |
+| Sprint, Progress, and Scope Management                                                | R/A | R   | C   | C   | C   | I   | C   | –   |
+| Code, demo & handover                                                                 | A   | R   | R   | R   | R   | R   | C   | –   |
 
-Lưu ý kiểm thử: hai thành viên kiểm tra chéo phần việc của nhau khi có thể. Bộ ca tính toán tham chiếu và kết quả kiểm thử cần có bằng chứng; không coi việc phê duyệt nội bộ là xác nhận thiết kế RAS đủ điều kiện thi công.
+### 3.3. Decision-making Power
 
-### 3.3. Quyền ra quyết định
+| Decision                                     | Decision-maker / Approver                                                                                 | Person to consult                                                     | Person to inform                                       | Decision record                                                          |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------ |
+| Scope or requirement change                  | Hoàng Gia Bảo (PL) - makes the internal decision after consulting the GV if it affects the Capstone scope | Văn Ngọc Phương (BA), Nguyễn Văn Chiến (GV)                           | Entire team; GV for scope-change results               | Jira - Change Request; updated URD/SRS                                   |
+| Architecture or technology change            | Hoàng Gia Bảo (PL)                                                                                        | Văn Ngọc Phương (BE/FE/MB); GV if scope or methodology is affected    | Entire team                                            | Jira - technical decision; ADR/SAD in the Git repository                 |
+| RAS formula or calculation assumption change | Hoàng Gia Bảo (PL) - after reviewing the documentation and consulting the GV                              | Văn Ngọc Phương (BA/BE/QA), Nguyễn Văn Chiến (GV)                     | Entire team                                            | Jira - technical decision; formula documents, references, and test cases |
+| Sprint plan or deadline change               | Hoàng Gia Bảo (PL) - within the internal plan scope                                                       | Văn Ngọc Phương; Nguyễn Văn Chiến if a Capstone milestone is affected | Entire team; GV when an official milestone is affected | Jira - Sprint Backlog and 14-week plan                                   |
+| Test result and handover approval            | Hoàng Gia Bảo (PL) - for internal confirmation; academic evaluation follows university regulations        | Văn Ngọc Phương (QA/BA), Nguyễn Văn Chiến (GV)                        | Entire team; GV receives the handover documents        | Jira - Test Report, acceptance checklist, and release/demo notes         |
 
-| Quyết định                                  | Người quyết định / phê duyệt                                                              | Người cần tham vấn                                                    | Người cần thông báo                        | Nơi ghi nhận quyết định                                                       |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------- |
-| Thay đổi phạm vi hoặc yêu cầu               | Hoàng Gia Bảo (PL) – quyết định nội bộ sau khi tham vấn GV nếu ảnh hưởng phạm vi Capstone | Văn Ngọc Phương (BA), Nguyễn Văn Chiến (GV)                           | Toàn nhóm; GV về kết quả thay đổi phạm vi  | Jira – Change Request; URD/SRS cập nhật                                       |
-| Thay đổi kiến trúc / công nghệ              | Hoàng Gia Bảo (PL)                                                                        | Văn Ngọc Phương (BE/FE/MB); GV nếu ảnh hưởng phạm vi hoặc phương pháp | Toàn nhóm                                  | Jira – quyết định kỹ thuật; ADR/SAD trong Git repository                      |
-| Thay đổi công thức / giả định tính toán RAS | Hoàng Gia Bảo (PL) – sau khi rà soát tài liệu và tham vấn GV                              | Văn Ngọc Phương (BA/BE/QA), Nguyễn Văn Chiến (GV)                     | Toàn nhóm                                  | Jira – quyết định kỹ thuật; tài liệu công thức, nguồn tham chiếu, ca kiểm thử |
-| Thay đổi kế hoạch Sprint / thời hạn         | Hoàng Gia Bảo (PL) – trong phạm vi kế hoạch nội bộ                                        | Văn Ngọc Phương; Nguyễn Văn Chiến nếu ảnh hưởng mốc Capstone          | Toàn nhóm; GV khi ảnh hưởng mốc chính thức | Jira – Sprint Backlog, kế hoạch 14 tuần                                       |
-| Phê duyệt kết quả kiểm thử và bản bàn giao  | Hoàng Gia Bảo (PL) – xác nhận nội bộ; đánh giá học thuật theo quy định của trường         | Văn Ngọc Phương (QA/BA), Nguyễn Văn Chiến (GV)                        | Toàn nhóm; GV nhận hồ sơ bàn giao          | Jira – Test Report, checklist nghiệm thu, release/demo notes                  |
+## 4. Communication Plan
 
-## 4. Communication Plan – Kế hoạch giao tiếp
+The plan below proposes Jira as the primary work-tracking location, Zalo chat for quick exchanges, Google Meet for online meetings, Git for source code and technical documentation, and email or a channel agreed with the supervising lecturer for reports. Channels outside Jira and meeting frequencies must be confirmed by the team before implementation.
 
-Kế hoạch dưới đây đề xuất sử dụng Jira làm nơi theo dõi công việc chính, nhóm chat Zalo để trao đổi nhanh, Google Meet để họp trực tuyến, Git để quản lý mã nguồn và tài liệu kỹ thuật, email hoặc kênh do giảng viên thống nhất để báo cáo. Kênh ngoài Jira và tần suất họp cần được nhóm xác nhận trước khi áp dụng.
+| Activity / Information                        | Person responsible                                                  | Participants / Recipients                                       | Communication channel                                              | Frequency / Timing                             | Required Record                                                    |
+| --------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------- | ------------------------------------------------------------------ |
+| Daily Stand-up                                | Hoàng Gia Bảo (PL)                                                  | Hoàng Gia Bảo, Văn Ngọc Phương                                  | Zalo / Google Meet                                                 | Every workday, 10-15 minutes                   | Completed work, next steps, blockers, and action owner             |
+| Sprint Planning                               | Hoàng Gia Bảo (PL)                                                  | Hoàng Gia Bảo, Văn Ngọc Phương                                  | Jira + Google Meet                                                 | At the start of each Sprint                    | Sprint Goal, task list, assignees, and deadlines                   |
+| Sprint Review                                 | Hoàng Gia Bảo (PL)                                                  | Hoàng Gia Bảo, Văn Ngọc Phương; GV if a review is scheduled     | Google Meet / in-person meeting + Jira                             | At the end of each Sprint                      | Demo results, feedback, and items requiring adjustment             |
+| Sprint Retrospective                          | Hoàng Gia Bảo (PL)                                                  | Hoàng Gia Bảo, Văn Ngọc Phương                                  | Google Meet / Zalo                                                 | At the end of each Sprint, after Sprint Review | What went well, issues to improve, and actions for the next Sprint |
+| Task progress update                          | Assigned task owner                                                 | Both team members                                               | Jira                                                               | Daily and whenever status changes              | Task status, progress, notes, PR links, or evidence                |
+| Lecturer report                               | Hoàng Gia Bảo (PL), Văn Ngọc Phương compiles the documents          | Nguyễn Văn Chiến (GV), entire team                              | Email / Google Meet / in-person meeting according to GV's schedule | Weekly or according to the GV's schedule       | Progress, risks, completed deliverables, and GV feedback           |
+| Requirements or technical decision discussion | Văn Ngọc Phương (BA) or the task owner; PL makes the final decision | Both team members; GV when consultation is needed               | Zalo / Google Meet; conclusions recorded in Jira or Git            | When a change occurs, before implementation    | Change details, rationale, impact, decision, and owner             |
+| Error, risk, or blocker notification          | Reporter                                                            | Hoàng Gia Bảo (PL), Văn Ngọc Phương; GV if escalation is needed | Zalo for immediate notification + Jira record                      | Immediately when discovered                    | Description, severity, impact, assignee, deadline, and status      |
 
-| Hoạt động / thông tin                      | Người phụ trách                                                    | Người tham gia / nhận thông tin                            | Kênh trao đổi                                    | Tần suất / thời điểm                  | Kết quả cần ghi nhận                                               |
-| ------------------------------------------ | ------------------------------------------------------------------ | ---------------------------------------------------------- | ------------------------------------------------ | ------------------------------------- | ------------------------------------------------------------------ |
-| Daily Stand-up                             | Hoàng Gia Bảo (PL)                                                 | Hoàng Gia Bảo, Văn Ngọc Phương                             | Zalo / Google Meet                               | Mỗi ngày làm việc, 10–15 phút         | Việc đã làm, việc tiếp theo, blocker và người xử lý                |
-| Sprint Planning                            | Hoàng Gia Bảo (PL)                                                 | Hoàng Gia Bảo, Văn Ngọc Phương                             | Jira + Google Meet                               | Đầu mỗi Sprint                        | Sprint Goal, danh sách task, assignee và thời hạn                  |
-| Sprint Review                              | Hoàng Gia Bảo (PL)                                                 | Hoàng Gia Bảo, Văn Ngọc Phương; GV nếu có lịch review      | Google Meet / họp trực tiếp + Jira               | Cuối mỗi Sprint                       | Kết quả demo, phản hồi, việc cần điều chỉnh                        |
-| Sprint Retrospective                       | Hoàng Gia Bảo (PL)                                                 | Hoàng Gia Bảo, Văn Ngọc Phương                             | Google Meet / Zalo                               | Cuối mỗi Sprint, sau Sprint Review    | Điểm làm tốt, vấn đề cần cải thiện, hành động cho Sprint sau       |
-| Cập nhật tiến độ task                      | Người được gán task                                                | Hai thành viên                                             | Jira                                             | Hằng ngày và khi trạng thái thay đổi  | Trạng thái task, tiến độ, ghi chú, liên kết PR hoặc bằng chứng     |
-| Báo cáo giảng viên                         | Hoàng Gia Bảo (PL), Văn Ngọc Phương tổng hợp tài liệu              | Nguyễn Văn Chiến (GV), toàn nhóm                           | Email / Google Meet / họp trực tiếp theo lịch GV | Hằng tuần hoặc theo lịch GV           | Tiến độ, rủi ro, sản phẩm đã hoàn thành và phản hồi GV             |
-| Thảo luận yêu cầu hoặc quyết định kỹ thuật | Văn Ngọc Phương (BA) hoặc người phụ trách task; PL chốt quyết định | Hai thành viên; GV khi cần tham vấn                        | Zalo / Google Meet; kết luận lưu Jira hoặc Git   | Khi có thay đổi, trước khi triển khai | Nội dung thay đổi, lý do, ảnh hưởng, quyết định và người thực hiện |
-| Thông báo lỗi, rủi ro hoặc blocker         | Người phát hiện                                                    | Hoàng Gia Bảo (PL), Văn Ngọc Phương; GV nếu cần chuyển cấp | Zalo thông báo nhanh + Jira ghi nhận             | Ngay khi phát hiện                    | Mô tả, mức độ, ảnh hưởng, assignee, thời hạn và trạng thái xử lý   |
+## 5. Incident Handling Process
 
-## 5. Quy trình xử lý vấn đề phát sinh
+| Item                                               | Proposed Team Rule                                                                                                                                                                                 |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Problem or blocker reporting channel               | Create or update an issue in Jira. For a severe blocker, notify the Zalo group at the same time.                                                                                                   |
+| Intake owner and person responsible for resolution | Hoàng Gia Bảo (PL) receives the issue, evaluates its priority, and assigns it to Hoàng Gia Bảo or Văn Ngọc Phương according to the scope of work. The assignee updates progress.                   |
+| Normal issue response deadline                     | Within 1 working day after reporting; record the assignee and expected handling time.                                                                                                              |
+| Urgent issue response deadline                     | Within 4 working hours for blockers affecting the Sprint, security vulnerabilities, or serious data loss; outside working hours, respond when the team starts work unless otherwise agreed.        |
+| Authority to resolve or escalate                   | Hoàng Gia Bảo (PL) decides the internal handling approach. If the issue exceeds internal authority or affects scope, technical methodology, or Capstone milestones, consult Nguyễn Văn Chiến (GV). |
+| Decision and resolution record                     | Jira issue, with PR/commit links in Git when applicable, decision documents, or related meeting minutes.                                                                                           |
 
-| Nội dung                                  | Quy định của nhóm (đề xuất)                                                                                                                                                                       |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Kênh báo cáo vấn đề / blocker             | Tạo hoặc cập nhật issue trên Jira. Với blocker nghiêm trọng, thông báo đồng thời qua nhóm Zalo.                                                                                                   |
-| Người tiếp nhận và chịu trách nhiệm xử lý | Hoàng Gia Bảo (PL) tiếp nhận, đánh giá mức ưu tiên và phân công cho Hoàng Gia Bảo hoặc Văn Ngọc Phương theo phạm vi công việc. Người được gán task cập nhật tiến độ.                              |
-| Thời hạn phản hồi vấn đề thông thường     | Trong vòng 1 ngày làm việc kể từ khi được báo cáo; ghi nhận assignee và thời điểm dự kiến xử lý.                                                                                                  |
-| Thời hạn phản hồi vấn đề khẩn cấp         | Trong vòng 4 giờ làm việc đối với blocker ảnh hưởng Sprint, lỗi bảo mật hoặc mất dữ liệu nghiêm trọng; nếu ngoài giờ làm việc thì phản hồi khi nhóm bắt đầu làm việc, trừ khi có thỏa thuận khác. |
-| Người có quyền giải quyết hoặc chuyển cấp | Hoàng Gia Bảo (PL) quyết định cách xử lý nội bộ. Nếu vấn đề vượt thẩm quyền hoặc ảnh hưởng phạm vi, phương pháp kỹ thuật và mốc Capstone thì tham vấn Nguyễn Văn Chiến (GV).                      |
-| Nơi lưu quyết định và kết quả xử lý       | Jira issue, liên kết PR/commit trên Git nếu có, tài liệu quyết định hoặc biên bản họp liên quan.                                                                                                  |
-
-Quy trình: phát hiện vấn đề → ghi nhận trên Jira → đánh giá mức độ và tác động → phân công người xử lý → thực hiện và kiểm tra chéo → cập nhật kết quả, quyết định và đóng issue. Nếu không thể xử lý trong thời hạn dự kiến, báo PL để điều chỉnh kế hoạch hoặc chuyển cấp. Thời hạn nêu trên là thời hạn phản hồi, không phải cam kết giải quyết hoàn toàn.
+Process: identify the issue -> record it in Jira -> assess severity and impact -> assign an owner -> implement and cross-check -> update the outcome and decision, then close the issue. If the issue cannot be handled by the expected deadline, inform the PL so the plan can be adjusted or the issue escalated. The deadlines above are response deadlines, not commitments to fully resolve the issue.
