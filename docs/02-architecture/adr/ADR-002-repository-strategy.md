@@ -1,24 +1,24 @@
-# ADR-002 – Chiến lược quản lý repository (Repository Strategy)
+# ADR-002 – Repository Strategy
 
-| Thông tin           | Nội dung                       |
+| Information         | Content                        |
 | ------------------- | ------------------------------ |
-| Dự án               | RASora                         |
-| Ngày lập            | 20/12/2026                     |
-| Người lập           | Văn Ngọc Phương                |
-| Người duyệt dự kiến | Hoàng Gia Bảo – Project Leader |
-| Trạng thái          | Proposed – Chờ nhóm phê duyệt  |
+| Project             | RASora                         |
+| Date                | 20/12/2026                     |
+| Author              | Văn Ngọc Phương                |
+| Proposed approver   | Hoàng Gia Bảo – Project Leader |
+| Status              | Proposed – Awaiting team approval |
 
-## 1. Context – Bối cảnh
+## 1. Context
 
-RASora gồm web Next.js/Three.js, backend NestJS và mobile Flutter. Các ứng dụng dùng chung nghiệp vụ, dữ liệu dự án và hợp đồng API. Khi backend thay đổi kết quả tính toán, dữ liệu thiết bị hoặc trạng thái phiên bản, các ứng dụng liên quan cần cập nhật tương ứng.
+RASora consists of a Next.js/Three.js web application, a NestJS backend, and a Flutter mobile application. The applications share business workflows, project data, and API contracts. When the backend changes calculation results, equipment data, or version status, the related applications must be updated accordingly.
 
-Nhóm có hai thành viên và sử dụng Scrum, Jira để quản lý công việc. Cần lựa chọn cách lưu trữ mã nguồn, quản lý thay đổi, review và truy vết từ task đến code mà không làm tăng quá mức công sức phối hợp.
+The two-member team uses Scrum and Jira to manage work. A source-code hosting, change-management, review, and task-to-code traceability approach is needed without adding excessive coordination overhead.
 
-## 2. Decision – Quyết định
+## 2. Decision
 
-Đề xuất dùng **Monorepo**: một Git repository riêng tư chứa toàn bộ ứng dụng, tài liệu kỹ thuật và cấu hình triển khai. GitHub được đề xuất làm nền tảng lưu trữ mã nguồn và quản lý pull request.
+Use a **Monorepo**: one private Git repository containing all applications, technical documentation, and deployment configuration. GitHub is proposed for source hosting and pull request management.
 
-### 2.1. Cấu trúc thư mục đề xuất
+### 2.1. Proposed Directory Structure
 
 ```text
 rasora/
@@ -27,112 +27,112 @@ rasora/
 │   ├── api/                 # NestJS, calculation engine, rules
 │   └── mobile/              # Flutter
 ├── packages/
-│   └── contracts/           # Hợp đồng API / kiểu dữ liệu dùng chung
+│   └── contracts/           # Shared API contracts / data types
 ├── docs/
-│   ├── requirements/        # URD, SRS, Use Case
+│   ├── requirements/        # URD, SRS, Use Cases
 │   ├── architecture/
-│   │   └── adr/            # Các quyết định kiến trúc ADR
-│   ├── api/                 # Đặc tả API
-│   ├── data-design/         # Thiết kế dữ liệu
-│   ├── testing/             # Test plan, test cases
-│   └── deployment/          # Hướng dẫn triển khai
-├── infra/                   # Docker, cấu hình môi trường
+│   │   └── adr/            # Architecture Decision Records
+│   ├── api/                 # API specifications
+│   ├── data-design/         # Data design
+│   ├── testing/             # Test plans and test cases
+│   └── deployment/          # Deployment guides
+├── infra/                   # Docker and environment configuration
 ├── .github/
-│   └── workflows/           # Kiểm tra và CI/CD
+│   └── workflows/           # Checks and CI/CD
 ├── .gitignore
 └── README.md
 ```
 
-Cấu trúc trên là phương án tổ chức ban đầu, có thể điều chỉnh trước khi tạo repository chính thức. Mỗi ứng dụng có công cụ build và dependency riêng. Không bắt buộc dùng chung package TypeScript trực tiếp với Dart; mobile sử dụng hợp đồng API được công bố và kiểm thử.
+The structure above is an initial proposal and may be adjusted before creating the official repository. Each application has its own build tools and dependencies. Sharing a TypeScript package directly with Dart is not required; mobile uses the published and tested API contract.
 
-### 2.2. Chiến lược branch
+### 2.2. Branch Strategy
 
-Áp dụng nhánh chính ổn định và các nhánh công việc ngắn hạn (main-based workflow).
+Use a stable main branch and short-lived work branches (main-based workflow).
 
-| Nhánh      | Mục đích                                     | Ví dụ                           |
+| Branch     | Purpose                                      | Example                         |
 | ---------- | -------------------------------------------- | ------------------------------- |
-| `main`     | Mã nguồn tích hợp, đã qua kiểm tra và review | `main`                          |
-| `feature/` | Phát triển chức năng                         | `feature/RAS-XX-create-project` |
-| `fix/`     | Sửa lỗi                                      | `fix/RAS-XX-layout-validation`  |
-| `docs/`    | Cập nhật tài liệu                            | `docs/RAS-15-adr-group-1`       |
-| `chore/`   | Cấu hình, dependency, bảo trì                | `chore/RAS-XX-ci-setup`         |
+| `main`     | Integrated source code that has passed checks and review | `main`               |
+| `feature/` | Feature development                         | `feature/RAS-XX-create-project` |
+| `fix/`     | Bug fixes                                    | `fix/RAS-XX-layout-validation`  |
+| `docs/`    | Documentation updates                        | `docs/RAS-15-adr-group-1`       |
+| `chore/`   | Configuration, dependencies, and maintenance  | `chore/RAS-XX-ci-setup`        |
 
-Không tạo nhánh dài hạn riêng nếu chưa có nhu cầu release song song. Dùng tag Git cho các bản demo hoặc release đã được kiểm chứng.
+Do not create separate long-lived branches unless parallel releases are needed. Use Git tags for verified demos or releases.
 
-### 2.3. Quy trình làm việc
+### 2.3. Workflow
 
-1. Nhận task trên Jira, cập nhật trạng thái In Progress.
-2. Tạo nhánh từ `main` mới nhất; tên nhánh có mã task.
-3. Thực hiện công việc, kiểm thử và commit các thay đổi liên quan.
-4. Tạo Pull Request (PR) về `main`, ghi mục đích, mã Jira và kết quả kiểm thử.
-5. Thành viên còn lại review; sửa các lỗi được phát hiện.
-6. Merge sau khi CI bắt buộc thành công và được review chấp thuận.
-7. Gắn link PR hoặc commit vào Jira; chuyển Done khi đạt tiêu chí nghiệm thu.
+1. Pick up the Jira task and set its status to In Progress.
+2. Create a branch from the latest `main`; include the task ID in the branch name.
+3. Complete the work, test it, and commit related changes.
+4. Open a Pull Request (PR) against `main`, documenting its purpose, Jira ID, and test results.
+5. The other team member reviews it; address any identified issues.
+6. Merge after required CI checks pass and the review is approved.
+7. Link the PR or commit in Jira; mark the task Done when acceptance criteria are met.
 
-### 2.4. Quy ước commit
+### 2.4. Commit Convention
 
-Sử dụng dạng:
+Use the following format:
 
 ```text
 <type>(<scope>): <description> [RAS-XX]
 ```
 
-| Type     | Mục đích                       |
+| Type     | Purpose                        |
 | -------- | ------------------------------ |
-| feat     | Thêm chức năng                 |
-| fix      | Sửa lỗi                        |
-| docs     | Cập nhật tài liệu              |
-| test     | Thêm hoặc sửa kiểm thử         |
-| refactor | Tái cấu trúc không đổi hành vi |
-| chore    | Bảo trì và cấu hình            |
+| feat     | Add a feature                   |
+| fix      | Fix a bug                       |
+| docs     | Update documentation            |
+| test     | Add or update tests             |
+| refactor | Restructure without behavior changes |
+| chore    | Maintenance and configuration  |
 
-Ví dụ cho task hiện tại:
+Example for the current task:
 
 ```text
 docs(arch): add three architecture decision records [RAS-15]
 ```
 
-### 2.5. Quy định quản lý repository
+### 2.5. Repository Management Requirements
 
-- Bảo vệ `main`: yêu cầu PR, review bởi thành viên còn lại và CI bắt buộc; không push trực tiếp hoặc force-push theo quy trình thông thường.
-- Không commit mật khẩu, API key, token, OAuth secret, dữ liệu khách hàng thật, file `.env` hoặc file build/cache. Lưu file cấu hình mẫu không chứa bí mật.
-- Commit lockfile và cấu hình dependency cần thiết để môi trường build có thể tái lập.
-- Mỗi thay đổi API phải cập nhật đặc tả và các consumer chịu ảnh hưởng; thay đổi dữ liệu phải kèm migration phù hợp và hướng dẫn xử lý khi cần.
-- Đối với model 3D dung lượng lớn, nhóm xác định giới hạn dung lượng và cơ chế lưu trữ; chỉ đưa tài sản được phép sử dụng vào kho mã nguồn.
-- Không nhầm lịch sử commit/tag của Git với DesignVersion của nghiệp vụ RASora. DesignVersion được backend quản lý trong dữ liệu dự án theo quy tắc SRS.
+- Protect `main`: require a PR, review by the other team member, and required CI checks; do not push directly or force-push under the normal workflow.
+- Do not commit passwords, API keys, tokens, OAuth secrets, real customer data, `.env` files, or build/cache files. Store sample configuration files without secrets.
+- Commit lockfiles and the dependency configuration needed to make builds reproducible.
+- Every API change must update the specification and affected consumers; data changes must include appropriate migrations and handling instructions where needed.
+- For large 3D models, define size limits and a storage strategy; include only assets that are permitted for use in the source repository.
+- Do not confuse Git commit/tag history with RASora business DesignVersions. The backend manages DesignVersions in project data according to SRS rules.
 
-## 3. Rationale – Lý do lựa chọn
+## 3. Rationale
 
-| Phương án          | Ưu điểm                                                                                                                | Hạn chế                                                                             |
+| Approach           | Advantages                                                                                                             | Limitations                                                                         |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Monorepo (đề xuất) | Một nơi quản lý code, tài liệu và hợp đồng API; các thay đổi liên quan nhiều ứng dụng có thể được review trong một PR. | Repository lớn hơn; cần phân tách thư mục, dependency và CI.                        |
-| Multi-repo         | Kho mã nguồn độc lập cho web, backend, mobile; thuận tiện khi các nhóm phát triển và phát hành riêng.                  | Tăng công sức đồng bộ phiên bản và thay đổi API; cần theo dõi nhiều PR và pipeline. |
+| Monorepo (proposed) | One place to manage code, documentation, and API contracts; changes across applications can be reviewed in one PR. | Larger repository; directories, dependencies, and CI need separation.               |
+| Multi-repo         | Separate repositories for web, backend, and mobile; convenient when teams develop and release independently.          | More effort to synchronize versions and API changes; multiple PRs and pipelines must be tracked. |
 
-Monorepo phù hợp với nhóm hai thành viên trong 14 tuần vì giảm chi phí phối hợp và giúp truy vết thay đổi xuyên suốt từ yêu cầu đến mã nguồn. Nhánh công việc ngắn hạn giúp tránh duy trì nhiều nhánh tích hợp lâu dài không cần thiết.
+The monorepo suits a two-member team working over 14 weeks because it reduces coordination costs and provides traceability from requirements through to source code. Short-lived work branches avoid unnecessary long-term integration branches.
 
-## 4. Consequences – Hệ quả
+## 4. Consequences
 
-### 4.1. Tích cực
+### 4.1. Benefits
 
-- Dễ theo dõi tiến độ và thay đổi liên quan dựa trên mã task Jira.
-- Giảm nguy cơ web/mobile sử dụng hợp đồng API cũ khi backend thay đổi.
-- Thành viên dễ review tài liệu và mã nguồn tại cùng một nơi.
-- Có thể thiết lập kiểm tra và cấu hình triển khai tập trung.
+- Easier to track progress and related changes using Jira task IDs.
+- Reduces the risk of web/mobile applications using outdated API contracts after backend changes.
+- Team members can review documentation and source code in one place.
+- Checks and deployment configuration can be centralized.
 
-### 4.2. Hạn chế và biện pháp xử lý
+### 4.2. Limitations and Mitigations
 
-| Hạn chế / rủi ro                                            | Biện pháp xử lý                                                                                 |
+| Limitation / risk                                           | Mitigation                                                                                     |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| CI có thể mất nhiều thời gian khi chạy tất cả ứng dụng.     | Lọc theo đường dẫn thay đổi; sửa contract dùng chung phải chạy kiểm tra các ứng dụng liên quan. |
-| Hai thành viên dễ sửa cùng file và sinh merge conflict.     | Phân công task rõ, PR nhỏ, cập nhật từ main thường xuyên.                                       |
-| Monorepo không có nghĩa các ứng dụng phải release cùng lúc. | Đóng gói từng ứng dụng độc lập, ghi rõ phiên bản tương thích API.                               |
-| Reviewer có thể vắng mặt gây chậm merge.                    | Thống nhất thời gian review; ghi nhận ngoại lệ khẩn cấp và kiểm tra lại sau đó.                 |
+| CI may take too long if all applications are run.           | Filter by changed paths; changes to shared contracts must run checks for affected applications. |
+| Two members may edit the same file and create merge conflicts. | Assign tasks clearly, keep PRs small, and update from main regularly.                       |
+| A monorepo does not require all applications to release together. | Package applications independently and document compatible API versions.                 |
+| An unavailable reviewer may delay a merge.                   | Agree on review turnaround times; document emergency exceptions and follow up with checks.     |
 
-## 5. Điều kiện xác nhận quyết định
+## 5. Decision Validation Conditions
 
-- [ ] Thống nhất Monorepo và nền tảng GitHub.
-- [ ] Tạo repository riêng tư, phân quyền hai thành viên.
-- [ ] Tạo cấu trúc thư mục, README, .gitignore và cấu hình mẫu.
-- [ ] Thống nhất quy ước branch, commit và PR liên kết Jira.
-- [ ] Kiểm tra quy trình bảo vệ main, review và CI.
-- [ ] Hoàng Gia Bảo duyệt ADR và chuyển trạng thái sang Accepted.
+- [ ] Agree on a monorepo and the GitHub platform.
+- [ ] Create a private repository and grant access to both team members.
+- [ ] Create the directory structure, README, .gitignore, and sample configuration.
+- [ ] Agree on branch, commit, and Jira-linked PR conventions.
+- [ ] Verify the main protection, review, and CI process.
+- [ ] Hoàng Gia Bảo approves the ADR and changes its status to Accepted.

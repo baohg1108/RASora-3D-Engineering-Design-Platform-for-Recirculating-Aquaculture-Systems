@@ -1,50 +1,50 @@
-# ADR-005 – Giao tiếp đồng bộ và bất đồng bộ (Sync/Async Messaging)
+# ADR-005 – Synchronous and Asynchronous Messaging (Sync/Async Messaging)
 
-| Thông tin | Nội dung |
+| Information | Content |
 | --- | --- |
-| Dự án | RASora |
-| Ngày lập | 22/12/2026 |
-| Người lập | Văn Ngọc Phương |
-| Người duyệt dự kiến | Hoàng Gia Bảo – Project Leader |
-| Trạng thái | Proposed – Chờ nhóm phê duyệt |
+| Project | RASora |
+| Date | 22/12/2026 |
+| Author | Văn Ngọc Phương |
+| Proposed approver | Hoàng Gia Bảo – Project Leader |
+| Status | Proposed – Awaiting team approval |
 
-## 1. Context – Bối cảnh
+## 1. Context
 
-RASora cần xử lý đồng thời nhiều loại nghiệp vụ: đăng nhập, quản lý dự án, nhập thông số, tính toán kỹ thuật, bố trí 3D, tổng hợp BOQ, kiểm tra thiết kế, hỗ trợ giải thích AI và xuất hồ sơ đề xuất.
+RASora must handle multiple types of business operations: login, project management, parameter entry, engineering calculations, 3D layout, BOQ aggregation, design verification, AI-assisted explanations, and proposal export.
 
-Một số thao tác cần trả kết quả ngay để người dùng tiếp tục thiết kế. Các tác vụ nặng như xuất hồ sơ, kiểm tra toàn bộ mô hình hoặc gọi AI có thể cần thời gian lâu và phụ thuộc dịch vụ bên ngoài. Nếu mọi thao tác đều phải hoàn thành trong một HTTP request, thời gian phản hồi có thể tăng và lỗi của tác vụ bổ trợ có thể ảnh hưởng luồng nghiệp vụ chính.
+Some operations must return results immediately so users can continue designing. Heavy tasks such as document export, full-model verification, or AI calls may take longer and depend on external services. If every operation must complete within one HTTP request, response times may increase and supporting-task failures may affect the main business workflow.
 
-ADR-001 lựa chọn REST API và đề xuất Modular Monolith. ADR-004 quy định module sở hữu dữ liệu riêng. Vì vậy cần xác định cách giao tiếp phù hợp mà không đưa thêm hạ tầng phân tán không cần thiết vào MVP.
+ADR-001 selects REST API and proposes a Modular Monolith. ADR-004 defines module data ownership. A suitable communication approach is therefore needed without adding unnecessary distributed infrastructure to the MVP.
 
-## 2. Decision – Quyết định
+## 2. Decision
 
-Đề xuất kết hợp **Synchronous Communication** và **Asynchronous Processing** theo tính chất nghiệp vụ.
+Combine **Synchronous Communication** and **Asynchronous Processing** according to the nature of each operation.
 
-- Web Next.js và mobile Flutter giao tiếp với NestJS qua REST API, JSON và hợp đồng OpenAPI.
-- Các module backend giao tiếp đồng bộ thông qua service/interface đã công bố trong cùng ứng dụng NestJS; không bắt buộc gọi HTTP nội bộ giữa module.
-- Sử dụng xử lý bất đồng bộ cho tác vụ lâu, có thể thực hiện sau hoặc phụ thuộc dịch vụ bên ngoài.
-- MVP sử dụng bảng job/outbox bền vững trong PostgreSQL và bộ xử lý nền của backend. Các sự kiện nội bộ không quan trọng có thể dùng cơ chế event trong tiến trình sau khi commit. Không sử dụng sự kiện chỉ lưu trong bộ nhớ cho công việc bắt buộc phải hoàn thành.
-- Chưa đưa RabbitMQ, Kafka hay Redis vào stack bắt buộc. Chỉ xem xét message broker khi cần tách worker/service, tăng tải hoặc có yêu cầu giao tiếp phân tán rõ ràng.
+- The Next.js web application and Flutter mobile application communicate with NestJS through REST API, JSON, and an OpenAPI contract.
+- Backend modules communicate synchronously through published services/interfaces within the same NestJS application; internal HTTP calls between modules are not required.
+- Use asynchronous processing for long-running tasks, tasks that can run later, or tasks dependent on external services.
+- The MVP uses durable job/outbox tables in PostgreSQL and a backend background processor. Non-critical internal events may use in-process events after commit. Do not use in-memory-only events for work that must complete.
+- RabbitMQ, Kafka, and Redis are not required components of the stack. Consider a message broker only when worker/service separation, increased load, or a clear distributed-communication requirement arises.
 
-### 2.1. Phân loại nghiệp vụ
+### 2.1. Business Operation Classification
 
-| Nghiệp vụ | Hình thức | Lý do |
+| Operation | Mode | Rationale |
 | --- | --- | --- |
-| Đăng nhập, xác thực, phân quyền | Synchronous | Cần xác nhận danh tính và quyền trước khi thực hiện thao tác. |
-| Tạo, sửa, lấy thông tin dự án | Synchronous | Cần thông báo kết quả lưu và dữ liệu hợp lệ ngay. |
-| Tra cứu catalog và thông số tham chiếu | Synchronous | Người thiết kế cần kết quả để tiếp tục lựa chọn. |
-| Tính toán RAS thông thường | Synchronous | Trả kết quả để người dùng tiếp tục thiết kế; các phép tính nặng có thể chuyển sang job. |
-| Lưu layout và tạo phiên bản thiết kế | Synchronous | Xác nhận thao tác lưu và revision nhất quán trước khi trả kết quả. |
-| Tổng hợp BOQ thông thường | Synchronous | Trả kết quả dự toán ngay khi thời gian xử lý đáp ứng NFR; xử lý nền nếu quy mô lớn. |
-| Kiểm tra rule-based | Synchronous hoặc Asynchronous | Kiểm tra nhanh trong lúc chỉnh sửa; kiểm tra toàn bộ thiết kế bằng job nếu cần. |
-| Gọi AI giải thích kết quả kiểm tra | Asynchronous | Tách độ trễ và lỗi AI khỏi kết quả kiểm tra chính thức. |
-| Tạo hồ sơ đề xuất/PDF | Asynchronous | Có thể mất thời gian xử lý và lưu trữ tệp. |
-| Ghi activity log bổ trợ | Asynchronous | Không chặn phản hồi chính; audit nghiệp vụ bắt buộc vẫn được ghi cùng transaction. |
-| Phê duyệt hoặc từ chối đề xuất | Synchronous | Phải kiểm tra quyền, phiên bản, điều kiện và xác nhận lưu trạng thái chính thức. |
+| Login, authentication, authorization | Synchronous | Identity and permissions must be confirmed before the operation. |
+| Create, update, and retrieve project information | Synchronous | The save result and data validity must be reported immediately. |
+| Look up the catalog and reference parameters | Synchronous | Designers need results to continue making selections. |
+| Ordinary RAS calculations | Synchronous | Return results so users can continue designing; move heavy calculations to jobs if needed. |
+| Save a layout and create a design version | Synchronous | Confirm the save and consistent revision before returning a result. |
+| Ordinary BOQ aggregation | Synchronous | Return the estimate immediately when processing meets NFRs; use background processing for large workloads. |
+| Rule-based verification | Synchronous or asynchronous | Run quick checks during editing; use a job for full-design verification if needed. |
+| Request an AI explanation of verification results | Asynchronous | Isolate AI latency and failures from official verification results. |
+| Generate a proposal/PDF | Asynchronous | Processing and file storage may take time. |
+| Record supporting activity logs | Asynchronous | Does not block the main response; required business audit records are still written in the same transaction. |
+| Approve or reject a proposal | Synchronous | Must check permissions, version, and conditions, then confirm the official status is saved. |
 
-Việc chọn xử lý đồng bộ hay bất đồng bộ cho một phép tính hoặc tác vụ cụ thể dựa trên kết quả đo hiệu năng, không cam kết thời gian xử lý khi chưa có kiểm thử.
+Choose synchronous or asynchronous processing for a specific calculation or task based on performance measurements; do not promise processing times before testing.
 
-### 2.2. Luồng giao tiếp đồng bộ
+### 2.2. Synchronous Communication Flow
 
 ```mermaid
 sequenceDiagram
@@ -61,14 +61,14 @@ sequenceDiagram
     A-->>C: HTTP response
 ```
 
-- Kiểm tra input, trạng thái nghiệp vụ và quyền truy cập trước khi xử lý.
-- Chỉ xác nhận thao tác thành công sau khi dữ liệu bắt buộc được lưu.
-- Áp dụng timeout phù hợp đối với lời gọi dịch vụ ngoài; không chờ vô hạn.
-- Tuân theo hợp đồng response và error code tại API Conventions và OpenAPI của dự án.
+- Validate inputs, business state, and access permissions before processing.
+- Confirm an operation succeeded only after required data has been saved.
+- Apply appropriate timeouts to external service calls; never wait indefinitely.
+- Follow the response and error-code contracts in the project's API Conventions and OpenAPI.
 
-### 2.3. Luồng xử lý bất đồng bộ
+### 2.3. Asynchronous Processing Flow
 
-Ví dụ: người dùng yêu cầu xuất proposal PDF từ một phiên bản thiết kế.
+Example: a user requests a proposal PDF for a design version.
 
 ```mermaid
 sequenceDiagram
@@ -89,79 +89,79 @@ sequenceDiagram
     A-->>C: Job status and result reference
 ```
 
-API trả xác nhận tiếp nhận tác vụ sau khi job đã được lưu bền vững. HTTP 202, jobId và cấu trúc endpoint trong sơ đồ là hợp đồng đề xuất, cần thống nhất với API Conventions và OpenAPI trước khi triển khai.
+The API acknowledges task acceptance only after the job has been durably saved. HTTP 202, jobId, and the endpoint structure in the diagram are proposed contracts and must be aligned with API Conventions and OpenAPI before implementation.
 
-Mỗi job lưu tối thiểu:
+Each job stores at least:
 
-| Trường | Mục đích |
+| Field | Purpose |
 | --- | --- |
-| jobId, jobType | Định danh và loại tác vụ. |
-| projectId, designVersionId, inputRevision | Xác định đúng dự án, phiên bản và revision đầu vào. |
-| requestedBy | Định danh người yêu cầu; quyền không được kế thừa từ dữ liệu client tự khai. |
-| status | QUEUED, PROCESSING, SUCCEEDED hoặc FAILED. |
-| attempts, nextAttemptAt | Kiểm soát retry. |
-| createdAt, updatedAt | Theo dõi thời gian và xử lý job bị treo. |
-| resultRef, errorCode | Tham chiếu kết quả hoặc mã lỗi an toàn. |
+| jobId, jobType | Task identifier and type. |
+| projectId, designVersionId, inputRevision | Identify the correct project, version, and input revision. |
+| requestedBy | Requester identity; permissions must not be inherited from client-supplied data. |
+| status | QUEUED, PROCESSING, SUCCEEDED, or FAILED. |
+| attempts, nextAttemptAt | Control retries. |
+| createdAt, updatedAt | Track timestamps and detect stuck jobs. |
+| resultRef, errorCode | Result reference or safe error code. |
 
-### 2.4. Quy tắc xử lý messaging
+### 2.4. Messaging Processing Rules
 
-- Nếu thay đổi nghiệp vụ bắt buộc sinh sự kiện hoặc job, dữ liệu nghiệp vụ và bản ghi job/outbox được lưu trong cùng transaction PostgreSQL; chỉ xử lý sau commit.
-- Processor lấy job bằng cơ chế nhận việc nguyên tử, có khóa/lease và thời hạn để phục hồi job khi worker bị dừng.
-- Chấp nhận việc job có thể được chạy lại sau lỗi. Dùng idempotency key, ràng buộc duy nhất và kiểm tra trạng thái trước khi ghi để tránh tạo trùng kết quả hoặc proposal.
-- Retry chỉ đối với lỗi tạm thời, sử dụng thời gian chờ tăng dần và số lần thử có giới hạn theo cấu hình. Lỗi nghiệp vụ không hợp lệ được kết thúc ngay.
-- Đối với công việc tạo tệp hoặc gọi dịch vụ bên ngoài, không giả định tất cả thao tác có thể rollback cùng database; cần xác định cách đối soát kết quả và dọn dữ liệu dở dang.
-- Gắn projectId, designVersionId, revision và định danh truy vết vào job hoặc event. Không đưa token, secret hay dữ liệu nhạy cảm không cần thiết vào payload.
-- Kiểm tra lại trạng thái dự án/phiên bản, quyền và điều kiện công bố trước khi thực hiện tác vụ nhạy cảm. Nếu đầu vào đã thay đổi, kết quả chỉ gắn với revision gốc, không được thay thế kết quả hiện hành.
-- Không tự động phê duyệt thiết kế bằng kết quả AI. Khi AI lỗi hoặc không khả dụng, các phát hiện rule-based vẫn được lưu và hiển thị riêng.
-- Module sở hữu dữ liệu là nơi duy nhất thực hiện thay đổi có thẩm quyền theo ADR-004.
-- Phiên bản hợp đồng event, thông số timeout/retry và giới hạn tải phải được thống nhất nếu triển khai.
+- If a business change must produce an event or job, persist the business data and job/outbox record in the same PostgreSQL transaction; process it only after commit.
+- The processor claims jobs atomically, using a lock/lease and expiry so jobs can be recovered if a worker stops.
+- Assume jobs may run more than once after failures. Use idempotency keys, uniqueness constraints, and state checks before writing to prevent duplicate results or proposals.
+- Retry only transient failures, with increasing delays and a configured attempt limit. End invalid business operations immediately.
+- For file creation or external service calls, do not assume all actions can be rolled back with the database; define how to reconcile results and clean up partial data.
+- Attach projectId, designVersionId, revision, and trace identifiers to jobs or events. Do not include tokens, secrets, or unnecessary sensitive data in payloads.
+- Recheck project/version state, permissions, and publication conditions before performing sensitive tasks. If inputs have changed, associate results only with the original revision and do not replace current results.
+- Do not automatically approve designs based on AI results. If AI fails or is unavailable, rule-based findings are still saved and displayed separately.
+- The data-owning module is the only authority allowed to modify its data, per ADR-004.
+- Agree on event contract versions, timeout/retry parameters, and load limits before implementation.
 
-### 2.5. Danh sách event/job đề xuất
+### 2.5. Proposed Event/Job List
 
-| Event hoặc job type | Tác vụ |
+| Event or job type | Task |
 | --- | --- |
-| DesignInputsUpdated | Đánh dấu các kết quả phụ thuộc cần kiểm tra lại; phần trạng thái có ảnh hưởng nghiệp vụ được cập nhật đồng bộ trong transaction. |
-| DesignVerificationRequested | Chạy kiểm tra toàn bộ phiên bản thiết kế khi cần xử lý nền. |
-| AiExplanationRequested | Tạo giải thích từ kết quả rule-based đã lưu. |
-| ProposalGenerationRequested | Xuất hồ sơ từ dữ liệu phiên bản đã xác định. |
-| ActivityRecorded | Ghi hoạt động bổ trợ theo phạm vi Data Design. |
+| DesignInputsUpdated | Mark dependent results for rechecking; update business-critical status synchronously in the transaction. |
+| DesignVerificationRequested | Run full design-version verification when background processing is needed. |
+| AiExplanationRequested | Generate an explanation from saved rule-based results. |
+| ProposalGenerationRequested | Export a proposal from data for the specified version. |
+| ActivityRecorded | Record supporting activity within the Data Design scope. |
 
-Tên trên mô tả hợp đồng dự kiến, không khẳng định repository đã có event bus hoặc các handler này.
+These names describe proposed contracts; they do not imply that the repository already has an event bus or these handlers.
 
-## 3. Rationale – Lý do lựa chọn
+## 3. Rationale
 
-| Phương án | Ưu điểm | Hạn chế |
+| Approach | Advantages | Limitations |
 | --- | --- | --- |
-| Toàn bộ đồng bộ | Dễ triển khai, trả kết quả trực tiếp. | Tác vụ dài chiếm tài nguyên, dễ timeout và phụ thuộc dịch vụ bên ngoài. |
-| Toàn bộ bất đồng bộ qua broker | Các thành phần có thể xử lý độc lập và mở rộng. | Tăng độ phức tạp, khó đáp ứng thao tác cần kết quả tức thời. |
-| Kết hợp REST, lời gọi nội bộ và job bền vững (đề xuất) | Phù hợp cả nghiệp vụ tương tác và tác vụ nền; giữ stack MVP gọn. | Cần quản lý trạng thái job, retry, lỗi và tính nhất quán cuối cùng của dữ liệu bổ trợ. |
+| All synchronous | Easy to implement and returns results directly. | Long-running tasks consume resources, may time out, and depend on external services. |
+| All asynchronous through a broker | Components can process independently and scale. | Adds complexity and may not meet operations that need immediate results. |
+| Combined REST, internal calls, and durable jobs (proposed) | Supports interactive workflows and background tasks while keeping the MVP stack lean. | Requires management of job state, retries, failures, and eventual consistency of supporting data. |
 
-Phương án kết hợp phù hợp với Modular Monolith và nhóm quy mô nhỏ. Khi cần mở rộng, job/outbox là điểm xuất phát để tách background processor hoặc tích hợp message broker mà không thay đổi luồng nghiệp vụ chính.
+The combined approach suits a Modular Monolith and a small team. If scaling is needed, jobs/outbox provide a starting point for separating the background processor or integrating a message broker without changing the main business workflow.
 
-## 4. Consequences – Hệ quả
+## 4. Consequences
 
-### 4.1. Tích cực
+### 4.1. Benefits
 
-- Người dùng nhận phản hồi sớm đối với tác vụ xử lý nền.
-- Lỗi AI hoặc tạo PDF không bắt buộc làm mất kết quả tính toán và kiểm tra đã lưu.
-- Giảm phụ thuộc giữa các module và tạo khả năng mở rộng tác vụ nền.
-- Job có trạng thái, thông tin truy vết và cơ chế phục hồi khi backend bị gián đoạn.
+- Users receive prompt acknowledgment for tasks processed in the background.
+- AI or PDF-generation failures do not have to discard saved calculation and verification results.
+- Reduces coupling between modules and enables background-task scaling.
+- Jobs have status, traceability information, and recovery mechanisms if the backend is interrupted.
 
-### 4.2. Hạn chế và biện pháp xử lý
+### 4.2. Limitations and Mitigations
 
-| Hạn chế / rủi ro | Biện pháp xử lý |
+| Limitation / risk | Mitigation |
 | --- | --- |
-| Tác vụ có thể chạy trùng hoặc lỗi giữa chừng. | Dùng idempotency key, nhận job nguyên tử, lease và retry giới hạn. |
-| Kết quả nền có thể không còn hiện hành khi đầu vào thay đổi. | Gắn đúng DesignVersion/revision và kiểm tra trước khi công bố. |
-| Job dài có thể cạnh tranh tài nguyên với HTTP request. | Giới hạn concurrency, theo dõi độ dài hàng đợi và tách processor khi cần. |
-| Người dùng phải chờ kết quả nền. | Hiển thị trạng thái job; thông báo lỗi và hỗ trợ thử lại theo quyền. |
+| Tasks may run more than once or fail partway through. | Use idempotency keys, atomic job claims, leases, and bounded retries. |
+| A background result may become stale if inputs change. | Attach the correct DesignVersion/revision and validate before publication. |
+| Long-running jobs may compete with HTTP requests for resources. | Limit concurrency, monitor queue length, and separate the processor if needed. |
+| Users must wait for background results. | Display job status, report errors, and support retries according to permissions. |
 
-## 5. Điều kiện xác nhận quyết định
+## 5. Decision Validation Conditions
 
-- [ ] Thống nhất phân loại nghiệp vụ đồng bộ/bất đồng bộ và các API job cần thiết.
-- [ ] Kiểm thử tạo job, lưu bền vững và xử lý khi backend restart.
-- [ ] Kiểm thử retry, xử lý trùng và job hết lease; xác nhận không tạo trùng dữ liệu.
-- [ ] Kiểm thử thay đổi phiên bản thiết kế khi job đang chạy và kiểm soát quyền xem kết quả.
-- [ ] Kiểm thử AI lỗi, PDF lỗi và đo thời gian phản hồi theo NFR.
-- [ ] Hoàng Gia Bảo review, duyệt ADR và chuyển trạng thái sang Accepted.
+- [ ] Agree on the synchronous/asynchronous classification and required job APIs.
+- [ ] Test job creation, durable persistence, and processing after a backend restart.
+- [ ] Test retries, duplicate processing, and expired leases; verify that no duplicate data is created.
+- [ ] Test design-version changes while a job is running and enforce permissions for viewing results.
+- [ ] Test AI and PDF failures and measure response times against the NFRs.
+- [ ] Hoàng Gia Bảo reviews and approves the ADR and changes its status to Accepted.
 

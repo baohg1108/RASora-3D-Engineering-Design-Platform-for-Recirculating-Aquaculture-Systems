@@ -1,52 +1,52 @@
-# ADR-004 – Chiến lược phân chia cơ sở dữ liệu (Database per Service)
+# ADR-004 – Database per Service Strategy
 
-| Thông tin           | Nội dung                       |
+| Information         | Content                        |
 | ------------------- | ------------------------------ |
-| Dự án               | RASora                         |
-| Ngày lập            | 22/12/2026                     |
-| Người lập           | Văn Ngọc Phương                |
-| Người duyệt dự kiến | Hoàng Gia Bảo – Project Leader |
-| Trạng thái          | Proposed – Chờ nhóm phê duyệt  |
+| Project             | RASora                         |
+| Date                | 22/12/2026                     |
+| Author              | Văn Ngọc Phương                |
+| Proposed approver   | Hoàng Gia Bảo – Project Leader |
+| Status              | Proposed – Awaiting team approval |
 
-## 1. Context – Bối cảnh
+## 1. Context
 
-RASora quản lý nhiều nhóm dữ liệu có liên hệ chặt chẽ với nhau, gồm người dùng, dự án, thông số nuôi, kết quả tính toán RAS, thiết bị, bố trí 2D/3D, BOQ (Bill of Quantities), phiên bản thiết kế và hồ sơ đề xuất.
+RASora manages several closely related data groups, including users, projects, aquaculture parameters, RAS calculation results, equipment, 2D/3D layouts, BOQs (Bill of Quantities), design versions, and proposals.
 
-Hệ thống cần đảm bảo mỗi nhóm dữ liệu có một nơi chịu trách nhiệm quản lý, tránh việc nhiều module cập nhật cùng dữ liệu theo các quy tắc khác nhau. Đặc biệt, khi thông số thiết kế thay đổi, các kết quả tính toán, thiết bị, layout và BOQ liên quan phải được kiểm tra tính nhất quán theo phiên bản thiết kế.
+The system must ensure that each data group has a clear owner, avoiding multiple modules updating the same data under different rules. In particular, when design parameters change, related calculation results, equipment, layouts, and BOQs must be checked for consistency against the design version.
 
-ADR-001 và Technology Stack Document đề xuất kiến trúc Modular Monolith trên NestJS, sử dụng PostgreSQL cho dữ liệu nghiệp vụ quan hệ và MongoDB cho dữ liệu linh hoạt. Với nhóm hai thành viên trong 14 tuần, việc triển khai một database server độc lập cho từng service ngay từ MVP sẽ tăng công sức tích hợp và vận hành.
+ADR-001 and the Technology Stack Document propose a NestJS Modular Monolith using PostgreSQL for relational business data and MongoDB for flexible data. For a two-member team working over 14 weeks, deploying a separate database server for each service from the start of the MVP would increase integration and operational effort.
 
-## 2. Decision – Quyết định
+## 2. Decision
 
-Đề xuất áp dụng nguyên tắc **Database per Service theo ranh giới sở hữu dữ liệu logic (Database Ownership per Module)** trong giai đoạn MVP.
+Apply the principle of **Database per Service based on logical data ownership boundaries (Database Ownership per Module)** during the MVP.
 
-- Backend vẫn là Modular Monolith, được tổ chức theo các module nghiệp vụ và triển khai chung.
-- Sử dụng một PostgreSQL instance cho các module nghiệp vụ, với các bảng hoặc schema được phân nhóm theo trách nhiệm.
-- Sử dụng MongoDB cho metadata linh hoạt và bản ghi hoạt động đã được phân công trong Data Design.
-- Mỗi module chịu trách nhiệm đọc, ghi, kiểm tra và duy trì dữ liệu thuộc phạm vi của mình. Module khác sử dụng interface/service đã công bố, không tự ý cập nhật bảng hay collection của module sở hữu.
-- Không bắt buộc tách database vật lý cho từng module trong MVP. Khi tách thành service độc lập trong tương lai, xem xét database riêng và cập nhật ADR tương ứng.
+- Keep the backend as a Modular Monolith, organized into business modules and deployed together.
+- Use one PostgreSQL instance for business modules, with tables or schemas grouped by responsibility.
+- Use MongoDB for flexible metadata and activity records assigned to it in the Data Design.
+- Each module is responsible for reading, writing, validating, and maintaining data within its scope. Other modules must use its published interface/service and must not directly update its tables or collections.
+- A separate physical database for each module is not required for the MVP. If modules become independent services in the future, consider separate databases and update the relevant ADR.
 
-Cách tiếp cận này giữ nguyên nguyên tắc quyền sở hữu dữ liệu của Database per Service nhưng không đồng nghĩa với triển khai đầy đủ mô hình microservices với database độc lập.
+This approach preserves the data ownership principle of Database per Service but does not amount to a full microservices implementation with independent databases.
 
-### 2.1. Phân chia quyền sở hữu dữ liệu
+### 2.1. Data Ownership Allocation
 
-Bảng sau là phân chia đề xuất theo nghiệp vụ, không phải danh sách service đã triển khai hoặc đặc tả schema chính thức.
+The following is a proposed allocation by business domain, not a list of deployed services or an official schema specification.
 
-| Module nghiệp vụ                   | Dữ liệu sở hữu                                                                                                         | Cơ sở dữ liệu/lưu trữ                                                               |
+| Business module                  | Owned data                                                                                                             | Database/storage                                                                    |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Identity & Access                  | Người dùng, liên kết tài khoản Google, vai trò, phiên đăng nhập.                                                       | PostgreSQL                                                                          |
-| Project & Collaboration            | Dự án, thành viên, phân công công việc, thông số và trạng thái dự án.                                                  | PostgreSQL                                                                          |
-| Reference Data & Equipment Catalog | Loài nuôi, tham số tham chiếu, thông số thiết bị và mẫu thiết kế.                                                      | PostgreSQL                                                                          |
-| Engineering Calculation            | Dữ liệu đầu vào, kết quả, đơn vị, giả định và phiên bản công thức.                                                     | PostgreSQL                                                                          |
-| Design Workspace & Versioning      | Phiên bản thiết kế, cấu hình mặt bằng, vị trí thiết bị, kết nối và tham chiếu model.                                   | PostgreSQL; metadata linh hoạt không có thẩm quyền nghiệp vụ trong MongoDB nếu cần. |
-| BOQ & Cost Estimation              | Danh sách thiết bị, số lượng, đơn giá tham chiếu, tổng dự toán và phương án so sánh.                                   | PostgreSQL                                                                          |
-| Verification & Review              | Kết quả kiểm tra quy tắc, lỗi thiết kế, phản hồi, trạng thái xét duyệt và tham chiếu proposal.                         | PostgreSQL                                                                          |
-| Activity & Metadata                | Bản ghi hoạt động bổ trợ, metadata phục vụ theo dõi và tra cứu.                                                        | MongoDB                                                                             |
-| File Storage                       | Nội dung tệp model 3D, tài liệu và proposal đã xuất; metadata định danh và quyền truy cập do module nghiệp vụ quản lý. | Docker volume hoặc object storage (TBD); tham chiếu trong PostgreSQL.               |
+| Identity & Access                  | Users, Google account links, roles, and login sessions.                                                                | PostgreSQL                                                                          |
+| Project & Collaboration            | Projects, members, task assignments, parameters, and project status.                                                   | PostgreSQL                                                                          |
+| Reference Data & Equipment Catalog | Cultured species, reference parameters, equipment specifications, and design templates.                               | PostgreSQL                                                                          |
+| Engineering Calculation            | Input data, results, units, assumptions, and formula versions.                                                        | PostgreSQL                                                                          |
+| Design Workspace & Versioning      | Design versions, layout configuration, equipment locations, connections, and model references.                        | PostgreSQL; flexible metadata without business authority may use MongoDB if needed. |
+| BOQ & Cost Estimation              | Equipment lists, quantities, reference unit prices, total estimates, and comparison alternatives.                     | PostgreSQL                                                                          |
+| Verification & Review              | Rule-check results, design issues, feedback, review status, and proposal references.                                   | PostgreSQL                                                                          |
+| Activity & Metadata                | Supporting activity records and metadata for tracking and lookup.                                                       | MongoDB                                                                             |
+| File Storage                       | 3D model files, documents, and exported proposals; identity and access metadata managed by the business module.         | Docker volume or object storage (TBD); references in PostgreSQL.                   |
 
-Dữ liệu quyết định quyền truy cập, trạng thái phê duyệt và lịch sử thiết kế có giá trị nghiệp vụ phải nằm trong PostgreSQL. Bản ghi bổ trợ trong MongoDB không thay thế các dữ liệu này.
+Data that determines access permissions, approval status, and business-critical design history must reside in PostgreSQL. Supporting MongoDB records do not replace this data.
 
-### 2.2. Mô hình dữ liệu tổng quát
+### 2.2. High-Level Data Model
 
 ```mermaid
 flowchart TD
@@ -67,54 +67,54 @@ flowchart TD
     B --> F
 ```
 
-### 2.3. Quy tắc truy cập và tính nhất quán
+### 2.3. Access and Consistency Rules
 
-- Mỗi thực thể có một nguồn dữ liệu có thẩm quyền. Không duy trì hai bản sao có thể cập nhật độc lập trong PostgreSQL và MongoDB.
-- Module chỉ truy cập trực tiếp dữ liệu thuộc quyền sở hữu của mình thông qua repository/data-access layer. Các báo cáo đọc liên module cần dùng view, read model hoặc truy vấn được thống nhất, không bỏ qua quyền truy cập.
-- Data Design phải xác định chủ sở hữu bảng/collection, khóa chính, khóa ngoại, index, ràng buộc, đơn vị đo và chính sách lưu giữ. Quan hệ khóa ngoại giữa các nhóm bảng PostgreSQL được dùng khi phù hợp để đảm bảo tính toàn vẹn.
-- Khi một thao tác cần cập nhật nhiều nhóm dữ liệu PostgreSQL một cách nguyên tử, application service điều phối transaction qua các module tham gia. Lỗi trong transaction phải rollback toàn bộ phần ghi liên quan.
-- Mỗi kết quả tính toán, bố trí thiết bị, BOQ và hồ sơ đề xuất phải tham chiếu đúng DesignVersion hoặc revision đầu vào. Khi đầu vào thay đổi, đánh dấu kết quả phụ thuộc cũ là không còn hiện hành cho phiên bản đang chỉnh sửa; không tự ghi đè lịch sử đã phát hành.
-- Các bản ghi bổ trợ ở MongoDB hoặc file storage không tham gia trực tiếp vào transaction PostgreSQL. Khi cần xử lý đáng tin cậy, sử dụng job/outbox trong PostgreSQL và cơ chế retry/idempotency theo ADR-005.
-- Nếu ghi tệp thành công nhưng lưu metadata thất bại, cần cơ chế dọn tệp mồ côi. Không công bố proposal hoặc tài sản là sẵn sàng khi tệp chưa được lưu và xác minh.
-- Backup, migration, restore và phân tách môi trường thực hiện theo ADR-003. Database không được mở trực tiếp ra Internet; tài khoản kết nối áp dụng quyền tối thiểu, secrets lưu ngoài repository.
+- Each entity has one authoritative data source. Do not maintain two independently updatable copies in PostgreSQL and MongoDB.
+- A module directly accesses its own data through its repository/data-access layer only. Cross-module read reports must use an agreed view, read model, or query without bypassing access controls.
+- Data Design must identify table/collection ownership, primary keys, foreign keys, indexes, constraints, measurement units, and retention policies. Use foreign-key relationships among PostgreSQL table groups where appropriate to ensure integrity.
+- When an operation must atomically update multiple PostgreSQL data groups, an application service coordinates a transaction across the participating modules. A transaction failure must roll back all related writes.
+- Each calculation result, equipment layout, BOQ, and proposal must reference the correct DesignVersion or input revision. When inputs change, mark dependent results as no longer current for the version being edited; do not overwrite published history.
+- Supporting records in MongoDB or file storage do not participate directly in PostgreSQL transactions. For reliable processing, use PostgreSQL jobs/outbox and retry/idempotency mechanisms per ADR-005.
+- If a file is written successfully but metadata persistence fails, provide a mechanism to remove orphaned files. Do not publish a proposal or asset as ready until its file has been stored and verified.
+- Perform backups, migrations, restores, and environment separation per ADR-003. Do not expose databases directly to the Internet; apply least privilege to connection accounts and keep secrets outside the repository.
 
-### 2.4. Phạm vi triển khai
+### 2.4. Implementation Scope
 
-Chưa chốt ORM/ODM, tên schema/collection vật lý, chiến lược partition, hạ tầng lưu trữ và thông số retention. Các chi tiết này được xác nhận trong Data Design, Tech Stack và bài kiểm thử thực tế. Nếu repository đã tách service vật lý, phải rà soát lại ADR-001/003 trước khi áp dụng phương án này.
+The ORM/ODM, physical schema/collection names, partitioning strategy, storage infrastructure, and retention settings have not been finalized. Confirm these details in Data Design, Tech Stack, and actual tests. If the repository already separates physical services, review ADR-001/003 before applying this approach.
 
-## 3. Rationale – Lý do lựa chọn
+## 3. Rationale
 
-| Phương án                                                                                          | Ưu điểm                                                                         | Hạn chế                                                                                |
+| Approach                                                                                           | Advantages                                                                       | Limitations                                                                            |
 | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Shared database không phân quyền sở hữu                                                            | Dễ thiết lập và truy vấn ban đầu.                                               | Phụ thuộc chặt giữa module, dễ phát sinh thay đổi dữ liệu ngoài trách nhiệm.           |
-| Một database PostgreSQL, phân quyền sở hữu logic theo module; MongoDB cho dữ liệu bổ trợ (đề xuất) | Giữ tính nhất quán của nghiệp vụ, tách trách nhiệm và phù hợp Modular Monolith. | Cần kỷ luật về ranh giới module; chưa có mức cô lập vật lý của các microservice.       |
-| Database vật lý riêng cho từng microservice                                                        | Độc lập lưu trữ, vận hành và mở rộng theo service.                              | Tăng số kết nối, chi phí vận hành, xử lý tính nhất quán phân tán và kiểm thử tích hợp. |
+| Shared database without ownership boundaries                                                       | Easy to set up and query initially.                                             | Tight module coupling; data changes can occur outside the responsible module.         |
+| One PostgreSQL database with logical ownership by module; MongoDB for supporting data (proposed)    | Preserves business consistency, separates responsibilities, and suits a Modular Monolith. | Requires discipline around module boundaries; lacks microservice-level physical isolation. |
+| Separate physical database for each microservice                                                   | Independent storage, operations, and scaling per service.                       | Increases connections, operational cost, distributed consistency handling, and integration testing. |
 
-Phương án đề xuất phù hợp quy mô MVP vì dữ liệu thiết kế RAS có nhiều quan hệ cần xử lý nhất quán. Việc xác định rõ quyền sở hữu ngay từ đầu giúp giảm phụ thuộc và tạo điều kiện tách service nếu có nhu cầu sau này.
+The proposed approach suits the MVP scale because RAS design data has many relationships requiring consistent handling. Defining ownership clearly from the outset reduces coupling and enables service separation later if needed.
 
-## 4. Consequences – Hệ quả
+## 4. Consequences
 
-### 4.1. Tích cực
+### 4.1. Benefits
 
-- Dữ liệu có nơi chịu trách nhiệm rõ ràng, giảm trùng lặp và cập nhật sai.
-- Dễ kiểm tra tính nhất quán giữa kết quả tính toán, layout, BOQ và DesignVersion.
-- Giảm số database cần quản trị so với microservices triển khai độc lập.
-- Nhóm có thể triển khai từng nghiệp vụ theo module và mở rộng khi có nhu cầu.
+- Each data group has a clear owner, reducing duplication and incorrect updates.
+- Easier to verify consistency among calculation results, layouts, BOQs, and DesignVersions.
+- Fewer databases to manage than with independently deployed microservices.
+- The team can implement each business domain as a module and expand as needed.
 
-### 4.2. Hạn chế và biện pháp xử lý
+### 4.2. Limitations and Mitigations
 
-| Hạn chế / rủi ro                                                       | Biện pháp xử lý                                                                 |
+| Limitation / risk                                                      | Mitigation                                                                      |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| PostgreSQL dùng chung có thể trở thành điểm nghẽn hoặc điểm lỗi chung. | Đo tải, tối ưu truy vấn và index, thiết lập backup và kiểm tra phục hồi.        |
-| Module có thể bỏ qua ranh giới sở hữu thông qua truy vấn trực tiếp.    | Review mã nguồn, định rõ repository và interface, hạn chế quyền DB khi khả thi. |
-| Dữ liệu phụ trợ PostgreSQL–MongoDB có thể cập nhật chậm hoặc thất bại. | Dùng job bền vững, retry có giới hạn, khóa idempotency và cơ chế đối soát.      |
-| Tệp hoặc kết quả thiết kế có thể không khớp version đầu vào.           | Kiểm tra revision trước khi lưu/công bố kết quả, tổ chức truy vết phiên bản.    |
+| Shared PostgreSQL may become a bottleneck or common point of failure.  | Measure load, optimize queries and indexes, configure backups, and test recovery. |
+| A module may bypass ownership boundaries through direct queries.        | Review source code, define repositories and interfaces clearly, and restrict DB privileges where feasible. |
+| Supporting PostgreSQL–MongoDB data may be delayed or fail to synchronize. | Use durable jobs, bounded retries, idempotency keys, and reconciliation.       |
+| A file or design result may not match the input version.                | Check the revision before saving/publishing results and maintain version traceability. |
 
-## 5. Điều kiện xác nhận quyết định
+## 5. Decision Validation Conditions
 
-- [ ] Thống nhất mô hình sở hữu dữ liệu với ADR-001 và cấu trúc backend thực tế.
-- [ ] Xác định module sở hữu của từng nhóm dữ liệu trong Data Design.
-- [ ] Kiểm thử transaction rollback và ngăn ghi dữ liệu sai phiên bản thiết kế.
-- [ ] Kiểm thử lỗi lưu metadata, lỗi lưu tệp và cơ chế phục hồi dữ liệu bổ trợ.
-- [ ] Xác nhận việc phân quyền database, migration, backup/restore.
-- [ ] Hoàng Gia Bảo review, duyệt ADR và chuyển trạng thái sang Accepted.
+- [ ] Agree on the data ownership model with ADR-001 and the actual backend structure.
+- [ ] Identify the owning module for each data group in Data Design.
+- [ ] Test transaction rollback and prevent writes to the wrong design version.
+- [ ] Test metadata-save failures, file-save failures, and supporting-data recovery mechanisms.
+- [ ] Confirm database permissions, migrations, and backup/restore.
+- [ ] Hoàng Gia Bảo reviews and approves the ADR and changes its status to Accepted.

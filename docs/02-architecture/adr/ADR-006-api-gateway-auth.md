@@ -1,32 +1,32 @@
-# ADR-006 – API Gateway và xác thực (API Gateway & Authentication)
+# ADR-006 – API Gateway and Authentication (API Gateway & Authentication)
 
-| Thông tin           | Nội dung                       |
+| Information         | Content                        |
 | ------------------- | ------------------------------ |
-| Dự án               | RASora                         |
-| Ngày lập            | 22/12/2026                     |
-| Người lập           | Văn Ngọc Phương                |
-| Người duyệt dự kiến | Hoàng Gia Bảo – Project Leader |
-| Trạng thái          | Proposed – Chờ nhóm phê duyệt  |
+| Project             | RASora                         |
+| Date                | 22/12/2026                     |
+| Author              | Văn Ngọc Phương                |
+| Proposed approver   | Hoàng Gia Bảo – Project Leader |
+| Status              | Proposed – Awaiting team approval |
 
-## 1. Context – Bối cảnh
+## 1. Context
 
-RASora có ứng dụng web Next.js và mobile Flutter sử dụng chung backend NestJS. Hệ thống cung cấp các chức năng quản lý dự án, nhập thông số, tính toán kỹ thuật, thiết kế 3D, quản lý thiết bị, BOQ và phê duyệt đề xuất.
+RASora has a Next.js web application and Flutter mobile application that share a NestJS backend. The system provides project management, parameter entry, engineering calculations, 3D design, equipment management, BOQ, and proposal approval.
 
-Dữ liệu thuộc từng dự án cần được bảo vệ để người dùng chỉ thực hiện các thao tác phù hợp với vai trò, nhiệm vụ và phạm vi dự án được cấp quyền. Proposal đặt ra yêu cầu đăng nhập bằng Google, quản lý phiên và phân quyền theo các vai trò Admin, Head Designer, Designer và Customer.
+Project data must be protected so users can perform only operations permitted by their roles, assignments, and authorized project scope. The Proposal requires Google sign-in, session management, and authorization for the Admin, Head Designer, Designer, and Customer roles.
 
-ADR-001 đề xuất Modular Monolith; ADR-003 đề xuất reverse proxy và HTTPS khi triển khai. Do đó, cần một điểm truy cập API thống nhất cùng cơ chế xác thực và phân quyền tập trung, không bắt buộc bổ sung API Gateway độc lập như trong kiến trúc microservices.
+ADR-001 proposes a Modular Monolith; ADR-003 proposes a reverse proxy and HTTPS for deployment. Therefore, the system needs a unified API entry point and centralized authentication and authorization without requiring a separate API Gateway as in a microservices architecture.
 
-## 2. Decision – Quyết định
+## 2. Decision
 
-Đề xuất mô hình **API Gateway theo chức năng**, gồm reverse proxy làm điểm truy cập công khai và NestJS API trực tiếp xử lý định tuyến nghiệp vụ, xác thực, phân quyền.
+Use a **functional API Gateway** model: a reverse proxy provides the public entry point, while the NestJS API directly handles business routing, authentication, and authorization.
 
-- Nginx hoặc reverse proxy tương đương, phù hợp ADR-003, tiếp nhận HTTPS và chuyển request tới web hoặc API.
-- Next.js và Flutter sử dụng một REST API có version theo API Conventions và OpenAPI; đề xuất baseline /api/v1 nếu chưa chốt.
-- Identity & Access Module chịu trách nhiệm xác thực Google qua OpenID Connect (OIDC) trên OAuth 2.0 và quản lý session riêng của RASora.
-- API sử dụng authentication guard và authorization guard/policy để kiểm tra quyền; mỗi module nghiệp vụ vẫn kiểm tra quyền truy cập đối tượng và điều kiện nghiệp vụ.
-- MVP không yêu cầu Kong, AWS API Gateway hay một gateway microservice riêng. Khi tách backend thành các service độc lập, xem xét dedicated API Gateway trong ADR mới.
+- Nginx or an equivalent reverse proxy, consistent with ADR-003, terminates HTTPS and forwards requests to the web application or API.
+- Next.js and Flutter use one versioned REST API following API Conventions and OpenAPI; `/api/v1` is the proposed baseline if not yet finalized.
+- The Identity & Access Module is responsible for Google authentication through OpenID Connect (OIDC) over OAuth 2.0 and for managing RASora sessions.
+- The API uses authentication guards and authorization guards/policies to check permissions; each business module still checks object-level access and business conditions.
+- The MVP does not require Kong, AWS API Gateway, or a separate gateway microservice. If the backend is split into independent services, consider a dedicated API Gateway in a new ADR.
 
-### 2.1. Mô hình truy cập hệ thống
+### 2.1. System Access Model
 
 ```mermaid
 flowchart TD
@@ -43,109 +43,109 @@ flowchart TD
     S --> D
 ```
 
-| Thành phần                   | Trách nhiệm                                                                                                                                  |
+| Component                    | Responsibility                                                                                                                               |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Reverse proxy                | Kết thúc TLS theo thiết kế triển khai, định tuyến web/API, giới hạn kích thước request và rate limit phù hợp, tạo/chuyển request ID tin cậy. |
-| NestJS API                   | Điều phối API, kiểm tra dữ liệu, xử lý lỗi và gọi module nghiệp vụ.                                                                          |
-| Identity & Access            | Xác minh danh tính Google, ánh xạ sang user nội bộ, quản lý session và trạng thái tài khoản.                                                 |
-| Authentication guard         | Kiểm tra thông tin xác thực hợp lệ cho các endpoint được bảo vệ.                                                                             |
-| Authorization guard / Policy | Kiểm tra vai trò và quyền đối với hành động.                                                                                                 |
-| Business module              | Kiểm tra quan hệ với project, quyền đối với đối tượng, trạng thái/version và các điều kiện nghiệp vụ.                                        |
+| Reverse proxy                | Terminates TLS according to the deployment design, routes web/API traffic, applies appropriate request-size limits and rate limits, and creates/forwards trusted request IDs. |
+| NestJS API                   | Orchestrates the API, validates data, handles errors, and calls business modules.                                                           |
+| Identity & Access            | Verifies Google identity, maps it to an internal user, and manages sessions and account status.                                               |
+| Authentication guard         | Validates credentials for protected endpoints.                                                                                              |
+| Authorization guard / Policy | Checks roles and permissions for actions.                                                                                                   |
+| Business module              | Checks project membership, object-level permissions, state/version, and business conditions.                                                 |
 
-Đường truy cập nội bộ từ web đến API cũng phải áp dụng xác thực và phân quyền phù hợp. Không tin cậy header chứa userId/role do client gửi. Backend và database không mở trực tiếp ra Internet theo ADR-003.
+The internal path from the web application to the API must also apply appropriate authentication and authorization. Do not trust headers containing client-supplied userId/role. Do not expose the backend or database directly to the Internet, per ADR-003.
 
-### 2.2. Authentication – Xác thực người dùng
+### 2.2. Authentication
 
-Đăng nhập sử dụng Google OIDC thay vì yêu cầu người dùng cung cấp mật khẩu Google cho RASora.
+Use Google OIDC for sign-in rather than asking users to provide their Google passwords to RASora.
 
-1. Người dùng chọn Sign in with Google trên web hoặc mobile.
-2. Ứng dụng thực hiện luồng Authorization Code tương ứng với loại client thông qua thư viện/SDK đáng tin cậy; sử dụng PKCE và các kiểm tra chống giả mạo giao dịch phù hợp. Mobile ưu tiên luồng xác thực qua trình duyệt hệ thống, không nhúng WebView để đăng nhập.
-3. Backend hoàn tất trao đổi hoặc xác minh thông tin xác thực Google theo cơ chế tích hợp đã chọn. Backend kiểm tra chữ ký ID token qua khóa xác thực của Google và các claim bắt buộc như issuer, audience, expiration, nonce khi áp dụng; kiểm tra azp nếu luồng có yêu cầu.
-4. Dùng cặp issuer và subject (iss, sub) làm định danh tài khoản Google ổn định; không dùng email làm khóa danh tính duy nhất. Việc tạo/liên kết tài khoản tuân theo chính sách người dùng của RASora.
-5. Tải user, trạng thái tài khoản và vai trò từ dữ liệu nội bộ. Không tự động cấp quyền Admin hoặc Head Designer theo thông tin từ Google.
-6. Nếu tài khoản đủ điều kiện, backend thiết lập phiên xác thực riêng của RASora.
-7. Với các request tiếp theo, backend kiểm tra phiên và quyền truy cập nghiệp vụ; không dùng Google ID token như access token của toàn bộ API RASora.
-8. Khi đăng xuất, thu hồi session liên quan và xóa thông tin xác thực phía client. Nếu session hết hạn hoặc bị thu hồi, người dùng xác thực lại hoặc làm mới session theo chính sách cho phép.
+1. The user selects Sign in with Google on web or mobile.
+2. The application uses the appropriate Authorization Code flow for its client type through a trusted library/SDK, with PKCE and suitable transaction anti-forgery checks. Mobile should prefer authentication through the system browser and must not embed a WebView for sign-in.
+3. The backend completes the exchange or verifies Google credentials using the selected integration mechanism. It validates the ID token signature using Google's verification keys and required claims such as issuer, audience, expiration, and nonce where applicable; validate azp if required by the flow.
+4. Use the issuer and subject pair (iss, sub) as the stable Google account identifier; do not use email as the sole identity key. Account creation/linking follows RASora's user policy.
+5. Load the user, account status, and role from internal data. Do not automatically grant Admin or Head Designer privileges based on Google information.
+6. If the account is eligible, the backend establishes a RASora-specific authenticated session.
+7. For subsequent requests, the backend checks the session and business permissions; do not use a Google ID token as the access token for the entire RASora API.
+8. On logout, revoke the associated session and clear client-side credentials. If a session expires or is revoked, the user must reauthenticate or refresh the session according to the permitted policy.
 
-### 2.3. Session and Credential Management – Quản lý phiên
+### 2.3. Session and Credential Management
 
-Đề xuất phiên do backend quản lý, lưu trạng thái và khả năng thu hồi trong PostgreSQL thuộc Identity & Access Module.
+Use backend-managed sessions, storing their state and revocation capability in PostgreSQL under the Identity & Access Module.
 
-| Đối tượng           | Phương án đề xuất                                                                                                                                                                    |
+| Entity              | Proposed approach                                                                                                                                                                    |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Web frontend        | Session ID ngẫu nhiên, khó đoán, truyền bằng cookie HttpOnly, Secure ở môi trường HTTPS và SameSite phù hợp. Đổi session ID khi đăng nhập; chống CSRF cho thao tác thay đổi dữ liệu. |
-| Mobile frontend     | Bearer credential do RASora cấp, thời hạn ngắn; lưu trong vùng lưu trữ an toàn của hệ điều hành. Nếu cần đăng nhập kéo dài, dùng refresh credential có thể thu hồi và rotation.      |
-| Session store       | PostgreSQL lưu định danh người dùng, thời hạn, trạng thái thu hồi và hash credential dạng opaque; giới hạn quyền đọc dữ liệu session.                                                |
-| Logout / Revocation | Thu hồi session/refresh credential liên quan; xử lý tài khoản bị vô hiệu hóa hoặc thay đổi quyền.                                                                                    |
-| OAuth configuration | Client ID, redirect URI được cấu hình riêng theo môi trường; client secret (nếu có) chỉ sử dụng ở thành phần server được phép lưu bí mật.                                            |
+| Web frontend        | Random, unpredictable session ID sent in an HttpOnly cookie, Secure in HTTPS environments, with an appropriate SameSite setting. Rotate the session ID on login; protect data-changing operations against CSRF. |
+| Mobile frontend     | Short-lived bearer credential issued by RASora; store it in the operating system's secure storage. If persistent login is needed, use a revocable and rotated refresh credential. |
+| Session store       | PostgreSQL stores the user identifier, expiration, revocation status, and opaque credential hash; restrict access to session data. |
+| Logout / Revocation | Revoke the relevant session/refresh credential; handle disabled accounts or permission changes.                                                                                      |
+| OAuth configuration | Configure Client ID and redirect URI separately per environment; use a client secret, if any, only in a server component authorized to store secrets.                                |
 
-Baseline đề xuất sử dụng opaque credential do server quản lý thay vì tự triển khai cơ chế JWT. Nếu Identity Service/OpenAPI thực tế đã quy định JWT hoặc phương án session khác, cần đối chiếu, thống nhất lại quyết định và cập nhật ADR/API contract trước khi triển khai.
+The proposed baseline uses server-managed opaque credentials rather than implementing a JWT mechanism. If the actual Identity Service/OpenAPI specifies JWT or another session approach, reconcile and agree on the decision, then update the ADR/API contract before implementation.
 
-Thời hạn phiên, thời hạn access/refresh credential, cơ chế lưu trữ và thư viện xác thực được xác nhận khi thiết kế chi tiết. Không ghi credential vào URL, log hoặc localStorage của web; không commit secrets vào Git.
+Confirm session lifetime, access/refresh credential lifetimes, storage mechanisms, and authentication libraries during detailed design. Do not put credentials in URLs, logs, or web localStorage; do not commit secrets to Git.
 
-### 2.4. Authorization – Phân quyền RBAC và phạm vi dự án
+### 2.4. Authorization – RBAC and Project Scope
 
-RBAC (Role-Based Access Control) xác định nhóm quyền theo vai trò. Quyền thực tế còn phụ thuộc quyền truy cập dự án, phân công, trạng thái và phiên bản thiết kế.
+RBAC (Role-Based Access Control) defines permission groups by role. Actual access also depends on project access, assignment, state, and design version.
 
-| Vai trò       | Phạm vi nghiệp vụ tham khảo                                                                                                             |
+| Role          | Reference business scope                                                                                                                |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Admin         | Quản lý người dùng/quyền, catalog hoặc dữ liệu quản trị và báo cáo theo SRS. Không mặc định được phê duyệt thiết kế thay Head Designer. |
-| Head Designer | Tổ chức dự án được quản lý, phân công, xem xét thiết kế và thực hiện duyệt phát hành đề xuất theo quyền được cấp.                       |
-| Designer      | Thực hiện công việc được giao, nhập thông số, tính toán, bố trí thiết bị, BOQ và gửi thiết kế để review.                                |
-| Customer      | Xem dự án và proposal được chia sẻ, gửi phản hồi và thực hiện xác nhận đề xuất theo trạng thái nghiệp vụ.                               |
+| Admin         | Manage users/permissions, catalog or administrative data, and reports per the SRS. Not automatically authorized to approve designs on behalf of the Head Designer. |
+| Head Designer | Organize managed projects, assign work, review designs, and approve proposal releases within granted permissions.                        |
+| Designer      | Perform assigned work, enter parameters, calculate, arrange equipment, prepare BOQs, and submit designs for review.                     |
+| Customer      | View shared projects and proposals, provide feedback, and confirm proposals according to business state.                               |
 
-Bảng này mô tả phạm vi vai trò dự kiến, không thay thế ma trận quyền chi tiết theo SRS.
+This table describes proposed role scopes and does not replace the detailed permission matrix in the SRS.
 
-- Mặc định từ chối truy cập nếu thiếu quyền hoặc không đủ thông tin xác định quyền.
-- Tất cả thao tác sửa, xuất hoặc duyệt thiết kế phải kiểm tra cả role và project-level authorization tại backend.
-- Người dùng không được truy cập dự án khác chỉ bằng cách thay đổi projectId hoặc designVersionId trên request.
-- Chỉ những endpoint công khai có chủ đích như khởi tạo đăng nhập được bỏ qua authentication guard.
-- Việc đổi role, khóa tài khoản hoặc thu hồi quyền phải được phản ánh trong kiểm tra quyền phía server; không chỉ dựa vào role cache ở client.
-- AI hoặc background processor không có quyền phê duyệt thiết kế thay người dùng.
+- Deny access by default if permissions are missing or there is insufficient information to determine them.
+- All design-editing, export, or approval operations must check both role and project-level authorization on the backend.
+- Users must not be able to access another project by changing projectId or designVersionId in a request.
+- Only intentionally public endpoints, such as login initiation, may bypass the authentication guard.
+- Role changes, account lockouts, and permission revocations must be reflected in server-side checks; do not rely solely on a client-side role cache.
+- AI and background processors are not authorized to approve designs on behalf of users.
 
 ### 2.5. API Gateway Security and Error Handling
 
-- Áp dụng HTTPS, CORS với origin cho phép cụ thể, kiểm tra input và giới hạn request/rate phù hợp. Nếu sử dụng cookie giữa các origin, không cấu hình wildcard origin kèm credentials.
-- Cấu hình redirect URI theo danh sách đã đăng ký; dùng PKCE, state và nonce phù hợp với luồng OIDC/OAuth. Không dùng implicit grant hoặc truyền access token qua query string.
-- Phân biệt lỗi 401 (thiếu hoặc không hợp lệ thông tin xác thực) và 403 (đã xác thực nhưng thiếu quyền); thực hiện chính sách 404 đối với tài nguyên cần tránh lộ sự tồn tại nếu API Conventions quy định.
-- Throttling tập trung vào đăng nhập, endpoint nặng và thao tác xuất tệp; ngưỡng cấu hình theo kết quả kiểm thử, không cam kết mức tải khi chưa đo.
-- Tệp model 3D và proposal không được truy cập công khai chỉ bằng đường dẫn đoán được. Kiểm tra quyền tải hoặc cấp link ngắn hạn theo cơ chế lưu trữ đã chốt.
-- Ghi audit log cho hành động thay đổi quyền, trạng thái thiết kế, review và phê duyệt có ý nghĩa nghiệp vụ; không ghi token, secret hoặc dữ liệu nhạy cảm không cần thiết.
-- Hợp đồng path, request/response, error codes và endpoint Identity phải đối chiếu [API Conventions](../../04-api-specification/api-conventions.md) và [Identity Service OpenAPI](../../04-api-specification/openapi/identity-service.openapi.yaml). Không mặc định các endpoint đã được triển khai.
+- Use HTTPS, CORS with explicitly allowed origins, input validation, and appropriate request/rate limits. If cookies are used across origins, do not configure a wildcard origin together with credentials.
+- Configure redirect URIs from the registered allowlist; use PKCE, state, and nonce as appropriate for the OIDC/OAuth flow. Do not use the implicit grant or pass access tokens in query strings.
+- Distinguish 401 (missing or invalid credentials) from 403 (authenticated but not authorized); apply a 404 policy to resources whose existence should be concealed if required by API Conventions.
+- Apply throttling to login, heavy endpoints, and file exports; set thresholds based on test results and do not promise unmeasured capacity.
+- 3D model files and proposals must not be publicly accessible through guessable URLs alone. Check download permissions or issue short-lived links according to the selected storage mechanism.
+- Record audit logs for business-significant permission changes, design-state changes, reviews, and approvals; do not log tokens, secrets, or unnecessary sensitive data.
+- Reconcile path, request/response, error-code, and Identity endpoint contracts with [API Conventions](../../04-api-specification/api-conventions.md) and [Identity Service OpenAPI](../../04-api-specification/openapi/identity-service.openapi.yaml). Do not assume endpoints are already implemented.
 
-## 3. Rationale – Lý do lựa chọn
+## 3. Rationale
 
-| Phương án                                             | Ưu điểm                                                                             | Hạn chế                                                                                           |
+| Approach                                              | Advantages                                                                          | Limitations                                                                                       |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Expose riêng từng backend/module                      | Giảm một lớp định tuyến.                                                            | Quản lý URL, TLS, quyền và chính sách truy cập phân tán; không phù hợp Modular Monolith hiện tại. |
-| Reverse proxy + NestJS + Google OIDC + RBAC (đề xuất) | Điểm truy cập thống nhất, giảm hạ tầng bổ sung, kiểm soát quyền và phiên ở backend. | Backend/proxy là điểm phụ thuộc chung; cần thiết kế session và phân quyền cẩn thận.               |
-| Dedicated API Gateway cho microservices               | Hỗ trợ định tuyến và chính sách chung cho nhiều service độc lập.                    | Tăng công sức cấu hình, vận hành và kiểm thử; chưa có nhu cầu rõ ràng trong baseline MVP.         |
+| Expose each backend/module separately                  | Removes one routing layer.                                                          | Distributes URL, TLS, permission, and access-policy management; unsuitable for the current Modular Monolith. |
+| Reverse proxy + NestJS + Google OIDC + RBAC (proposed) | Unified entry point, less additional infrastructure, and backend control of permissions and sessions. | Backend/proxy is a shared dependency; sessions and authorization must be designed carefully. |
+| Dedicated API Gateway for microservices                | Supports shared routing and policies across multiple independent services.          | Adds configuration, operational, and testing effort; no clear need in the MVP baseline.           |
 
-Sử dụng Google OIDC giảm trách nhiệm xử lý mật khẩu của hệ thống nhưng không thay thế quản lý tài khoản nội bộ, session và kiểm tra quyền truy cập từng dự án. Phương án đề xuất cân bằng yêu cầu bảo mật và khả năng triển khai của nhóm.
+Using Google OIDC reduces the system's responsibility for handling passwords but does not replace internal account management, session management, or project-level access checks. The proposed approach balances security requirements with the team's implementation capacity.
 
-## 4. Consequences – Hệ quả
+## 4. Consequences
 
-### 4.1. Tích cực
+### 4.1. Benefits
 
-- Web và mobile dùng chung hợp đồng API và cơ chế xác thực nghiệp vụ.
-- Quyền truy cập được kiểm tra thống nhất từ backend, thuận lợi review và kiểm thử.
-- Hạn chế lưu thông tin xác thực nhạy cảm và dễ thu hồi session.
-- Có thể mở rộng sang gateway chuyên dụng khi kiến trúc thay đổi.
+- Web and mobile share an API contract and business authentication mechanism.
+- The backend applies consistent access checks, simplifying review and testing.
+- Reduces storage of sensitive credentials and enables session revocation.
+- Can be extended to a dedicated gateway if the architecture changes.
 
-### 4.2. Hạn chế và biện pháp xử lý
+### 4.2. Limitations and Mitigations
 
-| Hạn chế / rủi ro                                   | Biện pháp xử lý                                                                                                  |
+| Limitation / risk                                  | Mitigation                                                                                                       |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Google hoặc dịch vụ xác thực ngoài không khả dụng. | Timeout phù hợp, thông báo lỗi rõ; không bỏ qua xác thực. Chính sách phiên đang tồn tại vẫn do RASora kiểm soát. |
-| Session hoặc credential bị lộ.                     | HTTPS, lưu trữ an toàn, hết hạn, thu hồi, rotation và kiểm tra log không chứa bí mật.                            |
-| Chỉ kiểm tra role dẫn đến truy cập sai dự án.      | Kiểm tra quyền theo đối tượng, phân công và trạng thái; test truy cập chéo dự án.                                |
-| Reverse proxy/backend là điểm truy cập chung.      | Cấu hình health check, theo dõi lỗi/độ trễ, rate limit và phương án phục hồi theo ADR-003.                       |
+| Google or an external authentication service is unavailable. | Use appropriate timeouts and clear error messages; do not bypass authentication. RASora continues to control existing session policy. |
+| A session or credential is exposed.                 | Use HTTPS, secure storage, expiration, revocation, rotation, and log checks to ensure secrets are not recorded.   |
+| Role-only checks allow access to the wrong project. | Check permissions by object, assignment, and state; test cross-project access.                                    |
+| The reverse proxy/backend is a shared entry point.  | Configure health checks, monitor errors/latency, apply rate limits, and prepare recovery per ADR-003.            |
 
-## 5. Điều kiện xác nhận quyết định
+## 5. Decision Validation Conditions
 
-- [ ] Đối chiếu cơ chế gateway và session với repository, Identity Service OpenAPI và SRS thực tế.
-- [ ] Kiểm thử đăng nhập Google từ web/mobile, token sai audience/issuer/hết hạn và giao dịch callback không hợp lệ.
-- [ ] Kiểm thử logout, session hết hạn, thu hồi quyền và tài khoản bị vô hiệu hóa.
-- [ ] Kiểm thử các vai trò và truy cập chéo dự án, đổi ID tài nguyên hoặc duyệt sai trạng thái.
-- [ ] Kiểm thử HTTPS, CORS, CSRF đối với cookie, rate limit và kiểm tra việc không ghi credential vào log.
-- [ ] Hoàng Gia Bảo review, duyệt ADR và chuyển trạng thái sang Accepted.
+- [ ] Reconcile the gateway and session mechanisms with the repository, actual Identity Service OpenAPI, and SRS.
+- [ ] Test Google sign-in from web/mobile, tokens with incorrect audience/issuer or expiration, and invalid callback transactions.
+- [ ] Test logout, session expiry, permission revocation, and disabled accounts.
+- [ ] Test roles, cross-project access, changed resource IDs, and approvals in invalid states.
+- [ ] Test HTTPS, CORS, cookie-related CSRF protection, rate limiting, and ensure credentials are not logged.
+- [ ] Hoàng Gia Bảo reviews and approves the ADR and changes its status to Accepted.
