@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/.next
+**/.env*
+.git
+*.md
+!README.md
+*.txt
+.prettierrc
+.vscode/
+.DS_Store
