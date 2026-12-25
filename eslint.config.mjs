@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['eslint.config.mjs', 'ecosystem.config.js', 'dist/**'],
+    ignores: ['eslint.config.mjs', 'ecosystem.config.js', 'dist/**', "apps/rasora-web/**"],
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
