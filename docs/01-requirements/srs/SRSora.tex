@@ -2,9 +2,14 @@
 
 \usepackage[a4paper, margin=2cm]{geometry}
 \usepackage{fontspec}
-\usepackage[vietnamese, english, bidi=basic, provide=*]{babel}
+\usepackage[vietnamese, english, provide=*]{babel}
 \babelprovide[import, onchar=ids fonts]{vietnamese}
-\babelfont{rm}{Noto Sans}
+\IfFontExistsTF{Noto Sans}
+  {\babelfont{rm}{Noto Sans}}
+  {\IfFontExistsTF{Arial}
+    {\babelfont{rm}{Arial}}
+    {\babelfont{rm}{texgyreheros}[Extension=.otf,UprightFont=*-regular,
+       BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]}}
 
 \usepackage{enumitem}
 \setlist[itemize]{label=-, topsep=4pt, itemsep=2pt}
