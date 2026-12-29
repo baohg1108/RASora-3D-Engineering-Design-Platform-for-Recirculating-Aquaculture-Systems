@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './configs/env.validation';
-import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { envFiles } from './configs/env-files';
 import databaseConfig from './configs/database.config';
+import { UsersModule } from './modules/users/users.module';
 
 @Module({
   imports: [
@@ -17,6 +18,9 @@ import databaseConfig from './configs/database.config';
 
     // load database config
     TypeOrmModule.forRootAsync(databaseConfig.asProvider()),
+
+    // load users module
+    UsersModule,
   ],
 })
 export class AppModule {}
