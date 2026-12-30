@@ -4,6 +4,7 @@ import { validateEnv } from './configs/env.validation';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { envFiles } from './configs/env-files';
 import databaseConfig from './configs/database.config';
+import { AuthModule } from './modules/identity/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -18,6 +19,9 @@ import { UsersModule } from './modules/users/users.module';
 
     // load database config
     TypeOrmModule.forRootAsync(databaseConfig.asProvider()),
+
+    // load authentication module
+    AuthModule,
 
     // load users module
     UsersModule,
