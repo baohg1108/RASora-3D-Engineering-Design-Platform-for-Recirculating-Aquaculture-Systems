@@ -99,6 +99,7 @@ export class AuthService {
       existingUser.email,
       existingUser.role,
     );
+    await this.tokenService.updateRefreshToken(existingUser.id, refreshToken);
 
     return {
       accessToken,
@@ -107,5 +108,29 @@ export class AuthService {
         excludeExtraneousValues: true,
       }),
     };
+  }
+
+  // refresh tokens
+  refreshTokens(refreshToken: string) {
+    return this.tokenService.refreshTokens(refreshToken);
+  }
+
+  async getMe(userId: string): Promise<UserResponseDto> {
+    const user = await this.userRepository.findOne({
+      where: { id: userId },
+    });
+
+    if (!user || !user.isActive) {
+      throw new UnauthorizedException('Access Denied');
+    }
+
+    return plainToInstance(UserResponseDto, user, {
+      excludeExtraneousValues: true,
+    });
+  }
+
+  // logout
+  logout(refreshToken: string): Promise<void> {
+    return this.tokenService.logout(refreshToken);
   }
 }
