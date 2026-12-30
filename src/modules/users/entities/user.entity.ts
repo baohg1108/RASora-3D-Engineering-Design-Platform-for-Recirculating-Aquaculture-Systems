@@ -3,11 +3,13 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { AuthProvider } from '../../../common/enums/auth-provider.enum';
 import { UserRole } from '../../../common/enums/user-role.enum';
+import { UserSession } from '../../identity/auth/entities/user-ssession.entity';
 
 @Entity('users')
 export class User {
@@ -77,4 +79,7 @@ export class User {
 
   @DeleteDateColumn({ name: 'deleted_at', type: 'timestamptz', nullable: true })
   deletedAt!: Date | null;
+
+  @OneToMany(() => UserSession, (session) => session.user)
+  sessions!: UserSession[];
 }
