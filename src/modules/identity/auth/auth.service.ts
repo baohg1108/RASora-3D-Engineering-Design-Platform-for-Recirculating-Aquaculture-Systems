@@ -13,12 +13,14 @@ import { PasswordService } from '../password/password.service';
 import { normalizeEmail } from '../../../common/utils/nomalize-email.util';
 import { plainToInstance } from 'class-transformer';
 import { LoginDto } from './dtos/login.dto';
+import { TokenService } from '../token/token.service';
 
 @Injectable()
 export class AuthService {
   constructor(
     @InjectRepository(User) private readonly userRepository: Repository<User>,
     private readonly passwordService: PasswordService,
+    private readonly tokenService: TokenService,
   ) {}
 
   // register
@@ -86,8 +88,24 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    return plainToInstance(UserResponseDto, existingUser, {
-      excludeExtraneousValues: true,
-    });
+    const accessToken = await this.tokenService.generateAccessToken(
+      existingUser.id,
+      existingUser.email,
+      existingUser.role,
+    );
+
+    const refreshToken = await this.tokenService.generateRefreshToken(
+      existingUser.id,
+      existingUser.email,
+      existingUser.role,
+    );
+
+    return {
+      accessToken,
+      refreshToken,
+      user: plainToInstance(UserResponseDto, existingUser, {
+        excludeExtraneousValues: true,
+      }),
+    };
   }
 }
