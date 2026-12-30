@@ -14,6 +14,25 @@ export const envSchema = z.object({
   DB_USER: z.string().trim().default('postgres'),
   DB_PASSWORD: z.string().trim().min(8).max(255),
   DB_NAME: z.string().trim().min(2).max(255),
+
+  // Jwt configuration
+  JWT_SECRET: z.string().trim().min(32).max(255),
+  JWT_EXPIRATION_TIME: z.string().trim().min(1).max(255).default('1h'),
+
+  JWT_ACCESS_TOKEN_SECRET: z.string().trim().min(32).max(255),
+  JWT_REFRESH_TOKEN_SECRET: z.string().trim().min(32).max(255),
+  JWT_ACCESS_TOKEN_EXPIRATION_TIME: z
+    .string()
+    .trim()
+    .min(1)
+    .max(255)
+    .default('15m'),
+  JWT_REFRESH_TOKEN_EXPIRATION_TIME: z
+    .string()
+    .trim()
+    .min(1)
+    .max(255)
+    .default('7d'),
 });
 
 export type EnvSchema = z.infer<typeof envSchema>;
