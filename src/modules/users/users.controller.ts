@@ -7,6 +7,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Delete,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { UpdateUserDto } from './dtos/update-user.dto';
@@ -54,7 +55,14 @@ export class UsersController {
     return this.usersService.unlockUser(id);
   }
 
-  // get all
+  // delete user (dev only)
+  @Delete(':id/hard-delete')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  hardDeleteUser(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    return this.usersService.hardDeleteUser(id);
+  }
+
+  // get all users
   @Get()
   @HttpCode(HttpStatus.OK)
   getAllUsers(): Promise<UserResponseDto[]> {

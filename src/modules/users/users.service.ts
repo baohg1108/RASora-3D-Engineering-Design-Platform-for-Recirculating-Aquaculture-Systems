@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -10,6 +11,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { UpdateUserDto } from './dtos/update-user.dto';
 import { plainToInstance } from 'class-transformer';
 import { UserResponseDto } from './dtos/user-response.dto';
+import { QueryFailedError } from 'typeorm';
 
 @Injectable()
 export class UsersService {
@@ -45,7 +47,12 @@ export class UsersService {
         excludeExtraneousValues: true,
       });
     } catch (error) {
-      if (error.code === '23505') {
+      const driverError =
+        error instanceof QueryFailedError
+          ? (error.driverError as { code?: string })
+          : undefined;
+
+      if (driverError?.code === '23505') {
         throw new ConflictException('Email already exists');
       }
       throw error;
@@ -101,6 +108,24 @@ export class UsersService {
 
     existingUser.isActive = true;
     await this.userRepository.save(existingUser);
+  }
+
+  // hard delete user
+  async hardDeleteUser(id: string): Promise<void> {
+    if (process.env.NODE_ENV !== 'development') {
+      throw new ForbiddenException('Only available in development');
+    }
+
+    const existingUser = await this.userRepository.findOne({
+      where: { id },
+      withDeleted: true,
+    });
+
+    if (!existingUser) {
+      throw new NotFoundException('User not found');
+    }
+
+    await this.userRepository.delete(existingUser.id);
   }
 
   // get all users
