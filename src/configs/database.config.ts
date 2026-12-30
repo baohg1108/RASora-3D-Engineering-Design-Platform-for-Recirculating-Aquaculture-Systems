@@ -2,6 +2,7 @@ import { registerAs } from '@nestjs/config';
 import type { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import type { DataSourceOptions } from 'typeorm';
 import { User } from '../modules/users/entities/user.entity';
+import { UserSession } from '../modules/identity/auth/entities/user-ssession.entity';
 
 export default registerAs(
   'database',
@@ -13,7 +14,7 @@ export default registerAs(
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
     synchronize: false,
-    entities: [User],
+    entities: [User, UserSession],
     migrations: [__dirname + '/../databases/migrations/*{.ts,.js}'],
     logging: false,
     poolSize: 10,
