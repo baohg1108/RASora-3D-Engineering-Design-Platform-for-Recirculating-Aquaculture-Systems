@@ -1,4 +1,9 @@
-import { Injectable, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  ConflictException,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { QueryFailedError, Repository } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
@@ -7,6 +12,7 @@ import { UserResponseDto } from '../../users/dtos/user-response.dto';
 import { PasswordService } from '../password/password.service';
 import { normalizeEmail } from '../../../common/utils/nomalize-email.util';
 import { plainToInstance } from 'class-transformer';
+import { LoginDto } from './dtos/login.dto';
 
 @Injectable()
 export class AuthService {
@@ -53,5 +59,35 @@ export class AuthService {
       }
       throw error;
     }
+  }
+
+  // login
+  async login(loginDto: LoginDto) {
+    const existingUser = await this.userRepository
+      .createQueryBuilder('user')
+      .addSelect('user.passwordHash')
+      .where('user.email = :email', { email: loginDto.email })
+      .getOne();
+
+    if (!existingUser) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (!existingUser.passwordHash) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    const isPasswordValid = await this.passwordService.comparePassword(
+      loginDto.password,
+      existingUser.passwordHash,
+    );
+
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    return plainToInstance(UserResponseDto, existingUser, {
+      excludeExtraneousValues: true,
+    });
   }
 }
