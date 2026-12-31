@@ -9,6 +9,7 @@ import { AccessTokenGuard } from './common/guards/access-token.guard';
 import { RolesGuard } from './common/guards/role.guard';
 import { AuthModule } from './modules/identity/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
+import { SpeciesModule } from './modules/catalog/species/species.module';
 
 @Module({
   imports: [
@@ -28,6 +29,9 @@ import { UsersModule } from './modules/users/users.module';
 
     // load users module
     UsersModule,
+
+    // load catalog module
+    SpeciesModule,
   ],
   providers: [
     {
