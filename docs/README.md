@@ -59,8 +59,9 @@ srs/
 ├── main.tex       ← "skeleton": combines the sections into one document
 ├── meta.tex       ← "information card": ID, version, status, owner, revision history
 ├── sections/      ← "content": one file per chapter
-│   ├── 01-introduction.tex
-│   ├── 02-overall-description.tex
+│   ├── 00-definitions.tex
+│   ├── 01-product-overview.tex
+│   ├── 02-user-requirements.tex
 │   └── ...
 └── figures/       ← figures: source files (.drawio) and exports (.pdf)
 ```
@@ -91,14 +92,17 @@ There is also a shared directory used by **all** documents: `docs/_shared/`.
 
 ```latex
 \documentclass{...}          % load the shared template from _shared (Part 2)
+\IncludeLists                % generate lists of figures and tables after the contents
 \input{meta}                 % load document information
 
 \begin{document}
   % cover, Document Control, and table of contents: generated automatically from meta
-  \input{sections/01-introduction}
-  \input{sections/02-overall-description}
+  \input{sections/00-definitions}
+  \input{sections/01-product-overview}
+  \input{sections/02-user-requirements}
   \input{sections/03-functional-requirements}
-  % ...
+  \input{sections/04-non-functional-requirements}
+  \input{sections/05-requirement-appendix}
 \end{document}
 ```
 
