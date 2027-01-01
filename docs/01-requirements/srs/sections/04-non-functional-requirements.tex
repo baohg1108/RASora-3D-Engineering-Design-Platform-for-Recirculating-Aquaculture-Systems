@@ -1,63 +1,102 @@
-\section{Yêu cầu phi chức năng}\label{sec:nonfunctional}
-% NFR phải có con số đo được; không dùng từ như "nhanh", "dễ dùng".
+\section{Yêu cầu phi chức năng}\label{sec:nfr}
 
-Các ngưỡng định lượng còn thiếu (ghi \todo{}) phải được xác lập trong giai đoạn phân tích yêu cầu (Q-02, Q-06, Q-16).
+\subsection{Giao diện bên ngoài (External Interfaces)}
 
-\subsection{Tính đúng đắn và truy vết của tính toán}
-\begin{reqtable}{Yêu cầu phi chức năng: tính đúng đắn và truy vết của tính toán}{tab:nfr-correctness}
-NFR-001 & Các phép tính kỹ thuật phải dùng phương trình có tài liệu, đơn vị tường minh và giả định được nêu rõ. & Must & BR-003 \\ \hline
-NFR-002 & Kết quả tính toán phải được kiểm tra với các tính toán tham chiếu theo dung sai chấp nhận định trước (dung sai: \todo{}). & Must & BR-003 \\ \hline
-NFR-003 & Nguồn mô hình, giả định và giới hạn áp dụng của từng mô hình tính toán phải được ghi thành tài liệu. & Must & BR-003 \\ \hline
-\end{reqtable}
+\subsubsection{Giao diện người dùng (User Interfaces)}
+\begin{itemize}
+  \item Xây dựng bằng Next.js, TypeScript, Tailwind CSS và Three.js; thiết kế nhất quán cho 4 vai trò (ADM, HD, DES, CUS), ngôn ngữ Tiếng Việt chuẩn chuyên ngành.
+  \item Mọi biểu mẫu, bảng kết quả tính toán và BOQ bắt buộc hiển thị tường minh đơn vị chuẩn SI (m, m\textsuperscript{3}, m\textsuperscript{3}/h, kg/m\textsuperscript{3}, kW, bar) và mã tiền tệ (VND/USD).
+  \item Hiển thị nổi bật trạng thái phiên bản, cảnh báo Stale Data và nhãn phân biệt nội dung tham khảo từ AI với kết quả tính toán kỹ thuật xác định trước.
+  \item Cổng xem hồ sơ khách hàng tối giản, tối đa 3 thao tác từ liên kết chia sẻ để xem 3D, BOQ và tải PDF/phản hồi.
+\end{itemize}
 
-\subsection{Nhất quán dữ liệu}
-\begin{reqtable}{Yêu cầu phi chức năng: nhất quán dữ liệu}{tab:nfr-consistency}
-NFR-004 & Phiên bản dự án phải bảo toàn mối quan hệ giữa đầu vào thiết kế, kết quả tính toán, thiết bị đã chọn, bố trí và bảng khối lượng. & Must & BR-009 \\ \hline
-NFR-005 & Các thay đổi ảnh hưởng đến kết quả phụ thuộc phải được xác định trước khi đề xuất được phát hành. & Must & BR-009 \\ \hline
-\end{reqtable}
+\subsubsection{Giao diện phần cứng (Hardware Interfaces)}
+\begin{itemize}
+  \item Không kết nối trực tiếp với cảm biến IoT hay thiết bị vật lý tại trang trại.
+  \item Máy tính người dùng: hỗ trợ tăng tốc đồ họa WebGL 2.0, màn hình tối thiểu $1280\times 720$, có chuột và bàn phím.
+  \item Máy chủ triển khai: Linux hỗ trợ Docker Container vận hành các microservice, Kong Gateway, PostgreSQL, MongoDB, RabbitMQ và S3/MinIO.
+\end{itemize}
 
-\subsection{Bảo mật}
-\begin{reqtable}{Yêu cầu phi chức năng: bảo mật}{tab:nfr-security}
-NFR-006 & Hệ thống phải thực thi phân quyền ở phía máy chủ và kiểm tra quyền sở hữu dự án. & Must & BR-013 \\ \hline
-NFR-007 & Xác thực phải dùng cơ chế quản lý phiên an toàn. & Must & BR-013 \\ \hline
-NFR-008 & Mọi trao đổi dữ liệu phải được mã hóa khi truyền. & Must & BR-013 \\ \hline
-NFR-009 & Hệ thống phải có biện pháp bảo vệ phù hợp trước các lỗ hổng web phổ biến$^{\dagger}$. & Must & BR-013 \\ \hline
-\end{reqtable}
+\subsubsection{Giao diện phần mềm và tích hợp (Software Interfaces)}
+\begin{longtable}{|L{3.5cm}|L{2.2cm}|L{3.5cm}|p{\restwidth{9.2cm}{4}}|}
+\caption{Giao diện tích hợp phần mềm}\label{tab:sw-interfaces}\\ \hline
+\hrow \hc{Thành phần} & \hc{Loại} & \hc{Giao thức / Công nghệ} & \hc{Mục đích và dữ liệu trao đổi} \\ \hline
+\endfirsthead
+\multicolumn{4}{l}{\small\itshape (tiếp bảng trước)}\\ \hline
+\hrow \hc{Thành phần} & \hc{Loại} & \hc{Giao thức / Công nghệ} & \hc{Mục đích và dữ liệu trao đổi} \\ \hline
+\endhead
+Google Identity Platform & Ngoài & OAuth 2.0 / OIDC (HTTPS) & Xác thực Google ID Token để cấp phiên JWT RS256 nội bộ. \\ \hline
+AI Verification Service & Ngoài & REST API (HTTPS/JSON) & Nhận bối cảnh kỹ thuật và mã lỗi (không PII), trả giải thích và gợi ý tham khảo. \\ \hline
+Email Service & Ngoài & SMTP / SendGrid API & Gửi email thông báo duyệt nội bộ, hoàn tất PDF và liên kết chia sẻ khách hàng. \\ \hline
+Kong API Gateway & Nội bộ & HTTP/HTTPS (DB-less) & Định tuyến \texttt{/api/v1/**}, xác thực JWT RS256 qua JWKS, CORS, rate-limit, gắn \texttt{X-Correlation-Id}. \\ \hline
+PostgreSQL & CSDL quan hệ & TCP / TypeORM hoặc Prisma & Lưu dữ liệu quan hệ ACID theo mô hình Database-per-Service. \\ \hline
+MongoDB & CSDL tài liệu & TCP / Mongoose & Lưu mặt bằng 2D/3D (\texttt{LayoutScenes}), kết quả kiểm tra AI và nhật ký. \\ \hline
+Object Storage (S3/MinIO) & Lưu trữ tệp & S3 API (HTTPS) & Lưu tệp PDF đề xuất, ảnh xem trước và tài nguyên mô hình 3D. \\ \hline
+RabbitMQ & Hàng đợi & AMQP & Truyền sự kiện bất đồng bộ (stale data, xuất PDF nền, thông báo, audit log). \\ \hline
+PDF Generation Engine & Thư viện & Puppeteer / PDFKit & Kết xuất hồ sơ sang tệp PDF chuẩn 1.7 hỗ trợ tiếng Việt Unicode. \\ \hline
+\end{longtable}
 
-\subsection{Hiệu năng}
-\begin{reqtable}{Yêu cầu phi chức năng: hiệu năng}{tab:nfr-performance}
-NFR-010 & Thời gian phản hồi của tính toán phải được đánh giá trên các dự án tham chiếu đã xác định; ngưỡng chấp nhận: \todo{}. & Should & BR-003 \\ \hline
-NFR-011 & Hiệu năng không gian thiết kế 3D phải được đánh giá theo độ phức tạp mô hình và thiết bị thử đã xác định; ngưỡng chấp nhận: \todo{}. & Should & BR-005 \\ \hline
-NFR-012 & Các ngưỡng chấp nhận hiệu năng phải được thiết lập trong giai đoạn phân tích yêu cầu. & Must & BR-003, BR-005 \\ \hline
-\end{reqtable}
+\subsubsection{Giao diện truyền thông (Communication Interfaces)}
+\begin{itemize}
+  \item \textbf{Lớp 1 -- Client $\leftrightarrow$ Kong API Gateway:} RESTful API (HTTPS/JSON), tiền tố \texttt{/api/v1/...}, URL kebab-case, JSON camelCase, khóa UUID và thời gian ISO-8601 (UTC). Xác thực JWT RS256 (15 phút) + cookie \texttt{refreshToken} xoay vòng (7 ngày). Cổng công khai \texttt{/api/v1/public/shares/\{shareToken\}} chỉ GET, rate-limit 30 req/phút/IP. Hỗ trợ \texttt{X-Correlation-Id}, \texttt{Idempotency-Key} (24h), lỗi chuẩn RFC 9457 và trả \texttt{202 Accepted} kèm \texttt{jobId} cho tác vụ nặng.
+  \item \textbf{Lớp 2 -- Service $\leftrightarrow$ Service (Đồng bộ):} NestJS TCP (\texttt{Transport.TCP}) theo mẫu \texttt{\{cmd: '<domain>.<entity>.<action>'\}}, truyền \texttt{meta.correlationId}, lỗi \texttt{RpcException}, timeout mặc định 3s (tối đa 10s cho AI), bọc qua lớp Adapter.
+  \item \textbf{Lớp 3 -- Event-Driven (RabbitMQ):} Topic exchange \texttt{rasora.events}, khóa \texttt{<domain>.<entity>.<past-event>.v1}. Consumer xử lý idempotent theo \texttt{eventId}, thử lại tối đa 3 lần trước khi đẩy vào hàng đợi chết (\texttt{<queue>.dlq}).
+\end{itemize}
 
-\subsection{Khả năng sử dụng}
-\begin{reqtable}{Yêu cầu phi chức năng: khả năng sử dụng}{tab:nfr-usability}
-NFR-013 & Giao diện phải hiển thị rõ đơn vị đo, thông báo kiểm tra dữ liệu, thông tin thiết bị và trạng thái thiết kế. & Must & BR-003, BR-004 \\ \hline
-NFR-014 & Giao diện di động phải hỗ trợ các luồng xem xét và quản lý phù hợp với màn hình nhỏ. & Should & BR-014 \\ \hline
-\end{reqtable}
+\subsection{Thuộc tính chất lượng hệ thống (Quality Attributes)}
 
-\subsection{Độ tin cậy và khả năng phục hồi}
-\begin{reqtable}{Yêu cầu phi chức năng: độ tin cậy và khả năng phục hồi}{tab:nfr-reliability}
-NFR-015 & Hệ thống phải lưu trữ dự án bền vững. & Must & BR-009 \\ \hline
-NFR-016 & Các phiên bản thiết kế phải có thể phục hồi. & Must & BR-009 \\ \hline
-NFR-017 & Phải có quy trình sao lưu cơ sở dữ liệu. & Must & BR-009 \\ \hline
-NFR-018 & Hệ thống phải xử lý rõ ràng các tính toán thất bại hoặc yêu cầu bị gián đoạn. & Must & BR-003 \\ \hline
-\end{reqtable}
+\subsubsection{Hiệu năng (Performance -- NFR-01)}
+\begin{itemize}
+  \item \textbf{NFR-01-01 (API CRUD):} 95\% (p95) yêu cầu REST API thông thường qua Kong Gateway phản hồi trong $\le 500$ ms ở tải chuẩn.
+  \item \textbf{NFR-01-02 (Tính toán RAS):} Toàn bộ chuỗi 10 phép tính kỹ thuật RAS hoàn tất và trả kết quả trong $\le 2$ giây.
+  \item \textbf{NFR-01-03 (Đồ họa 3D):} Trình biên tập 2D/3D (Three.js) duy trì $\ge 30$ FPS với tối đa 50 mô hình thiết bị trên máy tính thử nghiệm chuẩn.
+  \item \textbf{NFR-01-04 (Tải mặt bằng 3D):} Thời gian nạp hoàn chỉnh mặt bằng 3D đã lưu $\le 5$ giây trên mạng băng thông rộng tiêu chuẩn.
+  \item \textbf{NFR-01-05 (Tác vụ nền PDF/AI):} Tác vụ xử lý $> 2$ giây trả ngay \texttt{202 Accepted} trong $\le 500$ ms; xuất PDF 1.7 hoàn chỉnh $\le 10$ giây.
+  \item \textbf{NFR-01-06 (Tải đồng thời -- Concurrency):} Hệ thống hỗ trợ tối thiểu \todo{Chốt ngưỡng người dùng đồng thời (CCU) mục tiêu cho kiểm thử tải k6/JMeter, đề xuất $\ge 50$ CCU} mà không suy giảm hiệu năng vượt ngưỡng p95.
+\end{itemize}
 
-\subsection{Khả năng bảo trì}
-\begin{reqtable}{Yêu cầu phi chức năng: khả năng bảo trì}{tab:nfr-maintainability}
-NFR-019 & Logic tính toán, dữ liệu thiết bị, quy tắc kiểm tra và các thành phần hiển thị phải được tách riêng để hỗ trợ kiểm thử và cập nhật về sau. & Should & BR-003, BR-008 \\ \hline
-\end{reqtable}
+\subsubsection{Bảo mật và Quyền riêng tư (Security \& Privacy -- NFR-02, NFR-10)}
+\begin{itemize}
+  \item \textbf{NFR-02-01 -- NFR-02-03:} 100\% lưu lượng ngoài dùng HTTPS (TLS 1.2+); JWT RS256 (15p) xác minh qua JWKS, Refresh Token (7 ngày) xoay vòng trong cookie \texttt{HttpOnly; Secure; SameSite=Lax}; Kong loại bỏ header giả mạo \texttt{X-User-*}; 100\% RBAC và quyền dự án kiểm tra tại Backend.
+  \item \textbf{NFR-02-04 -- NFR-02-06:} Liên kết chia sẻ 256-bit (lưu băm SHA-256), chỉ GET, rate-limit 30 req/phút/IP, quá hạn trả \texttt{410 Gone}; mật khẩu băm bcrypt/Argon2; không lưu khóa bí mật trong Git; phòng chống OWASP Top 10 (ORM tham số hóa, ValidationPipe, CORS).
+  \item \textbf{NFR-10-01 -- NFR-10-03:} Cô lập tuyệt đối dữ liệu giữa các khách hàng; payload gửi dịch vụ AI tuyệt đối không chứa PII; DTO cổng công khai loại bỏ toàn bộ nhận xét duyệt nội bộ và giá vốn.
+\end{itemize}
 
-\subsection{Phạm vi và giới hạn}
-\begin{reqtable}{Yêu cầu phi chức năng: phạm vi và giới hạn}{tab:nfr-scope}
-NFR-020 & Hệ thống phải nêu rõ các loài, loại thiết bị, mô hình tính toán và thao tác bố trí được hỗ trợ. & Must & BR-016 \\ \hline
-NFR-021 & Thiết kế sinh ra chỉ phục vụ giai đoạn sơ bộ và lập đề xuất; phải được thẩm định chuyên môn trước khi thi công. & Must & BR-016 \\ \hline
-\end{reqtable}
+\subsubsection{Tính sẵn sàng và Độ tin cậy (Availability \& Reliability -- NFR-03, NFR-04)}
+\begin{itemize}
+  \item \textbf{NFR-03-01 -- NFR-03-03:} Độ sẵn sàng $\ge 99\%$ trong giai đoạn nghiệm thu; container cấu hình restart policy tự phục hồi; cô lập lỗi (Graceful Degradation) -- khi AI hoặc Email gián đoạn (503), toàn bộ chức năng lõi vẫn hoạt động bình thường.
+  \item \textbf{NFR-04-01 -- NFR-04-05:} Giao dịch ACID trong PostgreSQL; NestJS TCP timeout $\le 3$s (tối đa 10s cho AI); RabbitMQ consumer xử lý idempotent theo \texttt{eventId}, thử lại 3 lần trước khi đưa vào DLQ; hỗ trợ \texttt{Idempotency-Key} cho POST trọng yếu; sao lưu định kỳ hằng ngày.
+\end{itemize}
 
-\subsection{Khả năng tương thích}
-\begin{reqtable}{Yêu cầu phi chức năng: khả năng tương thích}{tab:nfr-compat}
-NFR-022 & Trình duyệt và thiết bị mục tiêu cho ứng dụng web và không gian 3D: \todo{}. & Should & BR-005 \\ \hline
-NFR-023 & Nền tảng di động mục tiêu của ứng dụng Flutter: \todo{}. & Should & BR-014 \\ \hline
-\end{reqtable}
+\subsubsection{Khả năng bảo trì và Mở rộng (Maintainability \& Scalability -- NFR-05, NFR-06)}
+\begin{itemize}
+  \item \textbf{NFR-05-01 -- NFR-05-03:} Thêm loài thủy sản, thiết bị, đơn giá và mô hình 3D qua giao diện quản trị không sửa mã lõi; microservice thiết kế phi trạng thái (stateless) hỗ trợ mở rộng ngang; bọc lớp giao tiếp TCP qua Adapter.
+  \item \textbf{NFR-06-01 -- NFR-06-03:} Tách biệt 4 lớp (Tính toán, Danh mục, Quy tắc, Giao diện); tuân thủ ESLint/Prettier, OpenAPI 3.1, RFC 9457; độ bao phủ Unit Test $\ge 80\%$ cho \texttt{calculation-service} và \texttt{verification-service}.
+\end{itemize}
+
+\subsubsection{Tính dễ sử dụng và Khả năng tương thích (Usability \& Compatibility -- NFR-07, NFR-08)}
+\begin{itemize}
+  \item \textbf{NFR-07-01 -- NFR-07-04:} Hiển thị rõ đơn vị SI, tiền tệ, trạng thái phiên bản, cảnh báo Stale Data, lỗi RFC 9457 dễ hiểu và nhãn phân biệt AI tham khảo; cổng khách hàng chỉ cần tối đa 3 thao tác từ liên kết chia sẻ.
+  \item \textbf{NFR-08-01 -- NFR-08-03:} Tương thích 2 bản gần nhất của Chrome, Edge, Firefox, Safari (WebGL 2.0, màn hình $\ge 1280\times 720$); tệp đề xuất xuất chuẩn PDF 1.7 hiển thị đúng Unicode tiếng Việt trên đa trình đọc.
+\end{itemize}
+
+\subsubsection{Ràng buộc thiết kế (Design Constraints)}
+\begin{itemize}
+  \item \textbf{Ngăn xếp công nghệ bắt buộc:} Web (Next.js, TypeScript, Tailwind CSS, Three.js); Backend (NestJS, Kong Gateway, RabbitMQ); CSDL (PostgreSQL, MongoDB, S3/MinIO) theo bộ quyết định kiến trúc ADR-001 đến ADR-006.
+  \item \textbf{Kiến trúc dữ liệu và phạm vi:} Bắt buộc Database-per-Service (không truy vấn chéo CSDL); kết quả thiết kế và AI tuân thủ nghiêm ngặt giới hạn chuyên môn (LI-04).
+\end{itemize}
+
+\subsubsection{Khả năng giám sát (Observability -- NFR-09)}
+\begin{itemize}
+  \item \textbf{NFR-09-01 -- NFR-09-03:} Gắn mã truy vết \texttt{X-Correlation-Id} (UUID v4) xuyên Kong $\rightarrow$ TCP $\rightarrow$ RabbitMQ $\rightarrow$ phản hồi HTTP; ghi log JSON có cấu trúc (UTC, không lộ mật khẩu/JWT/secret); lưu đầy đủ Audit Trail cho các hành động duyệt, phát hành, đóng phiên bản và đổi vai trò.
+\end{itemize}
+
+\subsubsection{Độ chính xác và Truy vết tính toán RAS (Calculation Accuracy -- NFR-11)}
+\begin{itemize}
+  \item \textbf{NFR-11-01 -- NFR-11-03:} Kết quả 10 mô hình tính toán RAS khớp bộ trường hợp tham chiếu chuẩn (\texttt{RC-01 -- RC-03}) trong ngưỡng sai số $\le 0.5\%$; mỗi bản ghi lưu đủ đầu vào, đơn vị, giá trị trung gian, giả định, tên và phiên bản mô hình; đảm bảo tính xác định 100\%, AI tuyệt đối không can thiệp số liệu.
+\end{itemize}
+
+\subsubsection{Tính nhất quán dữ liệu, Stale Data và Sao lưu (Data Consistency -- NFR-12)}
+\begin{itemize}
+  \item \textbf{NFR-12-01 -- NFR-12-03:} Liên kết đồng bộ 5 thành phần theo \texttt{versionId} (Đầu vào $\leftrightarrow$ Tính toán $\leftrightarrow$ Thiết bị $\leftrightarrow$ 3D $\leftrightarrow$ BOQ); thay đổi đầu vào/thiết bị/ống bật \texttt{isStale = true} qua RabbitMQ và chặn gửi duyệt/xuất PDF (422); phiên bản đã phát hành/đóng khóa bất biến (giữ nguyên đơn giá chụp); sao lưu tự động hằng ngày cho PostgreSQL, MongoDB và S3/MinIO.
+\end{itemize}

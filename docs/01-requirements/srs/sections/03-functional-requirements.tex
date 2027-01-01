@@ -1,128 +1,485 @@
-\section{Yêu cầu chức năng}\label{sec:functional}
-% Viết chi tiết cho sprint sắp làm, các sprint sau giữ mức yêu cầu.
-% Khối chi tiết (sao chép khi cần):
-%   \begin{specblock}{FR-xxx}{Tên}
-%     \frrow{Mô tả}{...} \frrow{Actor}{...} \frrow{Tiền điều kiện}{...}
-%     \frrow{Luồng chính}{...} \frrow{Luồng ngoại lệ}{...} \frrow{Truy vết}{BR-xxx}
-%   \end{specblock}
+\section{Yêu cầu chức năng}\label{sec:functional-requirements}
 
-Các yêu cầu được nhóm theo mô-đun. Cột Truy vết ghi yêu cầu kinh doanh (BR) và tính năng (F). Đặc tả chi tiết (tiền điều kiện, luồng chính, luồng ngoại lệ, quy tắc nghiệp vụ) được viết dần theo sprint bằng khối \texttt{specblock} ngay dưới bảng của mô-đun tương ứng.
+\subsection{Tổng quan chức năng hệ thống}\label{sec:func-overview}
 
-\subsection{Tài khoản và phân quyền}
-\begin{reqtable}{Yêu cầu chức năng: tài khoản và phân quyền}{tab:fr-auth}
-FR-001 & Hệ thống phải cho phép người dùng đăng nhập bằng tài khoản Google. & Must & BR-013; F-01 \\ \hline
-FR-002 & Hệ thống phải tạo, duy trì, hết hạn và kết thúc phiên đăng nhập của người dùng. & Must & BR-013; F-01 \\ \hline
-FR-003 & Hệ thống phải gán mỗi người dùng một vai trò: Quản trị viên, Trưởng nhóm thiết kế, Nhà thiết kế hoặc Khách hàng. & Must & BR-013; F-02 \\ \hline
-FR-004 & Hệ thống phải giới hạn quyền truy cập và chỉnh sửa dự án theo vai trò và phân công dự án của người dùng. & Must & BR-013; F-02 \\ \hline
-FR-005 & Quản trị viên phải gán hoặc thay đổi vai trò của người dùng.$^{\dagger}$ & Must & BR-013; F-02 \\ \hline
-\end{reqtable}
+\subsubsection{Luồng màn hình và mô tả màn hình -- Designer (DES)}
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.92\linewidth}{\centering\vspace{0.9cm}
+\todo{Chèn hình \texttt{figures/screen-flow-des.png} (draw.io): Đăng nhập $\rightarrow$ Danh sách Dự án $\rightarrow$ Chi tiết Dự án $\rightarrow$ Không gian Thiết kế (6 bước: Đầu vào $\rightarrow$ Tính toán $\rightarrow$ Thiết bị $\rightarrow$ 2D/3D \& Ống $\rightarrow$ Kiểm tra \& AI $\rightarrow$ BOQ \& So sánh) $\rightarrow$ Lịch sử Phiên bản \& Gửi duyệt | Nhánh phụ: Tra cứu Danh mục, Hồ sơ cá nhân.}
+\vspace{0.9cm}}}
+\caption{Sơ đồ luồng màn hình -- Designer (DES)}\label{fig:flow-des}
+\end{figure}
 
-\subsection{Dự án và đầu vào thiết kế}
-\begin{reqtable}{Yêu cầu chức năng: dự án và đầu vào thiết kế}{tab:fr-project}
-FR-006 & Hệ thống phải cho phép tạo dự án thiết kế mới. & Must & BR-001; F-03 \\ \hline
-FR-007 & Hệ thống phải cho phép cập nhật thông tin dự án. & Must & BR-001; F-03 \\ \hline
-FR-008 & Hệ thống phải cho phép lưu trữ (archive) dự án. & Must & BR-001; F-03 \\ \hline
-FR-009 & Hệ thống phải cho phép tìm kiếm dự án. & Must & BR-001; F-03 \\ \hline
-FR-010 & Hệ thống phải cho phép nhập và chỉnh sửa đầu vào dự án: kích thước mặt bằng, loài nuôi, mục tiêu sản xuất, điều kiện chất lượng nước và ngân sách. & Must & BR-001; F-03 \\ \hline
-\end{reqtable}
+\begin{longtable}{|L{0.9cm}|L{2.2cm}|L{4.2cm}|p{\restwidth{7.3cm}{4}}|}
+\caption{Mô tả màn hình -- Designer (DES)}\label{tab:screen-des}\\ \hline
+\hrow \hc{STT} & \hc{Phân hệ} & \hc{Tên màn hình} & \hc{Mô tả chức năng} \\ \hline
+\endfirsthead
+\multicolumn{4}{l}{\small\itshape (tiếp bảng trước)}\\ \hline
+\hrow \hc{STT} & \hc{Phân hệ} & \hc{Tên màn hình} & \hc{Mô tả chức năng} \\ \hline
+\endhead
+1 & Chung & Đăng nhập & Xác thực bằng Google OAuth 2.0 hoặc Email/Mật khẩu; điều hướng vào không gian Designer. \\ \hline
+2 & Chung & Hồ sơ cá nhân \& Mật khẩu & Xem thông tin tài khoản, cập nhật trường hồ sơ được phép và đổi mật khẩu (nếu dùng tài khoản Email/Mật khẩu). \\ \hline
+3 & Dự án & Danh sách Dự án & Hiển thị dự án được phân công, tìm kiếm/lọc trạng thái, nút tạo dự án mới (khởi tạo \texttt{V1.0.0}). \\ \hline
+4 & Dự án & Chi tiết Dự án \& Nhiệm vụ & Xem thông tin dự án, nhiệm vụ được giao, chuyển đổi phiên bản và trạng thái Stale Data. \\ \hline
+5 & Đầu vào & Biểu mẫu Thông số đầu vào & Nhập kích thước mặt bằng, loài nuôi, mục tiêu sản xuất/cho ăn, chất lượng nước và ngân sách (SI). \\ \hline
+6 & Tính toán & Bảng Tính toán RAS & Chạy 10 mô hình RAS, xem kết quả, giá trị trung gian, giả định và nguồn mô hình. \\ \hline
+7 & Thiết bị & Chọn Thiết bị \& Chuỗi xử lý & Duyệt/lọc danh mục, xem đề xuất tương thích công suất, chọn số lượng và sắp xếp chuỗi xử lý. \\ \hline
+8 & 3D/Ống & Trình biên tập 2D/3D \& Ống & Không gian Three.js đồng bộ 2D/3D đặt/xoay/xóa thiết bị, nối đường ống và cảnh báo xung đột. \\ \hline
+9 & Kiểm tra & Kiểm tra Quy tắc \& AI & Chạy bộ quy tắc Blocking/Warning, xem lỗi gắn thiết bị và hộp thoại giải thích/gợi ý từ AI. \\ \hline
+10 & BOQ & Bảng BOQ \& Ngân sách & Xem bảng khối lượng, thành tiền, tổng chi phí, chênh lệch ngân sách và mục thiếu đơn giá. \\ \hline
+11 & Phương án & So sánh Phương án & Tạo phương án thay thế độc lập và so sánh song song theo kỹ thuật, không gian và chi phí. \\ \hline
+12 & Phiên bản & Lịch sử \& Gửi duyệt & Xem lịch sử \texttt{MAJOR.MINOR.PATCH}, so sánh, khôi phục bản nháp và gửi duyệt nội bộ. \\ \hline
+13 & Danh mục & Tra cứu Danh mục & Tra cứu thông số loài, thiết bị, đơn giá và áp dụng mẫu thiết kế vào bản nháp. \\ \hline
+\end{longtable}
 
-\subsection{Danh mục tham chiếu}
-\begin{reqtable}{Yêu cầu chức năng: danh mục tham chiếu}{tab:fr-catalog}
-FR-011 & Hệ thống phải quản lý hồ sơ loài nuôi và các thông số tính toán trong danh mục tham chiếu dùng chung. & Must & BR-002; F-04 \\ \hline
-FR-012 & Hệ thống phải quản lý danh mục thiết bị cùng thông số kỹ thuật. & Must & BR-002; F-04 \\ \hline
-FR-013 & Hệ thống phải quản lý các thông số tham chiếu dùng cho tính toán. & Must & BR-002; F-04 \\ \hline
-FR-014 & Hệ thống phải quản lý các mẫu thiết kế có thể tái sử dụng. & Must & BR-002; F-04 \\ \hline
-\end{reqtable}
+\subsubsection{Luồng màn hình và mô tả màn hình -- Head Designer (HD)}
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.92\linewidth}{\centering\vspace{0.9cm}
+\todo{Chèn hình \texttt{figures/screen-flow-hd.png} (draw.io): Đăng nhập $\rightarrow$ HD Dashboard $\rightarrow$ [Quản lý Dự án \& Phân công | Hàng đợi Kiểm duyệt $\rightarrow$ Rà soát Đồng bộ $\rightarrow$ Phát hành Đề xuất \& Link chia sẻ | Vòng đời Phiên bản (MAJOR) | Tra cứu Danh mục | Hồ sơ cá nhân].}
+\vspace{0.9cm}}}
+\caption{Sơ đồ luồng màn hình -- Head Designer (HD)}\label{fig:flow-hd}
+\end{figure}
 
-\subsection{Tính toán kỹ thuật}
-\begin{reqtable}{Yêu cầu chức năng: tính toán kỹ thuật}{tab:fr-calc}
-FR-015 & Hệ thống phải tính các thông số cân bằng nước được hỗ trợ. & Must & BR-003; F-05 \\ \hline
-FR-016 & Hệ thống phải tính tải xử lý nước được hỗ trợ. & Must & BR-003; F-05 \\ \hline
-FR-017 & Hệ thống phải tính các thông số lọc sinh học được hỗ trợ. & Must & BR-003; F-05 \\ \hline
-FR-018 & Hệ thống phải tính lưu lượng thiết kế và tổn thất cột áp thủy lực được hỗ trợ. & Must & BR-003; F-05 \\ \hline
-FR-019 & Hệ thống phải tính các thông số phục vụ chọn bơm được hỗ trợ. & Must & BR-003; F-05 \\ \hline
-FR-020 & Hệ thống phải kiểm tra tính đầy đủ của đầu vào bắt buộc và đơn vị đo trước khi thực hiện tính toán. & Must & BR-003; F-05 \\ \hline
-FR-021 & Hệ thống phải hiển thị giả định, kết quả trung gian và công suất thiết bị được chọn. & Must & BR-003; F-05 \\ \hline
-FR-022 & Hệ thống phải tính lại các kết quả bị ảnh hưởng khi đầu vào thiết kế liên quan thay đổi. & Must & BR-003; F-05 \\ \hline
-FR-023 & Hệ thống phải lưu mỗi kết quả tính toán cùng giá trị đầu vào, đơn vị, giả định và tham chiếu mô hình. & Must & BR-003; F-05 \\ \hline
-\end{reqtable}
+\begin{longtable}{|L{0.9cm}|L{2.2cm}|L{4.2cm}|p{\restwidth{7.3cm}{4}}|}
+\caption{Mô tả màn hình -- Head Designer (HD)}\label{tab:screen-hd}\\ \hline
+\hrow \hc{STT} & \hc{Phân hệ} & \hc{Tên màn hình} & \hc{Mô tả chức năng} \\ \hline
+\endfirsthead
+\multicolumn{4}{l}{\small\itshape (tiếp bảng trước)}\\ \hline
+\hrow \hc{STT} & \hc{Phân hệ} & \hc{Tên màn hình} & \hc{Mô tả chức năng} \\ \hline
+\endhead
+1 & Chung & Đăng nhập \& Hồ sơ cá nhân & Xác thực vào không gian Trưởng nhóm và quản lý thông tin hồ sơ cá nhân. \\ \hline
+2 & Tổng quan & Bảng điều khiển Trưởng nhóm & Thẻ KPI dự án đang chạy, hồ sơ chờ duyệt nội bộ, chờ khách phản hồi và tiến độ nhóm. \\ \hline
+3 & Dự án & Quản lý Dự án \& Phân công & Tạo dự án, gán Designer/Customer, giao nhiệm vụ, lưu trữ hoặc đóng dự án. \\ \hline
+4 & Kiểm duyệt & Hàng đợi Chờ duyệt nội bộ & Liệt kê các phiên bản đạt chuẩn do Designer gửi lên đang chờ thẩm định. \\ \hline
+5 & Kiểm duyệt & Rà soát Hồ sơ Đồng bộ & Xem đồng nhất đầu vào, truy vết tính toán, 3D chỉ đọc, quy tắc, BOQ và Phê duyệt / Yêu cầu sửa. \\ \hline
+6 & Đề xuất & Phát hành Hồ sơ đề xuất & Tổng hợp hồ sơ từ bản đã duyệt, xuất PDF nền, tạo liên kết chia sẻ có thời hạn và phát hành. \\ \hline
+7 & Khách hàng & Phản hồi \& Ngân sách & Xem nhận xét khách hàng, ghi nhận quyết định ngân sách hoặc chấp nhận tạo bản sửa (PATCH). \\ \hline
+8 & Phiên bản & Vòng đời Phiên bản & So sánh phiên bản, xem lý do đóng và mở lại phiên bản MAJOR (\texttt{V2.0.0}) từ dự án đã đóng. \\ \hline
+\end{longtable}
 
-\subsection{Chọn thiết bị và chuỗi xử lý}
-\begin{reqtable}{Yêu cầu chức năng: chọn thiết bị và chuỗi xử lý}{tab:fr-equipment}
-FR-024 & Hệ thống phải cho phép chọn bể, bộ lọc, bơm và các thành phần khác được hỗ trợ từ danh mục thiết bị. & Must & BR-004; F-06 \\ \hline
-FR-025 & Hệ thống phải cho phép tổ chức các thành phần thành chuỗi xử lý (treatment process train). & Must & BR-004; F-06 \\ \hline
-FR-026 & Hệ thống phải đối chiếu công suất thiết bị đã chọn với yêu cầu đã tính và báo cáo thiết bị không tương thích. & Must & BR-004; F-06 \\ \hline
-\end{reqtable}
+\subsubsection{Luồng màn hình và mô tả màn hình -- Administrator (ADM)}
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.92\linewidth}{\centering\vspace{0.9cm}
+\todo{Chèn hình \texttt{figures/screen-flow-adm.png} (draw.io): Đăng nhập $\rightarrow$ Admin Dashboard $\rightarrow$ [Tài khoản \& RBAC | Danh mục Loài nuôi \& Tham số | Thiết bị, Đơn giá, 3D \& Mẫu | Tồn kho (Nhập tay) | Doanh thu xác nhận | Hồ sơ cá nhân].}
+\vspace{0.9cm}}}
+\caption{Sơ đồ luồng màn hình -- Administrator (ADM)}\label{fig:flow-adm}
+\end{figure}
 
-\subsection{Thiết kế mặt bằng 2D/3D}
-\begin{reqtable}{Yêu cầu chức năng: thiết kế mặt bằng 2d/3d}{tab:fr-layout}
-FR-027 & Hệ thống phải cho phép đặt mô hình thiết bị được hỗ trợ lên mặt bằng của dự án. & Must & BR-005; F-07 \\ \hline
-FR-028 & Hệ thống phải cho phép di chuyển và xoay thiết bị trên mặt bằng. & Must & BR-005; F-07 \\ \hline
-FR-029 & Hệ thống phải biểu diễn kết nối giữa các thiết bị và các kiểu bố trí đường ống được hỗ trợ. & Must & BR-005; F-07 \\ \hline
-FR-030 & Hệ thống phải hiển thị kích thước thiết bị và quan hệ không gian giữa các thiết bị. & Must & BR-005; F-07 \\ \hline
-FR-031 & Hệ thống phải phát hiện xung đột không gian cơ bản: thiết bị chồng lấn nhau và thiết bị nằm ngoài ranh giới mặt bằng. & Must & BR-005; F-07 \\ \hline
-FR-032 & Hệ thống phải lưu và truy xuất bố trí gắn với từng phiên bản thiết kế của dự án. & Must & BR-009; F-12 \\ \hline
-FR-033 & Hệ thống phải cho phép xem cùng một bố trí ở chế độ 2D và 3D.$^{\dagger}$ & Must & BR-005; F-07 \\ \hline
-\end{reqtable}
+\begin{longtable}{|L{0.9cm}|L{2.2cm}|L{4.2cm}|p{\restwidth{7.3cm}{4}}|}
+\caption{Mô tả màn hình -- Administrator (ADM)}\label{tab:screen-adm}\\ \hline
+\hrow \hc{STT} & \hc{Phân hệ} & \hc{Tên màn hình} & \hc{Mô tả chức năng} \\ \hline
+\endfirsthead
+\multicolumn{4}{l}{\small\itshape (tiếp bảng trước)}\\ \hline
+\hrow \hc{STT} & \hc{Phân hệ} & \hc{Tên màn hình} & \hc{Mô tả chức năng} \\ \hline
+\endhead
+1 & Tổng quan & Bảng điều khiển Quản trị & Hiển thị thẻ tổng quan số lượng tài khoản, thiết bị danh mục, cảnh báo tồn kho thấp và doanh thu xác nhận trong kỳ. \\ \hline
+2 & Tài khoản & Quản lý Người dùng \& RBAC & Tra cứu, lọc, cấp tài khoản mới, đổi vai trò (ADM/HD/DES/CUS) và khóa/mở khóa tài khoản. \\ \hline
+3 & Danh mục & Loài thủy sản \& Tham số & Thêm/sửa hồ sơ loài nuôi (v1: 01 loài chuẩn), tham số sinh học và bộ hệ số công thức có nguồn tài liệu. \\ \hline
+4 & Danh mục & Thiết bị, Đơn giá, 3D \& Mẫu & CRUD thiết bị, kích thước, công suất, đặc tính bơm, đơn giá/tiền tệ, mô hình 2D/3D và mẫu thiết kế. \\ \hline
+5 & Tồn kho & Quản lý Tồn kho Thiết bị & Tra cứu tồn kho, tổng hợp số lượng và cập nhật nhập/xuất tồn kho thủ công (chặn số âm). \\ \hline
+6 & Tài chính & Thống kê Bán hàng \& Doanh thu & Xem tổng hợp bán hàng và doanh thu theo kỳ chỉ từ dữ liệu bán hàng đã xác nhận. \\ \hline
+\end{longtable}
 
-\subsection{Khối lượng, chi phí và so sánh phương án}
-\begin{reqtable}{Yêu cầu chức năng: khối lượng, chi phí và so sánh phương án}{tab:fr-cost}
-FR-034 & Hệ thống phải tạo bảng khối lượng thiết bị từ các thành phần đã chọn. & Must & BR-006; F-08 \\ \hline
-FR-035 & Hệ thống phải ước tính chi phí thiết bị từ các thành phần đã chọn. & Must & BR-006; F-08 \\ \hline
-FR-036 & Hệ thống phải cho phép so sánh các phương án thiết kế theo cùng một bộ tiêu chí kỹ thuật và tài chính. & Should & BR-007; F-09 \\ \hline
-FR-037 & Phần so sánh phương án phải nêu thông số kỹ thuật, yêu cầu không gian và chi phí đầu tư ước tính. & Should & BR-007; F-09 \\ \hline
-\end{reqtable}
+\subsubsection{Luồng màn hình và mô tả màn hình -- Customer (CUS)}
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.92\linewidth}{\centering\vspace{0.9cm}
+\todo{Chèn hình \texttt{figures/screen-flow-cus.png} (draw.io): Nhánh 1 (Tài khoản): Đăng nhập $\rightarrow$ Dự án của tôi $\rightarrow$ Tiến độ \& Đề xuất (3D, BOQ, PDF) $\rightarrow$ Phản hồi/Phê duyệt. Nhánh 2 (Share Link): \texttt{/public/shares/\{token\}} $\rightarrow$ Xem 3D/BOQ/PDF chỉ đọc.}
+\vspace{0.9cm}}}
+\caption{Sơ đồ luồng màn hình -- Customer (CUS)}\label{fig:flow-cus}
+\end{figure}
 
-\subsection{Phiên bản thiết kế và nhất quán dữ liệu}
-\begin{reqtable}{Yêu cầu chức năng: phiên bản thiết kế và nhất quán dữ liệu}{tab:fr-version}
-FR-038 & Hệ thống phải quản lý phiên bản thiết kế của dự án, mỗi phiên bản gắn đầu vào, kết quả tính toán, thiết bị đã chọn, bố trí và bảng khối lượng. & Must & BR-009; F-12 \\ \hline
-FR-039 & Hệ thống phải cho phép khôi phục một phiên bản thiết kế đã lưu. & Must & BR-009; F-12 \\ \hline
-FR-040 & Hệ thống phải xác định các kết quả phụ thuộc bị ảnh hưởng bởi một thay đổi trước khi đề xuất được phát hành. & Must & BR-009; F-12 \\ \hline
-\end{reqtable}
+\begin{longtable}{|L{0.9cm}|L{2cm}|L{4.2cm}|p{\restwidth{7.1cm}{4}}|}
+\caption{Mô tả màn hình -- Customer (CUS)}\label{tab:screen-cus}\\ \hline
+\hrow \hc{STT} & \hc{Chế độ} & \hc{Tên màn hình} & \hc{Mô tả chức năng} \\ \hline
+\endfirsthead
+\multicolumn{4}{l}{\small\itshape (tiếp bảng trước)}\\ \hline
+\hrow \hc{STT} & \hc{Chế độ} & \hc{Tên màn hình} & \hc{Mô tả chức năng} \\ \hline
+\endhead
+1 & Tài khoản & Danh sách Dự án của tôi & Hiển thị các dự án được HD gán kèm trạng thái hồ sơ đề xuất hiện tại. \\ \hline
+2 & Tài khoản & Tổng quan \& Mốc tiến độ & Xem thông tin dự án, các mốc tiến độ và lịch sử phiên bản đã phát hành. \\ \hline
+3 & Chung & Trình xem 3D (Read-Only) & Xoay, phóng to/thu nhỏ quan sát mô hình 3D đã phát hành (không có thao tác sửa/xóa). \\ \hline
+4 & Chung & Bảng BOQ \& Tải PDF & Xem chi tiết hạng mục thiết bị, tổng dự toán và tải tệp hồ sơ đề xuất PDF 1.7. \\ \hline
+5 & Tài khoản & Phản hồi \& Phê duyệt & Gửi nhận xét yêu cầu chỉnh sửa hoặc xác nhận Phê duyệt / Từ chối cuối cùng theo phiên bản. \\ \hline
+6 & Công khai & Cổng Liên kết Chia sẻ & Truy cập bằng mã 256-bit (chỉ GET, không cần đăng nhập); hết hạn trả \texttt{410 Gone}. \\ \hline
+\end{longtable}
 
-\subsection{Kiểm tra thiết kế và hỗ trợ AI}
-\begin{reqtable}{Yêu cầu chức năng: kiểm tra thiết kế và hỗ trợ ai}{tab:fr-verify}
-FR-041 & Hệ thống phải chạy các kiểm tra nhất quán theo quy tắc kỹ thuật tường minh để phát hiện đầu vào còn thiếu, công suất không tương thích và cấu hình không nhất quán. & Should & BR-008; F-10 \\ \hline
-FR-042 & Hệ thống phải hiển thị từng vấn đề phát hiện được cùng thành phần hoặc thông số bị ảnh hưởng. & Should & BR-008; F-10 \\ \hline
-FR-043 & Hệ thống phải cung cấp giải thích hỗ trợ bởi AI dựa trên dữ liệu dự án và kết quả kiểm tra, kèm gợi ý các hạng mục để nhà thiết kế xem xét. & Should & BR-008; F-11 \\ \hline
-FR-044 & Hệ thống phải bảo đảm giải thích của AI không thay thế và không thay đổi kết quả của bộ tính toán. & Should & BR-008; F-11 \\ \hline
-\end{reqtable}
+\subsubsection{Ma trận phân quyền màn hình (Screen Authorization Matrix)}
+Ký hiệu: \textbf{C} (Tạo), \textbf{R} (Xem), \textbf{U} (Sửa), \textbf{D} (Xóa mềm/Lưu trữ), \textbf{A} (Phê duyệt/Phát hành), \textbf{--} (Không có quyền).
 
-\subsection{Phối hợp, xem xét và phê duyệt}
-\begin{reqtable}{Yêu cầu chức năng: phối hợp, xem xét và phê duyệt}{tab:fr-collab}
-FR-045 & Trưởng nhóm thiết kế phải giao nhiệm vụ thiết kế cho nhà thiết kế. & Should & BR-010; F-13 \\ \hline
-FR-046 & Nhà thiết kế phải nộp phiên bản thiết kế để xem xét. & Should & BR-010; F-13 \\ \hline
-FR-047 & Trưởng nhóm thiết kế phải xem xét phiên bản đã nộp và gửi phản hồi. & Should & BR-010; F-13 \\ \hline
-FR-048 & Hệ thống phải theo dõi các phiên bản thiết kế và trạng thái xem xét của chúng. & Should & BR-010; F-13 \\ \hline
-FR-049 & Trưởng nhóm thiết kế phải phê duyệt đề xuất để chuyển cho khách hàng xem xét. & Should & BR-010; F-13 \\ \hline
-FR-050 & Khách hàng phải xem được bố trí của đề xuất được phát hành cho mình. & Should & BR-011; F-14 \\ \hline
-FR-051 & Khách hàng phải gửi được phản hồi về đề xuất. & Should & BR-011; F-14 \\ \hline
-FR-052 & Hệ thống phải ghi nhận việc khách hàng phê duyệt đề xuất. & Should & BR-011; F-14 \\ \hline
-\end{reqtable}
+\begin{longtable}{|L{0.8cm}|p{\restwidth{8.3cm}{7}}|L{1.4cm}|L{1.4cm}|L{1.5cm}|L{1.6cm}|L{1.6cm}|}
+\caption{Ma trận phân quyền theo màn hình}\label{tab:screen-auth}\\ \hline
+\hrow \hc{STT} & \hc{Phân hệ / Màn hình} & \hc{ADM} & \hc{HD} & \hc{DES} & \hc{CUS (TK)} & \hc{CUS (Link)} \\ \hline
+\endfirsthead
+\multicolumn{7}{l}{\small\itshape (tiếp bảng trước)}\\ \hline
+\hrow \hc{STT} & \hc{Phân hệ / Màn hình} & \hc{ADM} & \hc{HD} & \hc{DES} & \hc{CUS (TK)} & \hc{CUS (Link)} \\ \hline
+\endhead
+1 & Xác thực, Phiên \& Hồ sơ cá nhân & C-R-U & C-R-U & C-R-U & C-R-U & -- \\ \hline
+2 & Bảng điều khiển Tổng quan & R (Admin) & R (HD) & R (Dự án) & R (Của tôi) & -- \\ \hline
+3 & Quản trị Tài khoản \& RBAC & C-R-U-D & -- & -- & -- & -- \\ \hline
+4 & Dự án, Phân công \& Đóng & -- & C-R-U-D & C-R-U$^*$ & R (gán) & -- \\ \hline
+5 & Danh mục Tham chiếu & C-R-U-D & R & R & -- & -- \\ \hline
+6 & Mẫu thiết kế tái sử dụng & C-R-U-D & R & C-R-U & -- & -- \\ \hline
+7 & Thông số đầu vào & -- & R & C-R-U & -- & -- \\ \hline
+8 & Tính toán kỹ thuật RAS & -- & R & C-R-U & -- & -- \\ \hline
+9 & Chọn Thiết bị \& Chuỗi xử lý & -- & R & C-R-U-D & -- & -- \\ \hline
+10 & Mặt bằng 2D/3D \& Ống & -- & R & C-R-U-D & R (phát hành) & R (GET) \\ \hline
+11 & Kiểm tra Quy tắc \& AI & -- & C-R & C-R & -- & -- \\ \hline
+12 & BOQ, Ngân sách \& So sánh & -- & R-A & C-R-U & R (phát hành) & R (GET) \\ \hline
+13 & Quản lý Phiên bản & -- & C-R-A & C-R & R (phát hành) & -- \\ \hline
+14 & Kiểm duyệt Nội bộ & -- & R-A & C-R & -- & -- \\ \hline
+15 & Đề xuất, PDF \& Phản hồi & -- & C-R-A & C-R & R-A & R (GET) \\ \hline
+16 & Tồn kho \& Doanh thu & C-R-U & -- & -- & -- & -- \\ \hline
+\end{longtable}
+\textit{$^*$Ghi chú: Designer chỉ được cập nhật mô tả dự án được phân công, không có quyền phân công nhân sự, lưu trữ hay đóng dự án.}
 
-\subsection{Tài liệu đề xuất}
-\begin{reqtable}{Yêu cầu chức năng: tài liệu đề xuất}{tab:fr-proposal}
-FR-053 & Hệ thống phải xuất tài liệu đề xuất gồm đầu vào dự án, tóm tắt tính toán, bố trí, thông số thiết bị và ước tính chi phí. & Must & BR-012; F-15 \\ \hline
-FR-054 & Tài liệu đề xuất phải khớp với phiên bản thiết kế được xuất. & Must & BR-012; F-15 \\ \hline
-FR-055 & Tài liệu đề xuất phải nêu phạm vi hỗ trợ của hệ thống và lưu ý rằng thiết kế cần thẩm định chuyên môn trước khi thi công. & Must & BR-016; F-18 \\ \hline
-\end{reqtable}
+\subsubsection{Các chức năng không có màn hình (Non-screen Functions)}
+\begin{longtable}{|L{0.9cm}|L{2.8cm}|L{3.5cm}|p{\restwidth{7.2cm}{4}}|}
+\caption{Danh sách chức năng xử lý nền (Non-screen Functions)}\label{tab:non-screen}\\ \hline
+\hrow \hc{STT} & \hc{Nhóm} & \hc{Tên tác vụ} & \hc{Mô tả cơ chế xử lý tự động} \\ \hline
+\endfirsthead
+\multicolumn{4}{l}{\small\itshape (tiếp bảng trước)}\\ \hline
+\hrow \hc{STT} & \hc{Nhóm} & \hc{Tên tác vụ} & \hc{Mô tả cơ chế xử lý tự động} \\ \hline
+\endhead
+1 & Đồng bộ Stale Data & RabbitMQ Event Propagation & Khi DES sửa đầu vào (\texttt{project.input.changed.v1}), đổi thiết bị hoặc sửa ống (\texttt{project.layout.saved.v1}), hệ thống phát sự kiện bật \texttt{isStale = true} cho các đầu ra phụ thuộc. \\ \hline
+2 & Xuất PDF nền & Async PDF Export Worker & Tiêu thụ sự kiện xuất PDF từ RabbitMQ, kết xuất PDF 1.7 (tiếng Việt Unicode) từ bản chụp phiên bản, lưu S3/MinIO và phát \texttt{ProposalExported}. \\ \hline
+3 & Hết hạn hồ sơ & Auto-Expire Cronjob & Chạy hằng ngày quét phiên bản \texttt{PENDING\_CUSTOMER\_REVIEW} quá 14 ngày không phản hồi, tự động đóng (\texttt{CLOSED\_EXPIRED}) và trả \texttt{410 Gone} trên Share Link. \\ \hline
+4 & Thông báo Email & Notification Consumer & Lắng nghe \texttt{VersionSubmitted}, \texttt{ProposalExported}, \texttt{ProposalPublished} và gửi email tự động qua SMTP/SendGrid. \\ \hline
+5 & Bảo mật phiên & Token Rotation \& Revocation & Xoay vòng Refresh Token khi làm mới; tự động thu hồi toàn bộ phiên khi tài khoản bị ADM khóa (\texttt{INACTIVE}). \\ \hline
+6 & Kiểm tra 3D & Spatial Conflict Detector & Tự động kiểm tra hộp bao hình học (Bounding Box) phát hiện thiết bị chồng lấn hoặc vượt ranh giới khu vực thiết kế. \\ \hline
+7 & Kiểm toán & Audit Trail Logger & Ghi bất đồng bộ vào \texttt{AuditLogs} (ai, thời điểm UTC, \texttt{correlationId}, mã phiên bản) cho mọi hành động trọng yếu. \\ \hline
+\end{longtable}
 
-\subsection{Ứng dụng di động}
-\begin{reqtable}{Yêu cầu chức năng: ứng dụng di động}{tab:fr-mobile}
-FR-056 & Trưởng nhóm thiết kế phải theo dõi được tiến độ các dự án trên ứng dụng di động. & Should & BR-014; F-16 \\ \hline
-FR-057 & Trưởng nhóm thiết kế phải giao được nhiệm vụ trên ứng dụng di động. & Should & BR-014; F-16 \\ \hline
-FR-058 & Trưởng nhóm thiết kế phải xem xét được các thiết kế đã nộp trên ứng dụng di động. & Should & BR-014; F-16 \\ \hline
-FR-059 & Khách hàng phải xem được trên ứng dụng di động: tóm tắt dự án, bản xem trước bố trí được hỗ trợ, các mốc và đề xuất. & Should & BR-014; F-16 \\ \hline
-\end{reqtable}
+\subsubsection{Sơ đồ thực thể liên kết (Conceptual ERD) và phân tách dữ liệu}
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.92\linewidth}{\centering\vspace{1cm}
+\todo{Chèn hình \texttt{figures/conceptual-erd.png} (draw.io / dbdiagram.io) thể hiện các thực thể cốt lõi liên kết qua khóa UUID (\texttt{versionId}, \texttt{projectId}, \texttt{equipmentId}) theo mô hình Database-per-Service.}
+\vspace{1cm}}}
+\caption{Sơ đồ thực thể liên kết khái niệm (Conceptual ERD)}\label{fig:erd}
+\end{figure}
 
-\subsection{Quản trị}
-\begin{reqtable}{Yêu cầu chức năng: quản trị}{tab:fr-admin}
-FR-060 & Quản trị viên phải quản lý được hồ sơ tồn kho thiết bị. & Could & BR-015; F-17 \\ \hline
-FR-061 & Quản trị viên phải xem được tổng hợp bán hàng và doanh thu cơ bản. & Could & BR-015; F-17 \\ \hline
-\end{reqtable}
+\begin{longtable}{|L{3.2cm}|L{2.3cm}|L{4.8cm}|p{\restwidth{10.3cm}{4}}|}
+\caption{Phân tách sở hữu dữ liệu theo Microservices (Database-per-Service)}\label{tab:db-ownership}\\ \hline
+\hrow \hc{Microservice} & \hc{Hệ CSDL} & \hc{Thực thể dữ liệu chính} & \hc{Vai trò lưu trữ} \\ \hline
+\endfirsthead
+\multicolumn{4}{l}{\small\itshape (tiếp bảng trước)}\\ \hline
+\hrow \hc{Microservice} & \hc{Hệ CSDL} & \hc{Thực thể dữ liệu chính} & \hc{Vai trò lưu trữ} \\ \hline
+\endhead
+\texttt{identity-service} & PostgreSQL & Users, RefreshTokens & Tài khoản, vai trò RBAC, Google OAuth, mật khẩu băm và phiên. \\ \hline
+\texttt{catalog-service} & PostgreSQL & SpeciesProfiles, EquipmentCatalog, ReferenceParameters, DesignTemplates & Loài nuôi (v1: 01 loài chuẩn), thiết bị, đơn giá, đường dẫn 3D, tham số công thức, mẫu thiết kế. \\ \hline
+\texttt{project-service} & PostgreSQL + MongoDB & PG: Projects, ProjectAssignments, Tasks, Milestones, DesignVersions, DesignInputs, InternalReviews; Mongo: LayoutScenes & Dự án, phân công, tiến độ, vòng đời phiên bản, đầu vào, duyệt nội bộ và hình học 2D/3D/đường ống (MongoDB). \\ \hline
+\texttt{calculation-service} & PostgreSQL & CalculationResults, SelectedEquipments, ProcessTrains & Kết quả 10 phép tính RAS (đầu vào, trung gian, giả định, nguồn mô hình), thiết bị chọn và chuỗi xử lý. \\ \hline
+\texttt{verification-service} & MongoDB & VerificationRuns, RuleViolations, AiExplanations & Lịch sử chạy quy tắc, lỗi Blocking/Warning và giải thích tham khảo từ AI. \\ \hline
+\texttt{proposal-service} & PostgreSQL + S3/MinIO & BOQItems, AlternativeOptions, Proposals, ShareLinks, ClientFeedbacks, ExportJobs & BOQ (chụp đơn giá), phương án so sánh, đề xuất, băm SHA-256 liên kết, phản hồi và tệp PDF. \\ \hline
+\texttt{inventory-finance} \& \texttt{audit-service} & PostgreSQL / MongoDB & InventoryRecords, SalesRecords, AuditLogs, ActivityLogs & Tồn kho nhập tay, dữ liệu bán hàng xác nhận và nhật ký kiểm toán. \\ \hline
+\end{longtable}
 
-\subsection{Phạm vi và giới hạn hỗ trợ}
-\begin{reqtable}{Yêu cầu chức năng: phạm vi và giới hạn hỗ trợ}{tab:fr-scope}
-FR-062 & Hệ thống phải hiển thị rõ các loài nuôi, loại thiết bị, mô hình tính toán và thao tác bố trí được hỗ trợ. & Must & BR-016; F-18 \\ \hline
-FR-063 & Hệ thống phải hiển thị lưu ý rằng kết quả thiết kế phục vụ giai đoạn sơ bộ và lập đề xuất, cần thẩm định chuyên môn trước khi thi công. & Must & BR-016; F-18 \\ \hline
-\end{reqtable}
+% ==============================================================================
+% 3.2 WEB APPLICATION (23 GRANULAR SPECBLOCKS)
+% ==============================================================================
+\subsection{Đặc tả chi tiết Ứng dụng Web}\label{sec:web-app-spec}
+
+\subsubsection{Xác thực người dùng, phiên làm việc và hồ sơ cá nhân (FR-01 / UC-01)}
+\begin{specblock}{3.2.1.1}{Đăng nhập hệ thống (Google OAuth 2.0 \& Email/Mật khẩu) và Quản lý phiên}
+  \frrow{Kích hoạt}{Người dùng truy cập ứng dụng Web khi chưa có phiên hợp lệ hoặc nhấn ``Đăng nhập''.}
+  \frrow{Tác nhân}{Tất cả vai trò đã có tài khoản (ADM, HD, DES, CUS).}
+  \frrow{Mục đích}{Xác minh danh tính, cấp phát JWT RS256 và điều hướng vào không gian làm việc đúng vai trò.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Chọn đăng nhập Google (\texttt{POST /api/v1/auth/google}) hoặc nhập Email/Mật khẩu (\texttt{POST /api/v1/auth/login}).\\
+    2. \texttt{identity-service} xác minh Google ID Token hoặc đối chiếu mật khẩu băm (bcrypt/Argon2) và kiểm tra trạng thái \texttt{ACTIVE}.\\
+    3. Cấp Access Token (JWT RS256 chứa \texttt{sub, email, role}; hạn 15 phút) và Refresh Token (hạn 7 ngày, cookie \texttt{HttpOnly; Secure; SameSite=Lax}).\\
+    4. Ngoại lệ: Sai thông tin trả 401 (MSG04); tài khoản \texttt{INACTIVE} trả 403 (MSG05). Hết hạn Access Token gọi \texttt{/auth/refresh} để xoay vòng; Đăng xuất thu hồi Refresh Token.}
+  \frrow{Quy tắc \& FR}{BR-01 \quad|\quad FR-01-01 đến FR-01-05 (UC-01).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh màn hình Đăng nhập: Logo RASora, ô Email/Mật khẩu, nút Đăng nhập, nút Google OAuth, thông báo lỗi trực tiếp.}}
+\end{specblock}
+
+\begin{specblock}{3.2.1.2}{Quản lý hồ sơ cá nhân và Đổi/Khôi phục mật khẩu}
+  \frrow{Kích hoạt}{Người dùng chọn biểu tượng tài khoản góc phải $\rightarrow$ ``Hồ sơ cá nhân'' hoặc chọn ``Quên mật khẩu'' tại trang Đăng nhập.}
+  \frrow{Tác nhân}{Tất cả người dùng đã đăng nhập (ADM, HD, DES, CUS).}
+  \frrow{Mục đích}{Cho phép cập nhật thông tin cá nhân được phép và bảo đảm an toàn mật khẩu cho tài khoản nội bộ.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Cập nhật hồ sơ: cho phép sửa Họ tên, ảnh đại diện; trường Vai trò và Email là chỉ đọc (chặn nâng quyền 403). Lưu thành công hiển thị MSG37.\\
+    2. Đổi mật khẩu (tài khoản Email/Mật khẩu): nhập mật khẩu cũ, mật khẩu mới ($\ge 8$ ký tự); băm lại bằng bcrypt/Argon2, thu hồi phiên thiết bị cũ và báo MSG38.\\
+    3. Khôi phục mật khẩu qua Email: \todo{Xác nhận phạm vi v1 cho luồng Quên/Đặt lại mật khẩu qua Email (gửi token hạn 24h) hay do ADM cấp lại thủ công.}}
+  \frrow{Quy tắc \& FR}{BR-01 \quad|\quad FR-01-02, FR-01-03, FR-02-04 (UC-01, UC-02).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh màn hình Hồ sơ cá nhân \& Đổi mật khẩu.}}
+\end{specblock}
+
+\subsubsection{Quản trị tài khoản và phân quyền (FR-02 / UC-02)}
+\begin{specblock}{3.2.2.1}{Xem và tìm kiếm danh sách tài khoản}
+  \frrow{Kích hoạt}{Administrator chọn ``Quản lý tài khoản'' trên thanh điều hướng bên trái.}
+  \frrow{Tác nhân}{Administrator (ADM -- độc quyền).}
+  \frrow{Mục đích}{Theo dõi danh sách nhân sự/khách hàng trong hệ thống theo vai trò và trạng thái hoạt động.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Hiển thị 3 thẻ KPI thống kê: Tổng tài khoản, Đang hoạt động (\texttt{ACTIVE}), Đã vô hiệu hóa (\texttt{INACTIVE}).\\
+    2. Bảng danh sách hiển thị Họ tên, Email, Vai trò RBAC, Phương thức xác thực, Trạng thái và Hành động.\\
+    3. Hỗ trợ tìm kiếm theo họ tên/email và lọc theo Vai trò (ADM, HD, DES, CUS) hoặc Trạng thái (phân trang $\le 100$ bản ghi/trang).}
+  \frrow{Quy tắc \& FR}{BR-01 \quad|\quad FR-02-01 (UC-02).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh Danh sách Tài khoản (thẻ KPI, thanh tìm kiếm, bộ lọc và bảng tài khoản).}}
+\end{specblock}
+
+\begin{specblock}{3.2.2.2}{Cấp tài khoản mới, gán/đổi vai trò RBAC và khóa/mở khóa tài khoản}
+  \frrow{Kích hoạt}{ADM nhấn ``+ Cấp tài khoản'' hoặc chọn biểu tượng Sửa / Khóa trên một dòng tài khoản.}
+  \frrow{Tác nhân}{Administrator (ADM -- độc quyền), System (SYS).}
+  \frrow{Mục đích}{Cấp quyền truy cập cho người dùng mới, điều chỉnh vai trò RBAC và thu hồi phiên ngay khi vô hiệu hóa.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Cấp tài khoản: nhập Email (chuẩn chữ thường, kiểm tra duy nhất -- trùng trả 409 MSG06), Họ tên, Vai trò ban đầu và Mật khẩu khởi tạo (hoặc liên kết Google).\\
+    2. Gán/Đổi vai trò: cập nhật vai trò mới trong \texttt{identity-service}; quyền truy cập ở Backend áp dụng tức thì.\\
+    3. Khóa (\texttt{INACTIVE}) / Mở khóa (\texttt{ACTIVE}): chuyển sang \texttt{INACTIVE} lập tức thu hồi toàn bộ Refresh Token đang hoạt động (buộc đăng xuất) và ghi Audit Log.}
+  \frrow{Quy tắc \& FR}{BR-01 \quad|\quad FR-02-02 đến FR-02-05 (UC-02).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh Modal Cấp tài khoản mới \& Hộp thoại Đổi vai trò / Khóa tài khoản.}}
+\end{specblock}
+
+\subsubsection{Bảng điều khiển tổng quan và Quản lý dự án (FR-03 / UC-03)}
+\begin{specblock}{3.2.3.1}{Bảng điều khiển Tổng quan (HD Dashboard \& Admin Dashboard)}
+  \frrow{Kích hoạt}{HD hoặc ADM đăng nhập thành công hoặc chọn ``Tổng quan'' trên thanh điều hướng.}
+  \frrow{Tác nhân}{Head Designer (HD), Administrator (ADM).}
+  \frrow{Mục đích}{Cung cấp cái nhìn tổng thể tức thì về khối lượng công việc, hàng đợi duyệt và tình hình vận hành.}
+  \frrow{Xử lý dữ liệu}{%
+    1. \textbf{HD Dashboard:} Hiển thị thẻ KPI (Dự án đang thực hiện, Hồ sơ chờ duyệt nội bộ, Hồ sơ chờ khách hàng phản hồi, Nhiệm vụ quá hạn) và danh sách truy cập nhanh hàng đợi kiểm duyệt.\\
+    2. \textbf{Admin Dashboard:} Hiển thị tổng số tài khoản theo vai trò, số thiết bị trong danh mục, cảnh báo thiết bị tồn kho thấp và tổng doanh thu bán hàng xác nhận trong kỳ hiện tại.\\
+    3. \todo{Chốt danh sách biểu đồ/thẻ KPI cụ thể cần hiển thị trên HD Dashboard và Admin Dashboard ở v1.}}
+  \frrow{Quy tắc \& FR}{BR-01, BR-19 \quad|\quad FR-03-08, FR-12-02, FR-14-03, FR-14-04 (UC-03, UC-14).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh màn hình HD Dashboard và Admin Dashboard.}}
+\end{specblock}
+
+\begin{specblock}{3.2.3.2}{Tạo dự án mới (tự động khởi tạo V1.0.0) và Quản lý danh sách dự án}
+  \frrow{Kích hoạt}{HD hoặc DES chọn ``Dự án'' trên sidebar hoặc nhấn nút ``+ Tạo dự án mới''.}
+  \frrow{Tác nhân}{Head Designer (HD), Designer (DES), System (SYS).}
+  \frrow{Mục đích}{Khởi tạo không gian dự án mới kèm phiên bản gốc \texttt{V1.0.0} và tra cứu dự án trong phạm vi quyền.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Danh sách dự án: chỉ trả về dự án thuộc phạm vi quyền (HD xem dự án quản lý; DES xem dự án được phân công/tự tạo); hỗ trợ tìm kiếm theo mã/tên và lọc trạng thái.\\
+    2. Tạo dự án: nhập Tên dự án, Mã dự án (duy nhất), Mô tả, Địa điểm/Khách hàng dự kiến.\\
+    3. Giao dịch ACID: lưu Project và tự động khởi tạo phiên bản đầu tiên \texttt{V1.0.0} (\texttt{DRAFT}), báo MSG08.\\
+    4. Cập nhật mô tả dự án chỉ sửa thông tin hành chính, tuyệt đối không ghi đè dữ liệu phiên bản đã duyệt.}
+  \frrow{Quy tắc \& FR}{BR-01, BR-02 \quad|\quad FR-03-01 đến FR-03-04, FR-11-01 (UC-03).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh Danh sách Dự án \& Modal Tạo dự án mới.}}
+\end{specblock}
+
+\begin{specblock}{3.2.3.3}{Phân công nhân sự, gán khách hàng, tiến độ, lưu trữ và đóng dự án}
+  \frrow{Kích hoạt}{HD mở Chi tiết Dự án $\rightarrow$ tab ``Nhân sự \& Nhiệm vụ'' hoặc menu hành động dự án.}
+  \frrow{Tác nhân}{Head Designer (HD -- ghi), Designer (DES -- chỉ xem).}
+  \frrow{Mục đích}{Điều phối Designer, gán Customer được quyền xem hồ sơ, theo dõi tiến độ và quản lý đóng/lưu trữ dự án.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Phân công DES và giao nhiệm vụ thiết kế kèm hạn hoàn thành (đồng bộ cho cả HD và DES, báo MSG09).\\
+    2. Gán tài khoản CUS vào dự án để mở quyền xem hồ sơ phát hành; CUS không được gán bị chặn 403.\\
+    3. Lưu trữ (\texttt{Archive}) / Đóng dự án (\texttt{Close}): chỉ HD thực hiện; độc lập với đóng phiên bản và bảo toàn nguyên vẹn toàn bộ bản lưu phiên bản.}
+  \frrow{Quy tắc \& FR}{BR-01, BR-18 \quad|\quad FR-03-05 đến FR-03-09 (UC-03).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh Chi tiết Dự án -- Tab Phân công, Nhiệm vụ \& Tiến độ.}}
+\end{specblock}
+
+\subsubsection{Quản lý danh mục tham chiếu dùng chung (FR-04 / UC-04)}
+\begin{specblock}{3.2.4.1}{Quản trị Danh mục loài thủy sản và Tham số công thức tính toán}
+  \frrow{Kích hoạt}{ADM chọn ``Danh mục tham chiếu'' $\rightarrow$ tab ``Loài thủy sản'' hoặc ``Tham số công thức''.}
+  \frrow{Tác nhân}{Administrator (ADM -- CRUD), Designer \& Head Designer (tra cứu).}
+  \frrow{Mục đích}{Quản lý dữ liệu sinh học loài nuôi và hệ số mô hình toán học có tài liệu nguồn phục vụ truy vết tính toán.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Hồ sơ loài thủy sản: quản lý tên loài, mật độ nuôi khuyến nghị, tỷ lệ cho ăn, ngưỡng chất lượng nước (v1 nạp sẵn 01 loài chuẩn; hỗ trợ thêm loài mới không cần sửa mã lõi).\\
+    2. Tham số công thức: lưu mã tham số, giá trị, đơn vị SI, nguồn tài liệu tham khảo và mã phiên bản mô hình.\\
+    3. Cập nhật danh mục chỉ áp dụng cho lượt tính mới, không làm biến đổi kết quả đã lưu của phiên bản cũ.}
+  \frrow{Quy tắc \& FR}{BR-04, BR-15 \quad|\quad FR-04-01, FR-04-06, FR-04-08 (UC-04).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh Quản lý Loài thủy sản \& Bảng Tham số công thức.}}
+\end{specblock}
+
+\begin{specblock}{3.2.4.2}{Quản trị Danh mục thiết bị, Đơn giá, Mô hình 3D và Mẫu thiết kế}
+  \frrow{Kích hoạt}{ADM chọn ``Danh mục tham chiếu'' $\rightarrow$ tab ``Thiết bị \& 3D'' hoặc ``Mẫu thiết kế''; DES chọn áp dụng mẫu.}
+  \frrow{Tác nhân}{Administrator (ADM -- CRUD), Designer (tra cứu \& áp dụng mẫu), Head Designer (tra cứu).}
+  \frrow{Mục đích}{Chuẩn hóa danh mục thiết bị kỹ thuật, đơn giá dự toán, tài nguyên mô hình 2D/3D và mẫu thiết kế tái sử dụng.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Thiết bị \& Đơn giá: quản lý mã, tên, nhóm (bể nuôi, lọc cơ học, lọc sinh học, bơm, oxy, UV\ldots), kích thước thực ($D\times R\times C$ theo m), công suất, đặc tính bơm, đơn giá và tiền tệ (VND/USD).\\
+    2. Mô hình 2D/3D: tải tệp GLB/GLTF đã tối ưu dung lượng lên S3/MinIO, kiểm tra định dạng và liên kết đúng tỷ lệ kích thước thực (lỗi trả 422).\\
+    3. Mẫu thiết kế: lưu cấu hình mẫu; khi DES áp dụng mẫu vào bản nháp, hệ thống sao chép độc lập không sửa mẫu gốc.}
+  \frrow{Quy tắc \& FR}{BR-06, BR-15 \quad|\quad FR-04-02 đến FR-04-05, FR-04-07, FR-04-08 (UC-04).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh Danh mục Thiết bị, Đơn giá, Trình xem trước 3D \& Mẫu thiết kế.}}
+\end{specblock}
+
+\subsubsection{Thiết lập thông số đầu vào dự án (FR-05 / UC-05)}
+\begin{specblock}{3.2.5.1}{Nhập, kiểm tra hợp lệ và lưu thông số đầu vào phiên bản}
+  \frrow{Kích hoạt}{DES mở phiên bản \texttt{DRAFT} và chọn bước ``1. Thông số đầu vào''.}
+  \frrow{Tác nhân}{Designer (DES), System (SYS).}
+  \frrow{Mục đích}{Thu thập 5 nhóm thông số chuẩn đơn vị SI làm đầu vào hợp lệ cho bộ tính toán kỹ thuật RAS.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Nhập 5 nhóm: (1) Kích thước mặt bằng (m); (2) Loài thủy sản nuôi; (3) Mục tiêu sản xuất \& cho ăn; (4) Chất lượng nước đầu vào và mục tiêu; (5) Ngân sách dự kiến \& loại tiền tệ (VND/USD).\\
+    2. Kiểm tra hợp lệ: xác nhận trường bắt buộc (*), giá trị dương, đơn vị SI và miền giá trị loài; sai miền trả lỗi RFC 9457 (MSG01/MSG02) và chặn chạy tính toán.\\
+    3. Đồng bộ Stale Data: sửa thông số trên bản đã có kết quả tính/BOQ phát sự kiện \texttt{project.input.changed.v1} qua RabbitMQ bật \texttt{isStale = true} và hiện banner MSG11.}
+  \frrow{Quy tắc \& FR}{BR-03, BR-05 \quad|\quad FR-05-01 đến FR-05-07 (UC-05).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh Biểu mẫu Thông số Đầu vào kèm đơn vị SI và banner cảnh báo Stale Data.}}
+\end{specblock}
+
+\subsubsection{Tính toán kỹ thuật RAS (FR-06 / UC-06)}
+\begin{specblock}{3.2.6.1}{Thực thi bộ 10 mô hình tính toán kỹ thuật và Truy vết công thức/giả định}
+  \frrow{Kích hoạt}{DES nhấn ``Chạy tính toán RAS'' tại bước ``2. Tính toán kỹ thuật'' sau khi đầu vào hợp lệ.}
+  \frrow{Tác nhân}{Designer (DES -- chạy), Head Designer (HD -- xem truy vết), System (SYS).}
+  \frrow{Mục đích}{Tính toán chính xác 10 đại lượng kỹ thuật RAS (sai số $\le 0.5\%$), xác định 100\% và có khả năng thẩm định.}
+  \frrow{Xử lý dữ liệu}{%
+    1. \texttt{calculation-service} gọi NestJS TCP lấy đầu vào từ \texttt{project-service} và tham số loài/công thức từ \texttt{catalog-service} (kèm dữ liệu ống nếu đã có mặt bằng).\\
+    2. Thực thi tuần tự 10 mô hình: (1) Sinh khối, (2) Thể tích bể, (3) Thức ăn, (4) Tải chất thải (TAN/TSS/CO\textsubscript{2}), (5) Nhu cầu oxy, (6) Cân bằng nước, (7) Lưu lượng tuần hoàn, (8) Lọc sinh học, (9) Tổn thất cột áp (dùng giả định có tài liệu nếu chưa có mặt bằng), (10) Điểm làm việc máy bơm.\\
+    3. Kiểm tra hoàn tất đầu ra; lưu kết quả theo \texttt{versionId} kèm đầu vào, giá trị trung gian, đơn vị SI, giả định, tên/phiên bản mô hình; phát sự kiện \texttt{CalculationCompleted} và báo MSG12.}
+  \frrow{Quy tắc \& FR}{BR-03, BR-04, BR-05, BR-20 \quad|\quad FR-06-01 đến FR-06-13 (UC-06).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh Bảng Kết quả Tính toán RAS \& Ngăn kéo Truy vết Công thức/Giả định.}}
+\end{specblock}
+
+\subsubsection{Lựa chọn thiết bị và cấu hình chuỗi xử lý (FR-07 / UC-07)}
+\begin{specblock}{3.2.7.1}{Duyệt, đề xuất tương thích công suất, chọn số lượng và sắp xếp chuỗi xử lý}
+  \frrow{Kích hoạt}{DES chuyển sang bước ``3. Chọn thiết bị'' khi kết quả tính toán hiện hành hợp lệ (không stale).}
+  \frrow{Tác nhân}{Designer (DES), System (SYS).}
+  \frrow{Mục đích}{Chọn tổ hợp thiết bị đạt công suất tính toán từ danh mục và thiết lập thứ tự chuỗi xử lý nước.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Tự động đối chiếu yêu cầu công suất với danh mục để gắn nhãn ``Tương thích''; hỗ trợ lọc theo nhóm thiết bị, công suất, đơn giá.\\
+    2. Chọn thiết bị và nhập số lượng (nguyên dương); nếu tổng công suất thiếu so với yêu cầu, hiển thị cảnh báo đỏ rõ mức chênh lệch (MSG14) và không xác nhận đạt.\\
+    3. Không có thiết bị phù hợp trong danh mục: thông báo MSG15, chặn xác nhận hợp lệ và gợi ý điều chỉnh thông số/ngân sách.\\
+    4. Sắp xếp chuỗi xử lý (Bể nuôi $\rightarrow$ Lọc cơ học $\rightarrow$ Lọc sinh học $\rightarrow$ Khử trùng/Oxy $\rightarrow$ Bơm); thay/xóa thiết bị đã đặt trên 3D sẽ đánh dấu mặt bằng và BOQ cần đồng bộ.}
+  \frrow{Quy tắc \& FR}{BR-05, BR-06 \quad|\quad FR-07-01 đến FR-07-07 (UC-07).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh Màn hình Lựa chọn Thiết bị \& Sơ đồ Chuỗi xử lý nước.}}
+\end{specblock}
+
+\subsubsection{Thiết kế mặt bằng 2D/3D và đường ống (FR-08 / UC-08)}
+\begin{specblock}{3.2.8.1}{Bố trí thiết bị 2D/3D (Three.js) và Phát hiện xung đột không gian}
+  \frrow{Kích hoạt}{DES mở bước ``4. Mặt bằng 2D/3D'' sau khi có kích thước khu vực và danh sách thiết bị đã chọn.}
+  \frrow{Tác nhân}{Designer (DES -- chỉnh sửa), Head Designer (HD -- chỉ xem), System (SYS).}
+  \frrow{Mục đích}{Trực quan hóa không gian bố trí thiết bị đồng bộ 2D/3D đúng tỷ lệ thực và phát hiện sớm xung đột.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Khởi tạo ranh giới khu vực thiết kế theo kích thước đã lưu; chuyển đổi đồng bộ giữa góc nhìn 2D và 3D tương tác (Three.js, duy trì $\ge 30$ FPS với $\le 50$ thiết bị).\\
+    2. Kéo thả đặt thiết bị, di chuyển tọa độ $(X, Y)$, xoay góc, xóa thiết bị; hỗ trợ phóng to, thu nhỏ, xoay camera và bật/tắt hiển thị kích thước.\\
+    3. Tự động kiểm tra hộp bao hình học để tô đỏ chồng lấn thiết bị hoặc vượt ranh giới (MSG17); đối chiếu số lượng thiết bị đã đặt với danh sách đã chọn/BOQ.\\
+    4. Lưu toàn bộ cấu trúc hình học vào MongoDB (\texttt{LayoutScenes}) theo \texttt{versionId}, phát sự kiện \texttt{project.layout.saved.v1} và báo MSG16.}
+  \frrow{Quy tắc \& FR}{BR-05, BR-07 \quad|\quad FR-08-01 đến FR-08-06, FR-08-09 đến FR-08-11 (UC-08).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh Trình biên tập Mặt bằng 2D/3D (Three.js Workspace) kèm cảnh báo xung đột không gian.}}
+\end{specblock}
+
+\begin{specblock}{3.2.8.2}{Kết nối và cấu hình tuyến đường ống cơ bản}
+  \frrow{Kích hoạt}{DES chọn công cụ ``Nối đường ống'' trên thanh công cụ trình biên tập 2D/3D khi mặt bằng có tối thiểu 2 thiết bị.}
+  \frrow{Tác nhân}{Designer (DES), System (SYS).}
+  \frrow{Mục đích}{Thiết lập tuyến đường ống kết nối các thiết bị trong chuỗi xử lý và cung cấp thông số thủy lực chính xác cho bước tính toán.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Tạo tuyến kết nối giữa các điểm kết nối (inlet/outlet) hợp lệ của thiết bị trên mặt bằng.\\
+    2. Chỉnh sửa hình dạng tuyến ống và cấu hình thông số ống hỗ trợ (chiều dài, đường kính, vật liệu/phụ kiện cơ bản).\\
+    3. Khi thay đổi thông số đường ống hoặc xóa thiết bị có nối ống, hệ thống đánh dấu các kết nối bị ảnh hưởng và tự động gắn cờ stale cho kết quả tính tổn thất cột áp (FR-06-09) và BOQ ống.}
+  \frrow{Quy tắc \& FR}{BR-05, BR-07 \quad|\quad FR-08-07, FR-08-08 (UC-08).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh Panel Cấu hình Đường ống \& Minh họa tuyến ống nối thiết bị trên không gian 2D/3D.}}
+\end{specblock}
+
+\subsubsection{Kiểm tra quy tắc và hỗ trợ giải thích AI (FR-09 / UC-09)}
+\begin{specblock}{3.2.9.1}{Chạy bộ quy tắc xác định trước và Yêu cầu AI giải thích/gợi ý tham khảo}
+  \frrow{Kích hoạt}{DES hoặc HD mở bước ``5. Kiểm tra thiết kế'' và nhấn ``Chạy kiểm tra quy tắc''.}
+  \frrow{Tác nhân}{Designer (DES), Head Designer (HD), System (SYS), AI Verification Service.}
+  \frrow{Mục đích}{Đảm bảo tính nhất quán kỹ thuật/không gian trước khi gửi duyệt và hỗ trợ diễn giải lỗi bằng AI.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Chạy bộ quy tắc (\texttt{verification-service}): kiểm tra (a) dữ liệu thiếu/stale, (b) tương thích công suất/chuỗi xử lý/kết nối, (c) xung đột không gian chưa xử lý từ mặt bằng.\\
+    2. Hiển thị báo cáo vi phạm (MSG18/MSG19): mã quy tắc, thiết bị bị ảnh hưởng và phân loại Blocking (chặn) / Warning (cảnh báo); lưu lịch sử vào MongoDB.\\
+    3. Giải thích AI: đóng gói ngữ cảnh kỹ thuật và mã lỗi (lọc bỏ hoàn toàn PII) gửi sang AI Service; hiển thị trong khung riêng gắn nhãn ``Nội dung tham khảo từ AI -- Không thay thế tính toán kỹ thuật'', tuyệt đối không tự sửa thiết kế.\\
+    4. Dự phòng \& Cổng chặn: AI gián đoạn trả 503 (MSG20) nhưng bộ quy tắc vẫn chạy bình thường; còn lỗi Blocking hoặc stale sẽ chặn gửi duyệt nội bộ.}
+  \frrow{Quy tắc \& FR}{BR-07, BR-08, BR-11, BR-20 \quad|\quad FR-09-01 đến FR-09-09 (UC-09).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh Báo cáo Kiểm tra Quy tắc \& Hộp thoại Giải thích AI tham khảo.}}
+\end{specblock}
+
+\subsubsection{Bóc tách khối lượng (BOQ), dự toán và so sánh phương án (FR-10 / UC-10)}
+\begin{specblock}{3.2.10.1}{Tự động sinh bảng BOQ và Đối chiếu ngân sách dự án}
+  \frrow{Kích hoạt}{DES hoặc HD mở bước ``6. BOQ \& Ngân sách'' trên phiên bản hiện hành.}
+  \frrow{Tác nhân}{Designer (DES), Head Designer (HD), System (SYS).}
+  \frrow{Mục đích}{Tổng hợp khối lượng, đơn giá, thành tiền thiết bị/đường ống và xác định trạng thái đạt hay vượt ngân sách.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Sinh BOQ (\texttt{proposal-service}): tổng hợp mã thiết bị, số lượng, đơn vị tính, đơn giá chụp từ danh mục và tính thành tiền từng dòng + tổng chi phí theo cùng loại tiền tệ.\\
+    2. Tính khối lượng và chi phí đường ống khi dữ liệu mặt bằng/đơn giá đầy đủ; hạng mục chưa có đơn giá phải đánh dấu rõ ``Chưa có đơn giá'' (tuyệt đối không gán bằng 0).\\
+    3. Đối chiếu ngân sách: hiển thị Đạt ngân sách hoặc cảnh báo Vượt ngân sách (MSG21 kèm số tiền và \% chênh lệch); tự động cập nhật BOQ khi thiết bị/ống/đơn giá đổi.}
+  \frrow{Quy tắc \& FR}{BR-05, BR-09 \quad|\quad FR-10-01 đến FR-10-04, FR-10-07, FR-10-08 (UC-10).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh Màn hình Bảng BOQ chi tiết \& Thẻ đối chiếu Ngân sách.}}
+\end{specblock}
+
+\begin{specblock}{3.2.10.2}{Tạo phương án thay thế, So sánh song song và Ghi nhận quyết định ngân sách}
+  \frrow{Kích hoạt}{DES nhấn ``+ Tạo phương án thay thế'', mở tab ``So sánh phương án'' hoặc HD/DES mở ``Quyết định ngân sách''.}
+  \frrow{Tác nhân}{Designer (DES), Head Designer (HD), Customer (CUS), System (SYS).}
+  \frrow{Mục đích}{Hỗ trợ tối ưu phương án kỹ thuật/chi phí và xử lý minh bạch trường hợp dự toán vượt ngân sách.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Tạo phương án thay thế: lưu cấu hình phương án riêng biệt trong cùng dự án mà không ghi đè phương án gốc.\\
+    2. So sánh song song: hiển thị các phương án trên cùng đơn vị SI, thông số kỹ thuật, diện tích bố trí và tổng chi phí cùng loại tiền tệ.\\
+    3. Ghi nhận quyết định ngân sách: khi vượt ngân sách và danh mục không có thiết bị rẻ hơn, ghi nhận quyết định của CUS: đồng ý tăng $\rightarrow$ lưu ngân sách mới và quay lại tính toán (UC-06); từ chối $\rightarrow$ đóng phiên bản (\texttt{CLOSED\_BUDGET\_REJECTED}).}
+  \frrow{Quy tắc \& FR}{BR-10, BR-17 \quad|\quad FR-10-05, FR-10-06, FR-10-09 (UC-10).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh Bảng So sánh Phương án song song \& Modal Ghi nhận Quyết định Ngân sách.}}
+\end{specblock}
+
+\subsubsection{Quản lý phiên bản và kiểm duyệt nội bộ (FR-11, FR-12 / UC-11, UC-12)}
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.92\linewidth}{\centering\vspace{0.7cm}
+\todo{Chèn hình \texttt{figures/version-state-diagram.png} (draw.io) mô tả vòng đời trạng thái phiên bản: \texttt{DRAFT} $\rightarrow$ \texttt{PENDING\_INTERNAL\_REVIEW} $\rightarrow$ [\texttt{REVISION\_REQUIRED} (tăng PATCH)] / \texttt{INTERNAL\_APPROVED} $\rightarrow$ \texttt{PENDING\_CUSTOMER\_REVIEW} (khóa bất biến) $\rightarrow$ \texttt{CLOSED\_*} (4 lý do).}
+\vspace{0.7cm}}}
+\caption{Sơ đồ vòng đời trạng thái phiên bản thiết kế}\label{fig:version-state}
+\end{figure}
+
+\begin{specblock}{3.2.11.1}{Quản lý lịch sử phiên bản (MAJOR.MINOR.PATCH), So sánh, Khôi phục và Mở lại MAJOR}
+  \frrow{Kích hoạt}{HD hoặc DES mở tab ``Lịch sử phiên bản'' trong chi tiết dự án.}
+  \frrow{Tác nhân}{Head Designer (HD), Designer (DES), System (SYS).}
+  \frrow{Mục đích}{Bảo toàn bản chụp lịch sử (snapshot), kiểm soát quy tắc đánh số phiên bản và khóa bất biến bản đã phát hành.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Hiển thị danh sách phiên bản: mã \texttt{V\{MAJOR\}.\{MINOR\}.\{PATCH\}}, thời gian tạo, người tạo, trạng thái, lý do sửa/đóng.\\
+    2. Quy tắc đánh số (BR-18): \texttt{V1.0.0} khi tạo dự án; tăng PATCH khi xác nhận sửa sau duyệt nội bộ/phản hồi khách (MSG27); tăng MINOR khi đổi lớn phương án trong dự án đang mở; HD tăng MAJOR (\texttt{V2.0.0}) khi tái sử dụng từ dự án đã đóng.\\
+    3. So sánh 2 phiên bản lịch sử (đầu vào, thiết bị, BOQ); khôi phục bản cũ thành bản nháp mới không ghi đè gốc; bản đã phát hành/duyệt/đóng khóa chỉnh sửa trực tiếp (409 Conflict, MSG26).}
+  \frrow{Quy tắc \& FR}{BR-02, BR-15, BR-17, BR-18 \quad|\quad FR-11-01 đến FR-11-09 (UC-11).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh Lịch sử Phiên bản \& So sánh khác biệt giữa 2 Phiên bản.}}
+\end{specblock}
+
+\begin{specblock}{3.2.11.2}{Gửi duyệt nội bộ và Trưởng nhóm rà soát phê duyệt / yêu cầu chỉnh sửa}
+  \frrow{Kích hoạt}{DES nhấn ``Gửi kiểm duyệt nội bộ''; HD mở ``Hàng đợi chờ duyệt'' và chọn hồ sơ.}
+  \frrow{Tác nhân}{Designer (DES -- gửi), Head Designer (HD -- duyệt), System (SYS), Email Service.}
+  \frrow{Mục đích}{Thẩm định chất lượng chuyên môn trước khi xuất và phát hành hồ sơ đề xuất cho khách hàng.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Gửi duyệt (DES): kiểm tra cổng điều kiện (không còn lỗi Blocking, không stale, đủ BOQ); thiếu điều kiện chặn 422 (MSG22). Đạt chuẩn $\rightarrow$ chuyển \texttt{PENDING\_INTERNAL\_REVIEW}, gửi email HD và báo MSG23.\\
+    2. Rà soát đồng bộ (HD): hiển thị đồng nhất đầu vào, truy vết tính toán, 3D chỉ đọc, kiểm tra quy tắc và BOQ của đúng phiên bản.\\
+    3. Phê duyệt nội bộ $\rightarrow$ \texttt{INTERNAL\_APPROVED} (MSG24), mở quyền xuất đề xuất. Yêu cầu sửa (nhận xét bắt buộc) $\rightarrow$ \texttt{REVISION\_REQUIRED} (MSG25); DES tạo bản PATCH sửa và gửi lại (giữ nguyên lịch sử duyệt cũ).}
+  \frrow{Quy tắc \& FR}{BR-11, BR-12, BR-16 \quad|\quad FR-12-01 đến FR-12-06 (UC-12).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh Hàng đợi Chờ duyệt \& Màn hình Rà soát Hồ sơ Nội bộ.}}
+\end{specblock}
+
+\subsubsection{Phát hành hồ sơ đề xuất và Cổng Khách hàng (FR-13 / UC-13)}
+\begin{specblock}{3.2.12.1}{Tổng hợp hồ sơ đề xuất, Xuất PDF nền và Tạo liên kết chia sẻ}
+  \frrow{Kích hoạt}{HD hoặc DES chọn phiên bản \texttt{INTERNAL\_APPROVED} $\rightarrow$ mục ``Hồ sơ đề xuất''.}
+  \frrow{Tác nhân}{Head Designer (HD -- phát hành), Designer (DES -- tạo/xuất PDF), System, Email Service.}
+  \frrow{Mục đích}{Đóng gói bản chụp đề xuất sang PDF 1.7 và phát hành liên kết chia sẻ bảo mật cho khách hàng.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Tổng hợp bản chụp bất biến (đầu vào, tóm tắt tính toán, mặt bằng, thiết bị, BOQ) khớp 100\% bản đã duyệt nội bộ (chặn bản nháp).\\
+    2. Xuất PDF nền (\texttt{POST /api/v1/proposals/\{id\}/export-pdf}): trả ngay \texttt{202 Accepted} kèm \texttt{jobId} (MSG28), worker kết xuất PDF 1.7 tiếng Việt Unicode lưu S3/MinIO trong $\le 10$ giây (MSG29).\\
+    3. Sinh liên kết chia sẻ 256-bit (lưu SHA-256, mặc định 14 ngày); HD phát hành $\rightarrow$ khóa phiên bản, chuyển \texttt{PENDING\_CUSTOMER\_REVIEW}, gửi email và báo MSG30.}
+  \frrow{Quy tắc \& FR}{BR-13, BR-15, BR-20 \quad|\quad FR-13-01 đến FR-13-04 (UC-13).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh Màn hình Tạo, Xuất PDF \& Phát hành Hồ sơ Đề xuất.}}
+\end{specblock}
+
+\begin{specblock}{3.2.12.2}{Cổng Khách hàng xem 3D/BOQ/PDF và Ghi nhận Phản hồi/Phê duyệt}
+  \frrow{Kích hoạt}{Customer đăng nhập tài khoản được gán hoặc mở URL \texttt{/api/v1/public/shares/\{shareToken\}}.}
+  \frrow{Tác nhân}{Customer (CUS), HD \& DES (xử lý phản hồi), System (SYS).}
+  \frrow{Mục đích}{Giúp khách hàng trực quan hóa phương án 3D/BOQ/PDF chỉ đọc (tối đa 3 thao tác) và ghi nhận quyết định minh bạch.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Xem chỉ đọc: xem tổng quan, 3D tương tác, BOQ, tải PDF (tài khoản được gán xem thêm mốc tiến độ). Cổng công khai chỉ cho phép GET (ghi trả 405), rate-limit 30 req/phút/IP, lọc sạch nhận xét nội bộ và giá vốn.\\
+    2. Phản hồi \& Quyết định (chỉ tài khoản xác thực): gửi yêu cầu sửa (MSG33; nhóm chấp nhận $\rightarrow$ đóng bản cũ, tạo bản PATCH mới); Phê duyệt $\rightarrow$ \texttt{CLOSED\_APPROVED} (MSG32); Từ chối cuối $\rightarrow$ \texttt{CLOSED\_REJECTED}.\\
+    3. Hết hạn 14 ngày không phản hồi: tự động đóng \texttt{CLOSED\_EXPIRED} và liên kết trả \texttt{410 Gone} (MSG31). Lưu vết đầy đủ lịch sử phản hồi.}
+  \frrow{Quy tắc \& FR}{BR-14, BR-15, BR-16, BR-17 \quad|\quad FR-13-05 đến FR-13-12 (UC-13).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh Cổng Khách hàng (3D Read-Only, BOQ, PDF, Mốc tiến độ \& Hộp thoại Phê duyệt).}}
+\end{specblock}
+
+\subsubsection{Quản lý tồn kho thiết bị và Thống kê doanh thu (FR-14 / UC-14)}
+\begin{specblock}{3.2.13.1}{Quản lý tồn kho thiết bị (nhập tay)}
+  \frrow{Kích hoạt}{Administrator chọn ``Tồn kho thiết bị'' trên thanh điều hướng.}
+  \frrow{Tác nhân}{Administrator (ADM -- độc quyền), System (SYS).}
+  \frrow{Mục đích}{Theo dõi và cập nhật số lượng tồn kho thực tế của các thiết bị trong danh mục.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Hiển thị thẻ tổng hợp tồn kho và bảng thiết bị (Mã, Tên thiết bị, Nhóm, Số lượng tồn, Cập nhật lần cuối); hỗ trợ tìm kiếm theo mã/tên.\\
+    2. Cập nhật tồn kho thủ công: ADM nhập số lượng tồn mới hoặc điều chỉnh nhập/xuất; hệ thống kiểm tra số nguyên không âm (số âm chặn 422 MSG34), lưu và báo MSG35.}
+  \frrow{Quy tắc \& FR}{BR-01 \quad|\quad FR-14-01 đến FR-14-03 (UC-14).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh Màn hình Quản lý Tồn kho Thiết bị \& Modal Cập nhật số lượng tồn.}}
+\end{specblock}
+
+\begin{specblock}{3.2.13.2}{Xem thống kê bán hàng và báo cáo doanh thu xác nhận theo kỳ}
+  \frrow{Kích hoạt}{Administrator chọn ``Thống kê doanh thu'' trên thanh điều hướng.}
+  \frrow{Tác nhân}{Administrator (ADM -- độc quyền), System (SYS).}
+  \frrow{Mục đích}{Tổng hợp kết quả bán hàng và doanh thu thực tế theo khoảng thời gian/kỳ báo cáo.}
+  \frrow{Xử lý dữ liệu}{%
+    1. Chọn bộ lọc kỳ báo cáo (Tháng, Quý, Năm hoặc khoảng ngày từ--đến).\\
+    2. Hệ thống chỉ tổng hợp từ dữ liệu bán hàng đã xác nhận (\texttt{SalesRecords}) nằm trong kỳ; tuyệt đối không cộng dồn giá trị dự toán BOQ hay hồ sơ mới được khách duyệt (BR-19).\\
+    3. Hiển thị thẻ KPI (Tổng đơn xác nhận, Tổng doanh thu theo tiền tệ) và bảng/biểu đồ chi tiết theo kỳ.}
+  \frrow{Quy tắc \& FR}{BR-01, BR-19 \quad|\quad FR-14-04, FR-14-05 (UC-14).}
+  \frrow{Giao diện}{\todo{Chèn wireframe/ảnh Màn hình Thống kê Bán hàng \& Biểu đồ Doanh thu xác nhận theo kỳ.}}
+\end{specblock}
