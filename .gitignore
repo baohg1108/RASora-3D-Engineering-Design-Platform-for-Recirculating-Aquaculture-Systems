@@ -73,3 +73,5 @@ _build/
 *.pdf
  
 !**/figures/*.pdf
+
+/docs/private/*
