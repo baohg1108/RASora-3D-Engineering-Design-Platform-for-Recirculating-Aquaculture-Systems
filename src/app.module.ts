@@ -11,6 +11,7 @@ import { AuthModule } from './modules/identity/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { SpeciesModule } from './modules/catalog/species/species.module';
 import { EquipmentModule } from './modules/catalog/equipment/equipment.module';
+import { ProjectModule } from './modules/projects/project.module';
 
 @Module({
   imports: [
@@ -34,6 +35,9 @@ import { EquipmentModule } from './modules/catalog/equipment/equipment.module';
     // load catalog module
     SpeciesModule,
     EquipmentModule,
+
+    //load projects module
+    ProjectModule,
   ],
   providers: [
     {
