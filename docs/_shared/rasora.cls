@@ -1,11 +1,11 @@
-% ============================================================
+
 % rasora.cls - Lớp tài liệu dùng chung của dự án Rasora
 %
 % CÁCH DÙNG (đầu mỗi main.tex):
 %     \newcommand{\sharedpath}{../../_shared}   % đổi nếu thư mục sâu hơn
 %     \documentclass{\sharedpath/rasora}
 %
-% CHUẨN TRÌNH BÀY (văn bản học thuật/kỹ thuật tiếng Việt)
+% CHUẨN TRÌNH BÀY
 %   Khổ giấy ........ A4
 %   Lề .............. trái 3 cm (đóng gáy), phải 2 cm, trên 2,5 cm, dưới 2,5 cm
 %   Font ............ Times New Roman 13 pt (tự dùng TeX Gyre Termes nếu máy
@@ -21,7 +21,6 @@
 %   2. Font và cỡ chữ                6. Bảng, khối yêu cầu, code
 %   3. Trang giấy và header/footer   7. Tiện ích (TODO)
 %   4. Thông tin tài liệu (meta)     8. Trang bìa, kiểm soát tài liệu, mục lục
-% ============================================================
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesFile{rasora.cls}[2026/12/19 v1.1.0 Rasora documentation class]
 
@@ -180,7 +179,7 @@
   \def\subsubsectionautorefname{Mục}\def\figureautorefname{Hình}
   \def\tableautorefname{Bảng}\def\appendixautorefname{Phụ lục}}
 
-% 5. TIÊU ĐỀ, DANH SÁCH, CAPTION
+% 5. TITLE, LISTS & CAPTION
 \titleformat{\section}
   {\normalfont\fontsize{15}{18}\selectfont\bfseries}{\thesection.}{0.6em}{}
 \titleformat{\subsection}
@@ -205,7 +204,7 @@
 \newbool{rs@lists}
 \newcommand\IncludeLists{\booltrue{rs@lists}}
 
-% 6. BẢNG, KHỐI YÊU CẦU, CODE--
+% 6. TABLE, SPEC BLOCK, CODE
 \renewcommand{\arraystretch}{1.25}
 \setlength{\tabcolsep}{5pt}
 % Trong bảng: chữ nhỏ hơn và giãn dòng đơn
@@ -251,18 +250,14 @@
   captionpos=b,backgroundcolor=\color{rscodebg},columns=fullflexible,
   keepspaces=true}
 
-% ------------------------------------------------------------
-% 7. TIỆN ÍCH: ĐÁNH DẤU TODO
-% ------------------------------------------------------------
+% 7. UTILITY (TODO)
 \newcounter{rs@todo}
 % \texorpdfstring giúp \todo dùng được cả trong tiêu đề mục (bookmark PDF)
 \DeclareRobustCommand\todo[1]{\texorpdfstring{\leavevmode\stepcounter{rs@todo}{\color{red}\bfseries[TODO: #1]}}{[TODO: #1]}}
 \AtEndDocument{\ifnum\value{rs@todo}>0
   \ClassWarningNoLine{rasora}{Còn TODO chưa xử lý (đếm được \arabic{rs@todo} lần xuất hiện)}\fi}
 
-% ------------------------------------------------------------
-% 8. TRANG BÌA, KIỂM SOÁT TÀI LIỆU, MỤC LỤC
-% ------------------------------------------------------------
+% 8. COVER, CONTROL TABLE, TOC
 \newcommand\rs@fronttitle[1]{{\normalfont\fontsize{15}{18}\selectfont\bfseries #1\par}\vspace{6pt}}
 
 \newcommand\rs@cover{%

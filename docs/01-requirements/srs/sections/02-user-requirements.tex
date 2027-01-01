@@ -1,0 +1,54 @@
+\section{Yêu cầu người dùng}\label{sec:user-requirements}
+
+\subsection{Tác nhân hệ thống (System Actors)}
+\begin{longtable}{|L{0.9cm}|L{3.2cm}|L{2cm}|p{\restwidth{6.1cm}{4}}|}
+\caption{Mô tả tác nhân hệ thống}\label{tab:actors}\\ \hline
+\hrow \hc{STT} & \hc{Tác nhân (Mã)} & \hc{Loại} & \hc{Mô tả vai trò và trách nhiệm chính} \\ \hline
+\endfirsthead
+\multicolumn{4}{l}{\small\itshape (tiếp bảng trước)}\\ \hline
+\hrow \hc{STT} & \hc{Tác nhân (Mã)} & \hc{Loại} & \hc{Mô tả vai trò và trách nhiệm chính} \\ \hline
+\endhead
+1 & Administrator (ADM) & Người dùng & Quản trị tài khoản và phân quyền RBAC; quản trị danh mục dùng chung (loài thủy sản, thiết bị, đơn giá, mô hình 2D/3D, tham số tính toán, mẫu thiết kế); cập nhật tồn kho thủ công và xem thống kê bán hàng, doanh thu xác nhận. \\ \hline
+2 & Head Designer (HD) & Người dùng & Kỹ sư trưởng có chuyên môn sâu về RAS. Tạo dự án, phân công Designer/Customer/nhiệm vụ, theo dõi tiến độ qua Dashboard, kiểm duyệt nội bộ, yêu cầu chỉnh sửa hoặc phê duyệt phát hành, mở lại phiên bản MAJOR sau khi đóng dự án. \\ \hline
+3 & Designer (DES) & Người dùng & Kỹ sư thiết kế làm việc trên Web 2D/3D: tạo dự án, nhập đầu vào, chạy tính toán RAS, chọn thiết bị và chuỗi xử lý, bố trí mặt bằng 2D/3D và đường ống, xử lý lỗi kiểm tra/AI, lập BOQ, so sánh phương án và gửi duyệt nội bộ. \\ \hline
+4 & Customer (CUS) & Người dùng & Chủ đầu tư/khách hàng với 2 chế độ: (1) Tài khoản được gán: xem tổng quan, mốc tiến độ, 3D, BOQ, PDF và gửi phản hồi/phê duyệt/từ chối; (2) Liên kết chia sẻ công khai: chỉ xem (read-only) 3D, BOQ, PDF không cần đăng nhập. \\ \hline
+5 & System (SYS) & Nội bộ & Tác vụ xử lý tự động phía Backend: kiểm tra hợp lệ dữ liệu, gắn cờ Stale Data qua RabbitMQ, chạy bộ quy tắc, đánh số/khóa phiên bản, xuất PDF nền và tự động đóng phiên bản quá hạn 14 ngày. \\ \hline
+6 & External Systems & Hệ thống ngoài & Google Identity (\texttt{EXT-G}: OAuth 2.0), AI Verification Service (\texttt{EXT-AI}: giải thích lỗi và gợi ý tham khảo), Email Service (\texttt{EXT-MAIL}: gửi thông báo duyệt và liên kết đề xuất). \\ \hline
+\end{longtable}
+
+\subsection{Ca sử dụng (Use Cases)}
+
+\subsubsection{Sơ đồ ca sử dụng (Use Case Diagram)}
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.92\linewidth}{\centering\vspace{1.1cm}
+\todo{Chèn hình \texttt{figures/use-case-diagram.png} (vẽ bằng draw.io) thể hiện 4 Actor (ADM, HD, DES, CUS), 3 Hệ thống ngoài và 14 Use Case (UC-01 đến UC-14) của phiên bản Web v1.}
+\vspace{1.1cm}}}
+\caption{Sơ đồ ca sử dụng tổng quan hệ thống RASora (Web v1)}\label{fig:use-case-diagram}
+\end{figure}
+
+\subsubsection{Danh mục và mô tả ca sử dụng}
+\textit{Lưu ý phạm vi:} Ca sử dụng \texttt{UC-15} (Ứng dụng di động Flutter) trong đề xuất ban đầu đã được chuyển sang giai đoạn mở rộng sau v1 theo giới hạn \textbf{LI-01} (Mục \ref{sec:product-overview}); bảng dưới đây đặc tả đầy đủ 14 ca sử dụng thuộc phạm vi triển khai Web Application v1.
+
+\begin{longtable}{|L{1.5cm}|L{3.6cm}|L{2.5cm}|p{\restwidth{7.6cm}{4}}|}
+\caption{Danh mục ca sử dụng hệ thống (UC-01 -- UC-14)}\label{tab:use-cases}\\ \hline
+\hrow \hc{Mã UC} & \hc{Tên ca sử dụng} & \hc{Tác nhân} & \hc{Mô tả tóm tắt nghiệp vụ} \\ \hline
+\endfirsthead
+\multicolumn{4}{l}{\small\itshape (tiếp bảng trước)}\\ \hline
+\hrow \hc{Mã UC} & \hc{Tên ca sử dụng} & \hc{Tác nhân} & \hc{Mô tả tóm tắt nghiệp vụ} \\ \hline
+\endhead
+UC-01 & Đăng nhập và truy cập tài nguyên & All (EXT-G, SYS) & Xác thực bằng Google OAuth 2.0 hoặc Email/Mật khẩu, cấp JWT RS256 và Refresh Cookie xoay vòng, quản lý hồ sơ cá nhân, đăng xuất và kiểm soát quyền tại Kong Gateway. \\ \hline
+UC-02 & Quản trị tài khoản người dùng & ADM (SYS) & Tra cứu, lọc, cấp tài khoản mới, gán/đổi vai trò RBAC và vô hiệu hóa/kích hoạt lại tài khoản (tự động thu hồi phiên khi khóa). \\ \hline
+UC-03 & Quản lý dự án thiết kế & HD, DES (SYS) & Tạo dự án (tự khởi tạo \texttt{V1.0.0}), tìm kiếm, cập nhật mô tả, phân công DES/CUS/nhiệm vụ, theo dõi tiến độ qua Dashboard, lưu trữ và đóng dự án. \\ \hline
+UC-04 & Quản lý danh mục tham chiếu & ADM, DES, HD & ADM quản lý loài thủy sản (v1: 01 loài chuẩn), thiết bị, thông số kỹ thuật, đơn giá, mô hình 2D/3D, tham số công thức, mẫu thiết kế; DES/HD tra cứu và áp dụng mẫu. \\ \hline
+UC-05 & Thiết lập thông số đầu vào & DES (SYS) & Nhập kích thước mặt bằng, loài nuôi, mục tiêu sản xuất/cho ăn, chất lượng nước, ngân sách kèm đơn vị SI; kiểm tra hợp lệ và đánh dấu Stale Data khi sửa đổi. \\ \hline
+UC-06 & Tính toán kỹ thuật RAS & DES (SYS) & Thực thi 10 mô hình toán học RAS có truy vết (sinh khối, thể tích bể, thức ăn, chất thải, oxy, cân bằng nước, lưu lượng, lọc sinh học, tổn thất cột áp, điểm bơm) và tính lại khi đầu vào/ống đổi. \\ \hline
+UC-07 & Lựa chọn và cấu hình thiết bị & DES (SYS) & Duyệt/lọc danh mục, nhận đề xuất thiết bị đạt công suất tính toán, chọn số lượng, kiểm tra thiếu công suất và sắp xếp thành chuỗi xử lý nước. \\ \hline
+UC-08 & Thiết kế mặt bằng 2D/3D và ống & DES (HD, SYS) & Bố trí mô hình thiết bị đồng bộ 2D/3D (Three.js), tạo/sửa tuyến đường ống cơ bản, tự động phát hiện xung đột (chồng lấn, vượt biên) và lưu vào MongoDB. \\ \hline
+UC-09 & Kiểm tra quy tắc và giải thích AI & DES, HD (SYS, EXT-AI) & Chạy bộ quy tắc tính nhất quán (Blocking/Warning), gọi AI giải thích lỗi và gợi ý tham khảo (không sửa số liệu, không gửi PII) và chặn gửi duyệt khi còn lỗi Blocking. \\ \hline
+UC-10 & Tạo BOQ và so sánh phương án & DES, HD (CUS, SYS) & Tự động sinh bảng BOQ thiết bị và đường ống, đối chiếu ngân sách, tạo/so sánh phương án thay thế và ghi nhận quyết định điều chỉnh ngân sách của khách hàng. \\ \hline
+UC-11 & Quản lý phiên bản thiết kế & HD, DES (SYS) & Lưu snapshot theo \texttt{V\{MAJOR\}.\{MINOR\}.\{PATCH\}}, tăng PATCH/MINOR/MAJOR theo quy tắc, xem lịch sử, so sánh, khôi phục bản nháp, khóa bất biến và đóng phiên bản. \\ \hline
+UC-12 & Gửi và kiểm duyệt nội bộ & DES, HD (SYS, EXT-MAIL) & DES gửi bản đạt chuẩn lên hàng đợi duyệt; HD rà soát đồng bộ toàn bộ hồ sơ và ra quyết định Phê duyệt nội bộ hoặc Yêu cầu chỉnh sửa kèm nhận xét. \\ \hline
+UC-13 & Phát hành và xem xét đề xuất & HD, DES, CUS (SYS, EXT-MAIL) & Tổng hợp hồ sơ, xuất PDF nền (202 Accepted), tạo liên kết chia sẻ GET-only, phát hành cho CUS xem 3D/BOQ/PDF và ghi nhận phê duyệt/yêu cầu sửa/từ chối hoặc hết hạn 14 ngày. \\ \hline
+UC-14 & Tồn kho và thống kê tài chính & ADM (SYS) & Quản lý số lượng tồn kho thiết bị (nhập tay, chặn số âm) và xem thống kê bán hàng, doanh thu cơ bản theo kỳ từ dữ liệu bán hàng đã xác nhận. \\ \hline
+\end{longtable}

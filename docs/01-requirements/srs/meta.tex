@@ -1,40 +1,29 @@
+% ============================================================
+% latexmk -xelatex main.tex
 % KHI SỬA NỘI DUNG TÀI LIỆU, TRONG CÙNG PR PHẢI LÀM 3 VIỆC:
 %   1. Tăng \DocVersion           (ví dụ 0.1.0 -> 0.2.0)
 %   2. Thêm 1 dòng \AddRevision   (xuống CUỐI danh sách, không sửa dòng cũ)
-%   3. Đổi \DocStatus nếu trạng thái thay đổi (chưa cần thiết)
+%   3. Đổi \DocStatus nếu trạng thái thay đổi
 %
-% TĂNG SỐ NÀO?  (dạng MAJOR.MINOR.PATCH)
-%   PATCH  x.y.Z  sửa chính tả, diễn đạt, làm rõ (không đổi ý nghĩa)   0.2.0 -> 0.2.1
-%   MINOR  x.Y.0  thêm hoặc đổi yêu cầu, thêm chương                  0.2.1 -> 0.3.0
-%   MAJOR  X.0.0  đổi phạm vi hoặc cấu trúc lớn; bản duyệt đầu tiên   0.3.0 -> 1.0.0
-%   (nhiều thay đổi cùng lúc: tăng theo mức CAO nhất, số thấp hơn về 0)
+% QUY TẮC TĂNG SỐ (MAJOR.MINOR.PATCH):
+%   - PATCH (x.y.Z): sửa chính tả, diễn đạt, làm rõ (không đổi ý nghĩa).
+%   - MINOR (x.Y.0): thêm/đổi yêu cầu, tái cấu trúc chương/layout khi còn Draft (0.x.y).
+%   - MAJOR (X.0.0): bản chốt duyệt đầu tiên (Approved -> 1.0.0) hoặc đổi phạm vi lớn sau khi đã Approved.
 %
-% TRẠNG THÁI \DocStatus (chỉ ghi 1 trong 3):
-%   Draft     đang viết, version 0.x.y
-%   Review    viết xong, chờ người khác góp ý
-%   Approved  người phê duyệt đã đồng ý, version 1.0.0 trở lên
-%             (KHÔNG tự ghi Approved khi chưa được duyệt)
-%
-% LƯU Ý:
-%   - \DocVersion PHẢI trùng version của dòng \AddRevision CUỐI.
-%     Lệch nhau thì biên dịch BÁO LỖI.
-%   - \DocOwner chỉ đổi khi bàn giao trách nhiệm.
-%     Người mới đóng góp thì thêm tên vào \DocAuthors.
-%   - Mã Jira ghi đúng như hiển thị, ví dụ RAS-7 (không viết RAS-007).
+% LƯU Ý: \DocVersion PHẢI trùng version dòng \AddRevision CUỐI; nếu đã commit 0.2.0
+%        trước đó thì nâng tiếp lên 0.3.0 khi áp dụng bản cập nhật này.
 % ============================================================
 
 \DocID{RAS.SRS.01}
 \DocTitle{Đặc tả yêu cầu phần mềm}
-\DocSubtitle{Software Requirements Specification}
-\DocVersion{0.1.0}               %
-\DocStatus{Draft}              % Draft | Review | Approved
+\DocSubtitle{Software Requirements Specification -- Phiên bản Web Application v1}
+\DocVersion{0.3.0}
+\DocStatus{Draft}
 \DocOwner{Hoàng Gia Bảo}
-\DocAuthors{Hoàng Gia Bảo}       % 
+\DocAuthors{Hoàng Gia Bảo, Văn Ngọc Phương}
 \DocReviewer{Hoàng Gia Bảo, Văn Ngọc Phương}
 \DocApprover{Nguyễn Văn Chiến}
 
 \AddRevision{0.1.0}{2026-12-20}{Hoàng Gia Bảo}{Initialize framework document}{RAS-6}
-
-
-
-
+\AddRevision{0.2.0}{2026-12-31}{Hoàng Gia Bảo, Văn Ngọc Phương}{Tái cấu trúc SRS theo chuẩn 5 chương (Web v1), tách chi tiết 23 đặc tả màn hình, bổ sung Screen Flow, Screen Authorization, Non-screen Functions, CR, MSG, RC-01--03, RTM (FR \& NFR) và bảng 115 FR}{RAS-6}
+\AddRevision{0.3.0}{2027-01-01}{Hoàng Gia Bảo}{Tái cấu trúc SRS theo chuẩn SRS mẫu, loại bỏ các đề mục thừa hoặc không quan trọng. Bổ sung các yêu cầu chi tiết của hệ thống. } {RAS-58}

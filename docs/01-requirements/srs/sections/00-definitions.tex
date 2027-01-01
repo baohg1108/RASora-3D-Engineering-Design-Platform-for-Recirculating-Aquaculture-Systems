@@ -1,0 +1,29 @@
+\section*{Định nghĩa và từ viết tắt}
+\addcontentsline{toc}{section}{Định nghĩa và từ viết tắt}
+\label{sec:definitions}
+
+Bảng dưới đây thống nhất các thuật ngữ chuyên ngành và từ viết tắt được sử dụng xuyên suốt tài liệu Đặc tả Yêu cầu Phần mềm (SRS) của dự án RASora (đồng bộ với \path{docs/00-governance/glossary.md}).
+
+\begin{longtable}{|L{2.9cm}|L{4.2cm}|p{\restwidth{7.1cm}{3}}|}
+\caption{Định nghĩa thuật ngữ và từ viết tắt}\label{tab:definitions}\\ \hline
+\hrow \hc{Thuật ngữ} & \hc{Tên đầy đủ} & \hc{Mô tả chi tiết} \\ \hline
+\endfirsthead
+\multicolumn{3}{l}{\small\itshape (tiếp bảng trước)}\\ \hline
+\hrow \hc{Thuật ngữ} & \hc{Tên đầy đủ} & \hc{Mô tả chi tiết} \\ \hline
+\endhead
+RAS & Recirculating Aquaculture System & Hệ thống nuôi trồng thủy sản tuần hoàn, tái sử dụng nước qua chuỗi xử lý cơ học, sinh học và khử trùng. \\ \hline
+SRS & Software Requirements Specification & Tài liệu đặc tả yêu cầu phần mềm, làm căn cứ thống nhất cho thiết kế, lập trình, kiểm thử và nghiệm thu. \\ \hline
+BOQ & Bill of Quantities & Bảng bóc tách khối lượng thiết bị, đường ống và dự toán chi phí đầu tư của một phiên bản thiết kế. \\ \hline
+RBAC & Role-Based Access Control & Cơ chế phân quyền truy cập dựa trên vai trò người dùng, thực thi bắt buộc tại tầng Backend. \\ \hline
+Stale Data & Dữ liệu phụ thuộc lỗi thời & Trạng thái dữ liệu bước sau (tính toán, kiểm tra, BOQ) không còn khớp do thông số đầu vào, thiết bị hoặc đường ống đã thay đổi. \\ \hline
+JWT / JWKS & JSON Web Token / JSON Web Key Set & Chuẩn mã xác thực ký bất đối xứng RS256 và bộ khóa công khai dùng để xác minh tại Kong API Gateway. \\ \hline
+ERD & Entity Relationship Diagram & Sơ đồ thực thể liên kết mô tả các thực thể dữ liệu cốt lõi và mối quan hệ giữa chúng. \\ \hline
+UC / FR / NFR & Use Case / Functional / Non-Functional Req. & Ca sử dụng, Yêu cầu chức năng và Yêu cầu phi chức năng của hệ thống. \\ \hline
+BR / CR / MSG & Business Rule / Common Req. / Message & Quy tắc nghiệp vụ, Yêu cầu chung toàn hệ thống và Danh mục thông báo ứng dụng. \\ \hline
+AC / RC / RTM & Acceptance / Reference Case / Traceability Matrix & Tiêu chí nghiệm thu, Bộ bài toán tính toán đối chuẩn và Ma trận truy vết yêu cầu. \\ \hline
+CCU & Concurrent Users & Số lượng người dùng truy cập và thao tác đồng thời trên hệ thống tại cùng một thời điểm. \\ \hline
+DLQ & Dead Letter Queue & Hàng đợi chứa thông điệp lỗi trên RabbitMQ sau khi consumer thử lại tối đa 3 lần không thành công. \\ \hline
+PII & Personally Identifiable Information & Thông tin định danh cá nhân (email, số điện thoại\ldots) tuyệt đối không được gửi sang dịch vụ AI bên ngoài. \\ \hline
+SI & International System of Units & Hệ đơn vị đo lường quốc tế bắt buộc trong hệ thống (m, m\textsuperscript{3}, m\textsuperscript{3}/h, kg/m\textsuperscript{3}, kW, bar). \\ \hline
+ADM / HD / DES / CUS & Admin / Head Designer / Designer / Customer & Mã viết tắt 4 vai trò người dùng chính trong hệ thống RASora (kèm \texttt{SYS} đại diện xử lý tự động). \\ \hline
+\end{longtable}

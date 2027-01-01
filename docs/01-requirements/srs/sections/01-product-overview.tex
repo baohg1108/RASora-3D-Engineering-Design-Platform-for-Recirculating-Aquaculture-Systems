@@ -1,0 +1,116 @@
+\section{Tổng quan sản phẩm}\label{sec:product-overview}
+
+\subsection{Bối cảnh và tầm nhìn sản phẩm}
+Hiện nay, nhiều mô hình nuôi trồng thủy sản tại Việt Nam vẫn vận hành theo kinh nghiệm thủ công, gặp nhiều hạn chế trong kiểm soát chất lượng nước và tối ưu chi phí. Hệ thống nuôi trồng thủy sản tuần hoàn (RAS) là giải pháp hiện đại giúp tái sử dụng nước và kiểm soát môi trường nuôi chặt chẽ, nhưng quá trình thiết kế đòi hỏi sự phối hợp liên ngành giữa sinh học, xử lý nước, thủy lực, lựa chọn thiết bị và bố trí mặt bằng.
+
+Khi các công đoạn tính toán, vẽ mặt bằng và bóc tách dự toán được thực hiện trên các công cụ rời rạc (Excel, CAD, Word), hồ sơ dễ phát sinh sai lệch số liệu, tốn nhiều thời gian đồng bộ mỗi khi thay đổi thông số, đồng thời khách hàng khó hình dung phương án thiết kế.
+
+RASora được xây dựng như một nền tảng Web tích hợp toàn diện (End-to-End) nhằm kết nối xuyên suốt dữ liệu từ thông số đầu vào $\rightarrow$ tính toán kỹ thuật RAS có truy vết $\rightarrow$ chọn thiết bị tương thích $\rightarrow$ bố trí mặt bằng 2D/3D (Three.js) kèm đường ống $\rightarrow$ kiểm tra quy tắc kết hợp AI giải thích $\rightarrow$ bóc tách khối lượng (BOQ), so sánh phương án $\rightarrow$ kiểm duyệt nội bộ và phát hành hồ sơ đề xuất (PDF và liên kết xem 3D chỉ đọc) cho khách hàng.
+
+\subsection{Sơ đồ ngữ cảnh hệ thống (System Context Diagram)}
+Sơ đồ ngữ cảnh mô tả ranh giới giữa hệ thống RASora với 4 nhóm người dùng (Administrator, Head Designer, Designer, Customer) và 3 hệ thống bên ngoài (Google Identity Platform, AI Verification Service, Email Service).
+
+\begin{figure}[H]
+\centering
+\includegraphics[
+  width=0.92\linewidth,
+  keepaspectratio
+]{../../private/images-flow/context-diagram.png}
+\caption{Sơ đồ ngữ cảnh hệ thống RASora}\label{fig:context-diagram}
+\end{figure}
+
+\begin{longtable}{|L{3.2cm}|L{6cm}|p{\restwidth{9.2cm}{3}}|}
+\caption{Luồng dữ liệu giữa RASora và các thực thể bên ngoài}\label{tab:context-flows}\\ \hline
+\hrow \hc{Thực thể} & \hc{Dữ liệu gửi vào RASora (Input)} & \hc{Dữ liệu nhận từ RASora (Output)} \\ \hline
+\endfirsthead
+\multicolumn{3}{l}{\small\itshape (tiếp bảng trước)}\\ \hline
+\hrow \hc{Thực thể} & \hc{Dữ liệu gửi vào RASora (Input)} & \hc{Dữ liệu nhận từ RASora (Output)} \\ \hline
+\endhead
+Administrator (ADM) & Tài khoản/vai trò RBAC, danh mục loài nuôi, thiết bị, đơn giá, mô hình 3D, số lượng tồn kho thủ công. & Danh sách tài khoản, danh mục tham chiếu, báo cáo tồn kho, thống kê bán hàng và doanh thu xác nhận. \\ \hline
+Head Designer (HD) & Thông tin tạo dự án, phân công DES/CUS/nhiệm vụ, quyết định duyệt nội bộ/yêu cầu sửa, lệnh phát hành hồ sơ. & Bảng điều khiển tổng quan, danh sách dự án, hàng đợi chờ duyệt, bản chụp 3D/BOQ/tính toán, lịch sử phiên bản. \\ \hline
+Designer (DES) & Thông số đầu vào dự án, lựa chọn thiết bị/chuỗi xử lý, bố cục 2D/3D và đường ống, phương án thay thế, lệnh gửi duyệt. & Kết quả tính toán RAS truy vết, đề xuất thiết bị, cảnh báo xung đột 3D, báo cáo lỗi và gợi ý AI, bảng BOQ. \\ \hline
+Customer (CUS) & Thông tin đăng nhập (hoặc Share Token), nhận xét yêu cầu chỉnh sửa, quyết định Phê duyệt / Từ chối / Ngân sách. & Tổng quan dự án, mốc tiến độ, trình xem 3D chỉ đọc, bảng BOQ, tệp hồ sơ đề xuất PDF. \\ \hline
+Google Identity & Google ID Token xác thực danh tính người dùng (OAuth 2.0 / OIDC). & Yêu cầu xác minh mã thông báo Google. \\ \hline
+AI Verification Service & Nội dung giải thích nguyên nhân lỗi và gợi ý chỉnh sửa mang tính tham khảo. & Bối cảnh kỹ thuật, thông số thiết bị và mã lỗi quy tắc (đã lọc bỏ hoàn toàn PII). \\ \hline
+Email Service & Trạng thái gửi thư (Delivered / Failed). & Email thông báo duyệt nội bộ, thông báo hoàn tất PDF và liên kết chia sẻ hồ sơ tới khách hàng. \\ \hline
+\end{longtable}
+
+\subsection{Phạm vi sản phẩm v1 và giới hạn}
+
+\subsubsection{Trong phạm vi triển khai (In Scope -- Web Application v1)}
+\begin{itemize}
+  \item \textbf{Xác thực và quản trị tài khoản:} Đăng nhập song song bằng Google OAuth 2.0 và Email/Mật khẩu (JWT RS256 + Refresh Token xoay vòng), quản lý hồ sơ cá nhân, phân quyền RBAC và kiểm soát quyền sở hữu dự án tại Backend.
+  \item \textbf{Danh mục tham chiếu:} Quản trị hồ sơ loài thủy sản; v1 chuẩn hóa 01 loài tham chiếu là \textbf{Cá chẽm} với bộ tham số sinh học trong Bảng~\ref{tab:cach-em-bio-params}, cùng với thiết bị, đơn giá, mô hình 2D/3D và tham số công thức.
+  \item \textbf{Quản lý dự án và phiên bản:} Tạo dự án (tự động khởi tạo phiên bản \texttt{V1.0.0}), phân công Designer/Customer/nhiệm vụ, theo dõi tiến độ, lưu trữ và đóng dự án.
+  \item \textbf{Tính toán kỹ thuật RAS:} Nhập thông số đầu vào có kiểm tra đơn vị SI; thực thi bộ 10 mô hình tính toán RAS (sinh khối, thể tích bể, thức ăn, tải chất thải, oxy, cân bằng nước, lưu lượng tuần hoàn, lọc sinh học, tổn thất cột áp, điểm làm việc bơm) có truy vết công thức và giả định.
+  \item \textbf{Thiết bị và mặt bằng 2D/3D:} Đề xuất thiết bị tương thích công suất, cấu hình chuỗi xử lý nước; thiết kế mặt bằng 2D/3D đồng bộ (Three.js), vẽ đường ống cơ bản và phát hiện xung đột không gian (chồng lấn, vượt biên).
+  \item \textbf{Kiểm tra quy tắc và AI:} Chạy bộ quy tắc xác định trước (Blocking/Warning) kết hợp dịch vụ AI giải thích lỗi và gợi ý tham khảo; tự động đồng bộ cờ Stale Data qua RabbitMQ.
+  \item \textbf{BOQ, kiểm duyệt và đề xuất:} Bóc tách khối lượng (BOQ), đối chiếu ngân sách, tạo và so sánh phương án thay thế; kiểm duyệt nội bộ, xuất PDF bất đồng bộ, tạo liên kết chia sẻ chỉ đọc (GET-only) và ghi nhận phê duyệt/phản hồi khách hàng.
+  \item \textbf{Tồn kho và thống kê cơ bản:} Quản lý tồn kho thiết bị (nhập/cập nhật thủ công bởi ADM) và thống kê bán hàng, doanh thu cơ bản từ dữ liệu bán hàng xác nhận.
+\end{itemize}
+
+\begin{table}[H]
+\caption{Tham số sinh học chuẩn v1 -- Cá chẽm}\label{tab:cach-em-bio-params}
+\begin{tabularx}{\linewidth}{|L{4.2cm}|Y|L{3cm}|L{3.5cm}|}
+\hline
+\hrow
+\hc{Tham số} & \hc{Giá trị} & \hc{Đơn vị} & \hc{Nguồn/Ghi chú} \\ \hline
+Trọng lượng cá lúc thả & 10 & g/con & Giá trị tham khảo \\ \hline
+Trọng lượng cá lúc thu & 500 & g/con & Giá trị tham khảo \\ \hline
+Mật độ nuôi & 20 & kg/m³ & Giá trị tham khảo \\ \hline
+Tỷ lệ sống & 90 & \% & Giá trị tham khảo \\ \hline
+Chu kỳ nuôi & 180 & ngày & Giá trị tham khảo \\ \hline
+FCR & 1.5 & kg thức ăn/kg cá & Giá trị tham khảo \\ \hline
+Tốc độ tăng trưởng & 2.72 & g/con/ngày & Giá trị tham khảo \\ \hline
+Nhiệt độ nuôi & 28 & $^{\circ}$C & Giá trị tham khảo \\ \hline
+Nhu cầu oxy & 0.0003 & kg/kg-cá/giờ & Giá trị tham khảo \\ \hline
+Hệ số thải nitrogen & 0.050 & kg N/kg-cá & Giá trị tham khảo \\ \hline
+Hàm lượng protein thức ăn & 35 & \% & Giá trị tham khảo \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsubsection{Ngoài phạm vi và giới hạn (Out of Scope \& Limitations)}
+\begin{itemize}
+  \item \textbf{LI-01 -- Chưa triển khai Ứng dụng Di động (Flutter) trong v1:} Do quy mô hệ thống tổng thể lớn và khung thời gian thực hiện đồ án v1 có giới hạn (đội ngũ 2 thành viên), phân hệ ứng dụng di động Flutter (từng đánh mã UC-15/FR-15 trong đề xuất ban đầu) được đưa vào giai đoạn mở rộng sau v1 (Future Work). Kiến trúc API RESTful qua Kong Gateway đã được thiết kế sẵn sàng tích hợp di động ở các phiên bản tiếp theo.
+  \item \textbf{LI-02 -- Không bao gồm ERP và thanh toán trực tuyến:} Không bao gồm phân hệ kế toán, mua sắm, vận chuyển kho bãi nâng cao, thương mại điện tử hay thanh toán trực tuyến.
+  \item \textbf{LI-03 -- Không giám sát IoT:} Không tích hợp cảm biến IoT thời gian thực hay điều khiển tự động thiết bị vật lý tại trang trại.
+  \item \textbf{LI-04 -- Giới hạn trách nhiệm chuyên môn và AI:} Mọi kết quả tính toán và bố trí 2D/3D chỉ phục vụ thiết kế sơ bộ và lập hồ sơ đề xuất, bắt buộc phải được kỹ sư chuyên môn thẩm định trước khi thi công. Dịch vụ AI chỉ giải thích lỗi và gợi ý tham khảo, tuyệt đối không thay thế bộ tính toán xác định trước hay tự động sửa dữ liệu thiết kế.
+  \item \textbf{LI-05 -- Phạm vi dữ liệu chuyên môn v1:} Hỗ trợ danh mục 01 loài thủy sản chuẩn là \textbf{Cá chẽm} và tập thiết bị/đường ống trong phạm vi trình diễn; không thay thế phần mềm CAD/BIM chuyên sâu không giới hạn.
+\end{itemize}
+
+\subsection{Môi trường vận hành, ràng buộc, giả định và phụ thuộc}
+\begin{table}[H]
+\caption{Môi trường vận hành, ràng buộc, giả định và phụ thuộc}\label{tab:env-constraints}
+\begin{tabularx}{\linewidth}{|L{3.8cm}|Y|}
+\hline
+\hrow \hc{Hạng mục} & \hc{Mô tả chi tiết} \\ \hline
+Môi trường Web Client & Trình duyệt hiện đại (Chrome, Edge, Firefox, Safari -- 2 phiên bản chính gần nhất) bật JavaScript và hỗ trợ WebGL 2.0 (Three.js). Khuyến nghị Desktop/Laptop màn hình $\ge 1280\times 720$, dùng chuột/bàn phím. \\ \hline
+Hạ tầng Máy chủ & Linux Server đóng gói bằng Docker Container, vận hành Kong API Gateway (DB-less), các microservice NestJS, RabbitMQ, PostgreSQL, MongoDB và Object Storage (S3/MinIO). Toàn bộ lưu lượng ngoài dùng HTTPS (TLS 1.2+). \\ \hline
+Ràng buộc Công nghệ & Next.js, TypeScript, Tailwind CSS, Three.js (Web); NestJS, Kong Gateway, RabbitMQ (Backend); PostgreSQL và MongoDB (Polyglot Persistence). Tuân thủ nguyên tắc Database-per-Service (cấm truy vấn chéo CSDL). \\ \hline
+Ràng buộc Bảo mật & 100\% kiểm tra JWT RS256, RBAC và quyền dự án thực thi ở Backend. Phiên bản đã phát hành/đóng bị khóa bất biến (immutable). Liên kết chia sẻ công khai chỉ cho phép phương thức GET. \\ \hline
+Giả định & Người dùng có kết nối Internet ổn định (không hỗ trợ offline). Thiết bị của Designer hỗ trợ WebGL 2.0. Bộ dữ liệu danh mục chuẩn (01 loài nuôi, thiết bị mẫu, đơn giá, mô hình 3D tối ưu dung lượng) được nạp sẵn trước UAT. \\ \hline
+Phụ thuộc & Phụ thuộc tính sẵn sàng của Google Identity (OAuth 2.0), AI Verification Service và Email Service. Khi AI hoặc Email gián đoạn, các chức năng lõi vẫn phải vận hành bình thường (Graceful Degradation). \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Quy ước tài liệu (Document Conventions)}
+\begin{itemize}
+  \item \textbf{Hệ thống mã định danh:} \texttt{UC-xx} (Ca sử dụng), \texttt{FR-xx-yy} (Yêu cầu chức năng -- tổng 115 FR cho Web v1, xem Phụ lục \ref{sec:fr-catalog}), \texttt{NFR-xx-yy} (Yêu cầu phi chức năng), \texttt{BR-xx} (Quy tắc nghiệp vụ), \texttt{CR-xx} (Yêu cầu chung), \texttt{MSGxx} (Thông báo ứng dụng), \texttt{AC-xx} (Tiêu chí nghiệm thu) và \texttt{RC-xx} (Bài toán đối chuẩn RAS).
+  \item \textbf{Mức độ ưu tiên (MoSCoW):} \textbf{Must} (Bắt buộc có ở v1), \textbf{Should} (Nên có nếu kịp tiến độ v1), \textbf{Could} (Có thể bổ sung sau).
+  \item \textbf{Đánh dấu phần cần bổ sung:} Các mục còn thiếu hình vẽ, ảnh giao diện thực tế hoặc số liệu chờ chốt đều được gắn thẻ \texttt{\textbackslash todo\{...\}} (hiển thị màu đỏ đậm khi biên dịch) để tự động kiểm đếm trước khi chuyển trạng thái \texttt{Review}.
+\end{itemize}
+
+\subsection{Tài liệu tham chiếu}
+\begin{table}[H]
+\caption{Tài liệu tham chiếu}\label{tab:srs-references}
+\begin{tabularx}{\linewidth}{|L{3.8cm}|Y|L{2.8cm}|}
+\hline
+\hrow \hc{Mã / Đường dẫn} & \hc{Tên tài liệu} & \hc{Phiên bản} \\ \hline
+RAS.BRD.01 & Tài liệu yêu cầu kinh doanh (BRD -- nếu dự án duy trì song song) & \todo{cập nhật ver hoặc bỏ nếu không dùng} \\ \hline
+\path{docs/02-architecture/adr/} & Bộ quyết định kiến trúc (ADR-001 đến ADR-006) & \todo{cập nhật ver} \\ \hline
+\path{docs/04-api-specification/} & Quy chuẩn API, OpenAPI 3.1 và Event Message Contract & \todo{cập nhật ver} \\ \hline
+\path{UD.drawio.png} & Sơ đồ quy trình nghiệp vụ tổng thể và quy tắc phiên bản & \todo{cập nhật ver} \\ \hline
+-- & Đề xuất đề tài tốt nghiệp RASora (Capstone Proposal) & \todo{cập nhật ver} \\ \hline
+ISO/IEC/IEEE 29148:2018 & Tiêu chuẩn quốc tế về kỹ thuật yêu cầu phần mềm & 2018 \\ \hline
+\end{tabularx}
+\end{table}

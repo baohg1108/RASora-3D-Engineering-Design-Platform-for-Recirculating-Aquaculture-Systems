@@ -5,19 +5,19 @@
 \newcommand{\sharedpath}{../../_shared}
 \documentclass{\sharedpath/rasora}
 
+% Xuất tự động Danh mục hình và Danh mục bảng ngay sau Mục lục
+\IncludeLists
+
 \input{meta}
+
 \begin{document}
 \MakeFrontMatter
 
-\input{sections/01-introduction}
-\input{sections/02-overall-description}
+\input{sections/00-definitions}
+\input{sections/01-product-overview}
+\input{sections/02-user-requirements}
 \input{sections/03-functional-requirements}
 \input{sections/04-non-functional-requirements}
-\input{sections/05-interface-requirements}
-\input{sections/06-data-requirements}
-
-\appendix
-\input{sections/appendix-a-traceability}
-\input{sections/appendix-b-open-questions}
+\input{sections/05-requirement-appendix}
 
 \end{document}

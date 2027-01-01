@@ -1,0 +1,315 @@
+\section{Phụ lục yêu cầu}\label{sec:requirement-appendix}
+
+\subsection{Quy tắc nghiệp vụ (Business Rules)}\label{sec:business-rules}
+\begin{longtable}{|L{1.4cm}|L{3cm}|p{\restwidth{7cm}{4}}|L{2.6cm}|}
+\caption{Tổng hợp 20 quy tắc nghiệp vụ cốt lõi (BR-01 -- BR-20)}\label{tab:business-rules}\\ \hline
+\hrow \hc{Mã BR} & \hc{Tên quy tắc} & \hc{Định nghĩa quy tắc nghiệp vụ} & \hc{FR liên quan} \\ \hline
+\endfirsthead
+\multicolumn{4}{l}{\small\itshape (tiếp bảng trước)}\\ \hline
+\hrow \hc{Mã BR} & \hc{Tên quy tắc} & \hc{Định nghĩa quy tắc nghiệp vụ} & \hc{FR liên quan} \\ \hline
+\endhead
+BR-01 & Phân quyền truy cập & Mọi chức năng bảo vệ yêu cầu phiên hợp lệ, đúng vai trò RBAC và đúng quyền phân công dự án tại phía máy chủ. & FR-01, 02, 03 \\ \hline
+BR-02 & Khởi tạo V1.0.0 & Khi tạo mới dự án, hệ thống tự động khởi tạo phiên bản đầu tiên \texttt{V1.0.0} trong cùng giao dịch ACID. & FR-03-01, 11-01 \\ \hline
+BR-03 & Kiểm tra đầu vào & Mọi thông số bắt buộc, đơn vị SI và miền giá trị phải hợp lệ trước khi cho phép chạy bộ máy tính toán. & FR-05-06, FR-06 \\ \hline
+BR-04 & Truy vết mô hình & Mọi phép tính phải dùng công thức có nguồn tài liệu, lưu đơn vị tường minh, giả định và định danh mô hình. & FR-06-12 \\ \hline
+BR-05 & Cơ chế Stale Data & Mọi thay đổi ở đầu vào, thiết bị hoặc đường ống bật \texttt{isStale = true} cho kết quả tính, kiểm tra và BOQ phụ thuộc cho đến khi tính lại. & FR-05-07, 06-13, 08-11, 10-08 \\ \hline
+BR-06 & Tương thích công suất & Thiết bị chỉ xác nhận tương thích khi tổng công suất đáp ứng yêu cầu tính toán; thiếu công suất phải cảnh báo và không đánh dấu hợp lệ. & FR-07-02, 04, 07 \\ \hline
+BR-07 & Ràng buộc không gian & Thiết bị trên mặt bằng 2D/3D phải nằm hoàn toàn trong ranh giới và không chồng lấn; mọi vi phạm đưa vào báo cáo kiểm tra. & FR-08-09, 09-04 \\ \hline
+BR-08 & Giới hạn vai trò AI & AI chỉ giải thích lỗi từ bộ quy tắc và gợi ý tham khảo; không thay thế bộ tính toán, không tự sửa dữ liệu và không nhận PII. & FR-09-06, 07 \\ \hline
+BR-09 & Nhất quán BOQ & Khối lượng, đơn giá, đơn vị, tiền tệ và mã phiên bản trên BOQ phải khớp dữ liệu hiện hành; thiếu đơn giá đánh dấu rõ, không gán 0. & FR-10-01 -- 04 \\ \hline
+BR-10 & Xử lý vượt ngân sách & Khi BOQ vượt ngân sách, DES tạo phương án thay thế; nếu không có phương án rẻ hơn thì ghi nhận quyết định CUS (tăng ngân sách hoặc đóng bản). & FR-10-06 -- 09 \\ \hline
+BR-11 & Điều kiện cổng duyệt & Phiên bản còn lỗi Blocking hoặc còn dữ liệu stale bị chặn gửi kiểm duyệt nội bộ (422). & FR-09-09, 12-01 \\ \hline
+BR-12 & Thẩm quyền duyệt nội bộ & Chỉ Head Designer (HD) được phân công mới có quyền phê duyệt nội bộ hoặc yêu cầu chỉnh sửa. & FR-12-04, 05 \\ \hline
+BR-13 & Điều kiện phát hành & Chỉ phiên bản \texttt{INTERNAL\_APPROVED} mới được xuất PDF chính thức, tạo liên kết chia sẻ và phát hành. & FR-13-01 -- 04 \\ \hline
+BR-14 & Quyền truy cập khách & Khách hàng chỉ có quyền đọc (read-only) đúng phiên bản cấp quyền; chỉ tài khoản xác thực mới được phản hồi/phê duyệt/từ chối. & FR-13-03 -- 09 \\ \hline
+BR-15 & Bất biến phiên bản & Phiên bản đã phát hành/duyệt/đóng bị khóa chỉnh sửa trực tiếp (409); đơn giá chụp không thay đổi khi danh mục đổi giá. & FR-11-02, 07 \\ \hline
+BR-16 & Gắn quyết định theo bản & Mọi bản ghi duyệt nội bộ, phản hồi và quyết định khách hàng gắn chặt đúng mã phiên bản để truy vết. & FR-12, 13-12 \\ \hline
+BR-17 & 4 điều kiện đóng bản & Đóng phiên bản và lưu lý do khi: (1) Khách duyệt, (2) Khách từ chối cuối, (3) Quá hạn 14 ngày, (4) Từ chối tăng ngân sách. & FR-11-08, 13-09, 13-11 \\ \hline
+BR-18 & Đánh số phiên bản & Chuẩn \texttt{V\{MAJOR\}.\{MINOR\}.\{PATCH\}}: khởi tạo \texttt{V1.0.0}; tăng PATCH khi sửa sau phản hồi; tăng MINOR khi đổi lớn phương án trong dự án đang mở; tăng MAJOR khi tái sử dụng từ dự án đã đóng. & FR-11-01, 03, 09 \\ \hline
+BR-19 & Tách bạch doanh thu & BOQ dự toán và việc duyệt đề xuất không tự động hạch toán doanh thu; báo cáo doanh thu chỉ tổng hợp từ dữ liệu bán hàng xác nhận. & FR-14-04 \\ \hline
+BR-20 & Phạm vi chuyên môn & Thiết kế và kết quả tính chỉ mang tính sơ bộ và lập đề xuất, bắt buộc kỹ sư chuyên môn thẩm định trước thi công. & FR-06, 09, 13 \\ \hline
+\end{longtable}
+
+\begin{table}[H]
+\caption{Minh họa quy tắc chuyển đổi mã phiên bản thiết kế (BR-18)}\label{tab:version-rules}
+\begin{tabularx}{\linewidth}{|L{4.8cm}|L{1.9cm}|L{1.9cm}|Y|}
+\hline
+\hrow \hc{Sự kiện nghiệp vụ} & \hc{Bản trước} & \hc{Bản sau} & \hc{Ghi chú áp dụng} \\ \hline
+Tạo dự án mới & -- & \texttt{V1.0.0} & Khởi tạo tự động trong cùng giao dịch ACID. \\ \hline
+Xác nhận sửa đổi sau duyệt nội bộ hoặc phản hồi khách hàng & \texttt{V1.0.0} & \texttt{V1.0.1} & Tăng PATCH tuần tự (không tăng theo từng thao tác nhập/kéo). \\ \hline
+Thay đổi lớn phương án/cấu hình trong dự án đang mở & \texttt{V1.0.2} & \texttt{V1.1.0} & Tăng MINOR và đặt lại PATCH về 0. \\ \hline
+Tái sử dụng thiết kế sau khi dự án đã đóng & \texttt{V1.1.0} & \texttt{V2.0.0} & Do HD thực hiện; tăng MAJOR và đặt MINOR.PATCH về 0.0. \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Yêu cầu chung toàn hệ thống (Common Requirements)}\label{sec:common-req}
+\begin{longtable}{|L{1.4cm}|L{3.5cm}|p{\restwidth{4.9cm}{3}}|}
+\caption{Yêu cầu chung toàn hệ thống (CR-01 -- CR-08)}\label{tab:common-req}\\ \hline
+\hrow \hc{Mã CR} & \hc{Tên yêu cầu} & \hc{Mô tả chi tiết áp dụng toàn hệ thống} \\ \hline
+\endfirsthead
+\multicolumn{3}{l}{\small\itshape (tiếp bảng trước)}\\ \hline
+\hrow \hc{Mã CR} & \hc{Tên yêu cầu} & \hc{Mô tả chi tiết áp dụng toàn hệ thống} \\ \hline
+\endhead
+CR-01 & Kiểm tra dữ liệu hai lớp & Mọi trường bắt buộc (*) trên biểu mẫu kiểm tra ở cả Client-side (Zod) và Server-side (NestJS ValidationPipe); chặn gửi dữ liệu thiếu/sai kiểu. \\ \hline
+CR-02 & Định dạng \& Đơn vị SI & Email chuẩn chữ thường duy nhất; ID dùng UUID v4/v7; Thời gian ISO-8601 (UTC), hiển thị \texttt{DD/MM/YYYY HH:mm}; Đơn vị SI; Tiền tệ VND/USD thống nhất theo dự án. \\ \hline
+CR-03 & Phân quyền tại Máy chủ & 100\% endpoint bảo vệ kiểm tra JWT RS256 tại Kong và RBAC + quyền dự án tại từng microservice; truy cập trái phép trả 401/403 và ghi log. \\ \hline
+CR-04 & Nhật ký kiểm toán & Mọi thao tác trọng yếu ghi vào \texttt{AuditLogs} gồm User ID, Timestamp (UTC), \texttt{CorrelationId}, Hành động và Giá trị cũ/mới. \\ \hline
+CR-05 & Chuẩn hóa lỗi RFC 9457 & Không trả stack trace thô ra Client; phản hồi lỗi dùng \texttt{application/problem+json} kèm mã lỗi nghiệp vụ, thông điệp tiếng Việt và \texttt{X-Correlation-Id}. \\ \hline
+CR-06 & Chống gửi trùng & Các lệnh POST trọng yếu hỗ trợ header \texttt{Idempotency-Key} (hiệu lực 24 giờ) để chống tạo bản ghi trùng lặp. \\ \hline
+CR-07 & Đồng thời \& ACID & Cập nhật trên cùng phiên bản sử dụng giao dịch ACID và khóa lạc quan (optimistic locking) chống ghi đè dữ liệu. \\ \hline
+CR-08 & Bảo toàn lịch sử & Dữ liệu trọng yếu không xóa cứng; áp dụng chuyển trạng thái (\texttt{INACTIVE}/\texttt{ARCHIVED}/\texttt{CLOSED}) để truy vết. \\ \hline
+\end{longtable}
+
+\subsection{Danh mục thông báo ứng dụng (Application Messages List)}\label{sec:messages}
+\begin{longtable}{|L{1.4cm}|L{2.2cm}|L{2.3cm}|p{\restwidth{5.9cm}{4}}|}
+\caption{Danh mục thông báo ứng dụng chuẩn (MSG01 -- MSG38)}\label{tab:messages}\\ \hline
+\hrow \hc{Mã MSG} & \hc{Loại} & \hc{Ngữ cảnh} & \hc{Nội dung hiển thị chuẩn} \\ \hline
+\endfirsthead
+\multicolumn{4}{l}{\small\itshape (tiếp bảng trước)}\\ \hline
+\hrow \hc{Mã MSG} & \hc{Loại} & \hc{Ngữ cảnh} & \hc{Nội dung hiển thị chuẩn} \\ \hline
+\endhead
+MSG01 & Inline (Đỏ) & Validation & Trường \texttt{\{fieldName\}} là bắt buộc, vui lòng nhập đầy đủ. \\ \hline
+MSG02 & Inline (Đỏ) & Validation & Giá trị \texttt{\{fieldName\}} phải nằm trong khoảng hợp lệ (\texttt{\{min\}} -- \texttt{\{max\}} \texttt{\{unit\}}). \\ \hline
+MSG03 & Toast (Xanh) & Đăng nhập & Đăng nhập thành công. Chào mừng \texttt{\{fullName\}}! \\ \hline
+MSG04 & Inline (Đỏ) & Đăng nhập & Email hoặc mật khẩu không chính xác. Vui lòng thử lại. \\ \hline
+MSG05 & Toast (Đỏ) & Tài khoản & Tài khoản của bạn đã bị vô hiệu hóa. Vui lòng liên hệ Quản trị viên. \\ \hline
+MSG06 & Inline (Đỏ) & Tài khoản & Email ``\texttt{\{email\}}'' đã tồn tại trong hệ thống. \\ \hline
+MSG07 & Toast (Đỏ) & Phân quyền & Bạn không có quyền thực hiện thao tác này hoặc truy cập dự án này. \\ \hline
+MSG08 & Toast (Xanh) & Dự án & Tạo dự án ``\texttt{\{projectName\}}'' thành công. Đã khởi tạo phiên bản V1.0.0. \\ \hline
+MSG09 & Toast (Xanh) & Dự án & Đã cập nhật phân công nhân sự và khách hàng cho dự án. \\ \hline
+MSG10 & Toast (Xanh) & Danh mục & Lưu thông tin \texttt{\{entityName\}} vào danh mục tham chiếu thành công. \\ \hline
+MSG11 & Banner (Cam) & Stale Data & Thông số đầu vào/thiết bị/đường ống vừa thay đổi. Các kết quả phía sau đang bị lỗi thời (Stale), vui lòng tính toán lại. \\ \hline
+MSG12 & Toast (Xanh) & Tính toán & Hoàn tất tính toán kỹ thuật RAS cho phiên bản \texttt{\{versionCode\}}. \\ \hline
+MSG13 & Toast (Đỏ) & Tính toán & Không thể thực hiện tính toán: vui lòng kiểm tra lại thông số đầu vào chưa hợp lệ. \\ \hline
+MSG14 & Badge (Đỏ) & Thiết bị & Cảnh báo thiếu công suất: \texttt{\{equipmentName\}} đạt \texttt{\{actual\}} / yêu cầu \texttt{\{required\}} \texttt{\{unit\}}. \\ \hline
+MSG15 & Toast (Vàng) & Thiết bị & Không tìm thấy thiết bị tương thích trong danh mục. Vui lòng điều chỉnh thông số hoặc ngân sách. \\ \hline
+MSG16 & Toast (Xanh) & Mặt bằng 3D & Đã lưu mặt bằng 2D/3D và cấu hình đường ống cho phiên bản \texttt{\{versionCode\}}. \\ \hline
+MSG17 & Cảnh báo (Đỏ) & Xung đột 3D & Phát hiện xung đột không gian: \texttt{\{equipmentName\}} bị chồng lấn hoặc vượt ranh giới khu vực thiết kế. \\ \hline
+MSG18 & Toast (Vàng) & Kiểm tra & Hoàn tất kiểm tra quy tắc: phát hiện \texttt{\{blockingCount\}} lỗi chặn (Blocking) và \texttt{\{warningCount\}} cảnh báo. \\ \hline
+MSG19 & Toast (Xanh) & Kiểm tra & Phiên bản \texttt{\{versionCode\}} đã vượt qua toàn bộ quy tắc chặn và sẵn sàng gửi duyệt. \\ \hline
+MSG20 & Toast (Vàng) & Dịch vụ AI & Dịch vụ AI tạm thời không khả dụng (503). Kết quả kiểm tra theo quy tắc vẫn hoạt động bình thường. \\ \hline
+MSG21 & Banner (Vàng) & BOQ/Ngân sách & Tổng dự toán BOQ vượt ngân sách \texttt{\{diffAmount\}} (\texttt{\{diffPercent\}}\%). Vui lòng tạo phương án thay thế hoặc xác nhận ngân sách. \\ \hline
+MSG22 & Toast (Đỏ) & Cổng duyệt & Không thể gửi duyệt/xuất hồ sơ: phiên bản còn lỗi Blocking hoặc dữ liệu đang bị Stale (422). \\ \hline
+MSG23 & Toast (Xanh) & Duyệt nội bộ & Đã gửi phiên bản \texttt{\{versionCode\}} lên Trưởng nhóm thiết kế kiểm duyệt. \\ \hline
+MSG24 & Toast (Xanh) & Duyệt nội bộ & Đã phê duyệt nội bộ phiên bản \texttt{\{versionCode\}}. Hồ sơ sẵn sàng xuất và phát hành. \\ \hline
+MSG25 & Toast (Cam) & Duyệt nội bộ & Đã gửi yêu cầu chỉnh sửa cho phiên bản \texttt{\{versionCode\}} kèm nhận xét. \\ \hline
+MSG26 & Toast (Đỏ) & Phiên bản & Phiên bản \texttt{\{versionCode\}} đã phát hành hoặc đã đóng, không thể chỉnh sửa trực tiếp (409). \\ \hline
+MSG27 & Toast (Xanh) & Phiên bản & Đã tạo bản sửa đổi mới \texttt{\{newVersionCode\}} từ \texttt{\{oldVersionCode\}}. \\ \hline
+MSG28 & Toast (Xanh) & Xuất PDF & Hệ thống đang xử lý xuất tệp PDF đề xuất (Job \#\texttt{\{jobId\}})\ldots \\ \hline
+MSG29 & Toast (Xanh) & Xuất PDF & Xuất tệp PDF hồ sơ đề xuất cho phiên bản \texttt{\{versionCode\}} thành công. \\ \hline
+MSG30 & Toast (Xanh) & Phát hành & Đã phát hành hồ sơ đề xuất và gửi liên kết chia sẻ tới khách hàng. \\ \hline
+MSG31 & Trang lỗi 410 & Share Link & Liên kết chia sẻ hồ sơ đề xuất này đã hết hạn hoặc bị thu hồi (410 Gone). \\ \hline
+MSG32 & Toast (Xanh) & Khách hàng & Cảm ơn bạn đã xác nhận Phê duyệt hồ sơ đề xuất \texttt{\{versionCode\}}. \\ \hline
+MSG33 & Toast (Xanh) & Khách hàng & Phản hồi yêu cầu chỉnh sửa của bạn đã được gửi tới nhóm thiết kế. \\ \hline
+MSG34 & Inline (Đỏ) & Tồn kho & Số lượng tồn kho không được là số âm. \\ \hline
+MSG35 & Toast (Xanh) & Tồn kho & Cập nhật số lượng tồn kho cho thiết bị \texttt{\{equipmentName\}} thành công. \\ \hline
+MSG36 & Toast (Đỏ) & Hệ thống & Đã xảy ra lỗi hệ thống ngoài ý muốn. Vui lòng thử lại sau (Mã truy vết: \texttt{\{correlationId\}}). \\ \hline
+MSG37 & Toast (Xanh) & Hồ sơ & Cập nhật thông tin hồ sơ cá nhân thành công. \\ \hline
+MSG38 & Toast (Xanh) & Mật khẩu & Đổi mật khẩu thành công. Vui lòng đăng nhập lại trên các thiết bị khác. \\ \hline
+\end{longtable}
+
+\subsection{Tiêu chí nghiệm thu và Bộ dữ liệu tính toán đối chuẩn}\label{sec:acceptance-criteria}
+\begin{longtable}{|L{1.4cm}|L{3.2cm}|p{\restwidth{4.6cm}{3}}|}
+\caption{Bộ tiêu chí nghiệm thu hệ thống phiên bản Web v1 (AC-01 -- AC-10)}\label{tab:ac}\\ \hline
+\hrow \hc{Mã AC} & \hc{Hạng mục} & \hc{Điều kiện đạt (Pass Criteria)} \\ \hline
+\endfirsthead
+\multicolumn{3}{l}{\small\itshape (tiếp bảng trước)}\\ \hline
+\hrow \hc{Mã AC} & \hc{Hạng mục} & \hc{Điều kiện đạt (Pass Criteria)} \\ \hline
+\endhead
+AC-01 & Xác thực, RBAC \& Cô lập & Đăng nhập Google \& Email/Mật khẩu (RS256 + Refresh xoay vòng); khóa tài khoản thu hồi phiên; RBAC chặn truy cập chéo; Share Link chỉ GET (ghi trả 405/403), quá hạn 410, ẩn dữ liệu nội bộ. \\ \hline
+AC-02 & Luồng đầu--cuối (E2E) & Chạy thông suốt: tạo dự án (V1.0.0) $\rightarrow$ đầu vào (01 loài chuẩn) $\rightarrow$ tính toán $\rightarrow$ chọn thiết bị $\rightarrow$ 2D/3D \& ống $\rightarrow$ quy tắc/AI $\rightarrow$ BOQ/so sánh $\rightarrow$ duyệt nội bộ $\rightarrow$ PDF/link $\rightarrow$ khách phản hồi. \\ \hline
+AC-03 & Chính xác \& Truy vết & Khớp bộ bài toán RAS tham chiếu chuẩn (\texttt{RC-01 -- RC-03}) đúng đơn vị SI trong sai số $\le 0.5\%$; lưu đủ đầu vào, trung gian, giả định, tên/phiên bản mô hình; tính xác định 100\%. \\ \hline
+AC-04 & Stale Data \& Phiên bản & Sửa đầu vào/thiết bị/ống bật stale qua RabbitMQ và chặn duyệt/PDF (422); tăng đúng PATCH/MINOR/MAJOR theo BR-18; bản phát hành/đóng bất biến (409) và giữ nguyên đơn giá chụp. \\ \hline
+AC-05 & 2D/3D, Ống \& Xung đột & Đồng bộ 2D/3D; mở lại khôi phục đúng tọa độ, góc xoay, ống; phát hiện 100\% ca chồng lấn/vượt biên; đạt $\ge 30$ FPS ($\le 50$ thiết bị) và tải $\le 5$s. \\ \hline
+AC-06 & Quy tắc \& Giới hạn AI & Bắt đúng toàn bộ lỗi Blocking và chặn gửi duyệt; payload AI không PII; gợi ý AI có nhãn tham khảo, không sửa số liệu; ngắt AI không ảnh hưởng chức năng lõi. \\ \hline
+AC-07 & BOQ, So sánh \& PDF 1.7 & Khớp SL $\times$ Đơn giá; mục thiếu giá đánh dấu rõ (không gán 0); xuất PDF trả 202 và hoàn tất tệp PDF 1.7 tiếng Việt Unicode trong $\le 10$s khớp bản đã duyệt. \\ \hline
+AC-08 & Hiệu năng \& Tin cậy & API CRUD p95 $\le 500$ ms, tính RAS $\le 2$s, đạt ngưỡng CCU chốt tại NFR-01-06; lỗi RFC 9457 kèm \texttt{X-Correlation-Id} xuyên Kong $\rightarrow$ TCP $\rightarrow$ RabbitMQ; TCP timeout; consumer idempotent + DLQ. \\ \hline
+AC-09 & Tồn kho \& Doanh thu & ADM cập nhật tồn kho thủ công (chặn số âm) và lọc doanh thu theo kỳ chỉ từ dữ liệu bán hàng xác nhận (không cộng BOQ). \\ \hline
+AC-10 & Tài liệu \& Kiểm thử & Bàn giao mã nguồn, \texttt{docker-compose.yml}, \texttt{kong.yml}, OpenAPI 3.1, SRS/ADR/ERD, bộ bài toán RAS tham chiếu và báo cáo kiểm thử (Unit Test $\ge 80\%$ cho \texttt{calculation} và \texttt{verification}). \\ \hline
+\end{longtable}
+
+\begin{longtable}{|L{1.4cm}|L{3.2cm}|L{3.8cm}|p{\restwidth{10.2cm}{5}}|L{1.8cm}|}
+\caption{Bộ dữ liệu tính toán đối chuẩn RAS (Reference Cases RC-01 -- RC-03)}\label{tab:ref-cases}\\ \hline
+\hrow \hc{Mã ca} & \hc{Kịch bản kiểm thử} & \hc{Thông số đầu vào chuẩn} & \hc{Đầu ra đối chiếu (Tính tay/Excel)} & \hc{Sai số} \\ \hline
+\endfirsthead
+\multicolumn{5}{l}{\small\itshape (tiếp bảng trước)}\\ \hline
+\hrow \hc{Mã ca} & \hc{Kịch bản kiểm thử} & \hc{Thông số đầu vào chuẩn} & \hc{Đầu ra đối chiếu (Tính tay/Excel)} & \hc{Sai số} \\ \hline
+\endhead
+RC-01 & Sinh khối, thể tích bể, thức ăn, tải chất thải và oxy & Sản lượng mục tiêu, mật độ nuôi, tỷ lệ cho ăn, nhiệt độ nước \todo{Điền bộ số liệu cụ thể từ \texttt{ras-reference-cases.md}} & Sinh khối, thể tích bể, lượng thức ăn, tải TAN/TSS/CO\textsubscript{2}, nhu cầu O\textsubscript{2} \todo{Điền giá trị chuẩn} & $\le 0.5\%$ \\ \hline
+RC-02 & Cân bằng nước, lưu lượng tuần hoàn và lọc sinh học & Tải TAN từ RC-01, hiệu suất nitrat hóa, tỷ lệ thay nước \todo{Điền số liệu chuẩn} & Lưu lượng tuần hoàn $Q$ (m\textsuperscript{3}/h), thể tích vật liệu lọc sinh học \todo{Điền giá trị chuẩn} & $\le 0.5\%$ \\ \hline
+RC-03 & Tổn thất cột áp thủy lực và điểm làm việc máy bơm & Lưu lượng $Q$, chiều dài và đường kính ống, độ cao hình học, hệ số tổn thất \todo{Điền số liệu chuẩn} & Tổng cột áp động TDH (m), điểm làm việc máy bơm $(Q, H)$ \todo{Điền giá trị chuẩn} & $\le 0.5\%$ \\ \hline
+\end{longtable}
+
+\subsection{Ma trận truy vết yêu cầu (Requirements Traceability Matrix -- RTM)}\label{sec:rtm}
+\begin{longtable}{|L{2.6cm}|L{1.8cm}|L{1.3cm}|L{2.4cm}|L{2cm}|p{\restwidth{10.1cm}{6}}|}
+\caption{Ma trận truy vết yêu cầu chức năng (Web v1: 14 UC, 115 FR, 20 BR, 10 AC)}\label{tab:rtm-fr}\\ \hline
+\hrow \hc{Mục 3.2} & \hc{Nhóm FR} & \hc{UC} & \hc{BR} & \hc{AC} & \hc{Bộ kiểm thử (Test Suite)} \\ \hline
+\endfirsthead
+\multicolumn{6}{l}{\small\itshape (tiếp bảng trước)}\\ \hline
+\hrow \hc{Mục 3.2} & \hc{Nhóm FR} & \hc{UC} & \hc{BR} & \hc{AC} & \hc{Bộ kiểm thử (Test Suite)} \\ \hline
+\endhead
+3.2.1 Xác thực & FR-01 (5) & UC-01 & BR-01 & AC-01, 08 & TS-01: Auth, RS256 \& RBAC \\ \hline
+3.2.2 Tài khoản & FR-02 (5) & UC-02 & BR-01 & AC-01 & TS-02: User Admin \& Revocation \\ \hline
+3.2.3 Dự án & FR-03 (9) & UC-03 & BR-01, 02 & AC-01, 02 & TS-03: Project CRUD \& V1.0.0 \\ \hline
+3.2.4 Danh mục & FR-04 (8) & UC-04 & BR-04, 06, 15 & AC-02, 03 & TS-04: Catalog \& 3D Asset \\ \hline
+3.2.5 Đầu vào & FR-05 (7) & UC-05 & BR-03, 05 & AC-02, 04 & TS-05: Input Validation \& Stale \\ \hline
+3.2.6 Tính toán & FR-06 (13) & UC-06 & BR-03--05, 20 & AC-03, 08 & TS-06: RAS Reference Cases \\ \hline
+3.2.7 Thiết bị & FR-07 (7) & UC-07 & BR-05, 06 & AC-02, 04 & TS-07: Capacity \& Process Train \\ \hline
+3.2.8 2D/3D \& Ống & FR-08 (11) & UC-08 & BR-05, 07 & AC-04, 05 & TS-08: 2D/3D Layout \& Conflict \\ \hline
+3.2.9 Quy tắc \& AI & FR-09 (9) & UC-09 & BR-07, 08, 11, 20 & AC-06 & TS-09: Rule Engine \& AI Fallback \\ \hline
+3.2.10 BOQ & FR-10 (9) & UC-10 & BR-05, 09, 10, 17 & AC-02, 07 & TS-10: BOQ, Compare \& Budget \\ \hline
+3.2.11.1 Phiên bản & FR-11 (9) & UC-11 & BR-02, 15, 17, 18 & AC-04 & TS-11: Snapshot, PATCH/MAJOR \\ \hline
+3.2.11.2 Duyệt NB & FR-12 (6) & UC-12 & BR-11, 12, 16 & AC-01, 02 & TS-12: Internal Review \\ \hline
+3.2.12 Đề xuất & FR-13 (12) & UC-13 & BR-13--17, 20 & AC-01, 04, 07 & TS-13: Async PDF \& Share Link \\ \hline
+3.2.13 Tồn kho & FR-14 (5) & UC-14 & BR-01, 19 & AC-09 & TS-14: Inventory \& Confirmed Sales \\ \hline
+\end{longtable}
+
+\begin{longtable}{|L{4.2cm}|L{2.8cm}|p{\restwidth{7cm}{3}}|}
+\caption{Ma trận truy vết yêu cầu phi chức năng (NFR-01 -- NFR-12 $\leftrightarrow$ AC)}\label{tab:rtm-nfr}\\ \hline
+\hrow \hc{Nhóm NFR (Chương 4)} & \hc{Tiêu chí AC} & \hc{Nhóm kiểm thử / Minh chứng} \\ \hline
+\endfirsthead
+\multicolumn{3}{l}{\small\itshape (tiếp bảng trước)}\\ \hline
+\hrow \hc{Nhóm NFR (Chương 4)} & \hc{Tiêu chí AC} & \hc{Nhóm kiểm thử / Minh chứng} \\ \hline
+\endhead
+NFR-01 Performance & AC-05, AC-07, AC-08 & Kiểm thử tải k6/JMeter qua Kong (p95, CCU), đo FPS Three.js, đo thời gian job PDF. \\ \hline
+NFR-02 Security & AC-01 & Kiểm thử RS256/JWKS, RBAC boundary, Share Link GET-only (405/410) và OWASP checklist. \\ \hline
+NFR-03 Availability & AC-06, AC-08 & Kiểm tra \texttt{/health/*}, fault injection ngắt AI/Email, test Docker restart policy. \\ \hline
+NFR-04 Reliability & AC-04, AC-08 & Test rollback ACID, TCP timeout, RabbitMQ idempotency/DLQ, backup/restore CSDL. \\ \hline
+NFR-05 Scalability & AC-10 & Rà soát kiến trúc stateless, kiểm thử thêm loài/thiết bị mới qua UI không sửa mã lõi. \\ \hline
+NFR-06 Maintainability & AC-10 & Lint CI (ESLint/Prettier), Spectral OpenAPI 3.1, báo cáo Jest coverage ($\ge 80\%$). \\ \hline
+NFR-07 Usability & AC-02, AC-06 & UI walkthrough đơn vị SI, cảnh báo stale, nhãn AI tham khảo và UAT vai khách hàng. \\ \hline
+NFR-08 Compatibility & AC-05, AC-07 & Kiểm thử chéo trình duyệt (WebGL 2.0) và kiểm tra font Unicode tiếng Việt trên PDF 1.7. \\ \hline
+NFR-09 Observability & AC-08 & Đối chiếu \texttt{X-Correlation-Id} xuyên Kong/TCP/RabbitMQ và kiểm tra bảng \texttt{AuditLogs}. \\ \hline
+NFR-10 Privacy & AC-01, AC-06 & Kiểm thử truy cập chéo dự án, rà payload gửi AI (không PII) và DTO cổng công khai. \\ \hline
+NFR-11 Calculation Accuracy & AC-03 & Unit Test tự động đối chiếu bộ bài toán RAS tham chiếu (\texttt{RC-01 -- RC-03}). \\ \hline
+NFR-12 Data Consistency & AC-04, AC-07 & Kiểm thử sự kiện \texttt{InputChanged} $\rightarrow$ cờ stale $\rightarrow$ 422 và khóa PDF bất biến. \\ \hline
+\end{longtable}
+
+\subsection{Danh mục chi tiết 115 Yêu cầu Chức năng (Web v1)}\label{sec:fr-catalog}
+Bảng dưới đây liệt kê đầy đủ 115 mã yêu cầu chức năng (\texttt{FR-01-01} đến \texttt{FR-14-05}) làm chuẩn định danh duy nhất cho các khối đặc tả tại Mục \ref{sec:web-app-spec}, Quy tắc nghiệp vụ tại Mục \ref{sec:business-rules} và Ma trận truy vết tại Bảng \ref{tab:rtm-fr}.
+
+\begin{reqtable}{Danh mục chi tiết 115 Yêu cầu Chức năng (FR-01 -- FR-14)}{tab:fr-catalog}
+FR-01-01 & Đăng nhập bằng tài khoản Google (OAuth 2.0 / OIDC). & Must & UC-01 / BR-01 \\ \hline
+FR-01-02 & Đăng nhập bằng Email và mật khẩu qua \texttt{identity-service}. & Must & UC-01 / BR-01 \\ \hline
+FR-01-03 & Tạo, xác thực, xoay vòng làm mới và thu hồi phiên (JWT RS256 / Cookie), gồm đăng xuất. & Must & UC-01 / BR-01 \\ \hline
+FR-01-04 & Thực thi kiểm soát thao tác theo vai trò (RBAC) tại tầng Backend. & Must & UC-01 / BR-01 \\ \hline
+FR-01-05 & Kiểm soát quyền xem/chỉnh sửa từng dự án dựa trên vai trò và phân công. & Must & UC-01 / BR-01 \\ \hline
+FR-02-01 & Xem danh sách, tìm kiếm và lọc tài khoản theo họ tên, email, vai trò, trạng thái. & Must & UC-02 / BR-01 \\ \hline
+FR-02-02 & Cấp tài khoản mới và liên kết vai trò ban đầu (kiểm tra email duy nhất). & Must & UC-02 / BR-01 \\ \hline
+FR-02-03 & Gán và cập nhật vai trò RBAC (ADM, HD, DES, CUS) cho người dùng. & Must & UC-02 / BR-01 \\ \hline
+FR-02-04 & Cập nhật trường hồ sơ cá nhân được phép (không cho phép tự nâng vai trò). & Should & UC-02 / BR-01 \\ \hline
+FR-02-05 & Vô hiệu hóa (\texttt{INACTIVE}) và kích hoạt lại tài khoản; thu hồi ngay Refresh Token khi khóa. & Must & UC-02 / BR-01 \\ \hline
+FR-03-01 & Tạo dự án thiết kế mới và tự động khởi tạo phiên bản đầu tiên \texttt{V1.0.0}. & Must & UC-03 / BR-02 \\ \hline
+FR-03-02 & Liệt kê, tìm kiếm và lọc dự án trong phạm vi quyền truy cập của người dùng. & Must & UC-03 / BR-01 \\ \hline
+FR-03-03 & Xem chi tiết dự án (thông tin chung, nhân sự, phiên bản hiện hành, trạng thái). & Must & UC-03 / BR-01 \\ \hline
+FR-03-04 & Cập nhật mô tả dự án mà không ghi đè dữ liệu các phiên bản thiết kế đã duyệt. & Must & UC-03 / BR-15 \\ \hline
+FR-03-05 & Đưa dự án vào trạng thái lưu trữ (\texttt{Archive}) và vẫn cho phép tra cứu. & Must & UC-03 / BR-01 \\ \hline
+FR-03-06 & Phân công Designer, giao nhiệm vụ thiết kế và theo dõi trạng thái nhiệm vụ. & Must & UC-03 / BR-01 \\ \hline
+FR-03-07 & Gán tài khoản Customer vào dự án để cấp quyền xem hồ sơ đề xuất. & Must & UC-03 / BR-14 \\ \hline
+FR-03-08 & Theo dõi tiến độ nhiệm vụ, trạng thái duyệt và phiên bản hiện hành. & Must & UC-03 / BR-01 \\ \hline
+FR-03-09 & Đóng dự án độc lập với thao tác đóng phiên bản và bảo toàn lịch sử phiên bản. & Should & UC-03 / BR-18 \\ \hline
+FR-04-01 & Quản lý danh mục loài thủy sản hỗ trợ (v1: 01 loài chuẩn) và tham số sinh học. & Must & UC-04 / BR-04 \\ \hline
+FR-04-02 & Quản lý danh sách thiết bị hỗ trợ, phân nhóm và mã nhận diện. & Must & UC-04 / BR-06 \\ \hline
+FR-04-03 & Quản lý thông số kỹ thuật thiết bị (kích thước, công suất, đặc tính bơm). & Must & UC-04 / BR-06 \\ \hline
+FR-04-04 & Quản lý đơn giá và loại tiền tệ của từng thiết bị phục vụ lập BOQ. & Must & UC-04 / BR-09 \\ \hline
+FR-04-05 & Liên kết thiết bị với tài nguyên mô hình 2D/3D (S3/MinIO) đúng tỷ lệ thực. & Must & UC-04 / BR-07 \\ \hline
+FR-04-06 & Quản lý tham số tính toán tham chiếu, đơn vị SI và nguồn mô hình toán học. & Must & UC-04 / BR-04 \\ \hline
+FR-04-07 & Quản lý mẫu thiết kế tái sử dụng và áp dụng vào bản nháp không sửa mẫu gốc. & Should & UC-04 / BR-15 \\ \hline
+FR-04-08 & Cho phép DES/HD tra cứu nhanh loài nuôi, thiết bị và dữ liệu tham chiếu. & Must & UC-04 / BR-01 \\ \hline
+FR-05-01 & Ghi nhận kích thước khu vực thiết kế và giới hạn bố trí (đơn vị mét). & Must & UC-05 / BR-03 \\ \hline
+FR-05-02 & Chọn loài thủy sản nuôi từ danh mục hỗ trợ và liên kết hồ sơ sinh học. & Must & UC-05 / BR-03 \\ \hline
+FR-05-03 & Ghi nhận mục tiêu sản xuất và tham số cho ăn theo mô hình hỗ trợ. & Must & UC-05 / BR-03 \\ \hline
+FR-05-04 & Ghi nhận điều kiện chất lượng nước đầu vào và mục tiêu thiết kế. & Must & UC-05 / BR-03 \\ \hline
+FR-05-05 & Ghi nhận ngân sách dự kiến và loại tiền tệ (VND/USD) của phiên bản. & Must & UC-05 / BR-10 \\ \hline
+FR-05-06 & Kiểm tra trường bắt buộc, đơn vị SI và miền giá trị trước khi tính toán. & Must & UC-05 / BR-03 \\ \hline
+FR-05-07 & Lưu/sửa thông số bản nháp và phát sự kiện đánh dấu stale dữ liệu phụ thuộc. & Must & UC-05 / BR-05 \\ \hline
+FR-06-01 & Tính sinh khối ước tính theo mô hình hỗ trợ. & Must & UC-06 / BR-04 \\ \hline
+FR-06-02 & Tính thể tích bể nuôi cần thiết theo ràng buộc sinh khối. & Must & UC-06 / BR-04 \\ \hline
+FR-06-03 & Tính nhu cầu thức ăn theo loài nuôi và tham số cho ăn. & Must & UC-06 / BR-04 \\ \hline
+FR-06-04 & Tính tải lượng chất thải cần xử lý (TAN, TSS, CO\textsubscript{2}). & Must & UC-06 / BR-04 \\ \hline
+FR-06-05 & Tính nhu cầu oxy ước tính trong phạm vi mô hình kỹ thuật. & Must & UC-06 / BR-04 \\ \hline
+FR-06-06 & Tính các đại lượng cân bằng nước được hỗ trợ. & Must & UC-06 / BR-04 \\ \hline
+FR-06-07 & Tính lưu lượng tuần hoàn và lưu lượng xử lý cần thiết. & Must & UC-06 / BR-04 \\ \hline
+FR-06-08 & Tính công suất lọc sinh học theo mô hình nitrat hóa. & Must & UC-06 / BR-04 \\ \hline
+FR-06-09 & Tính tổn thất cột áp từ dữ liệu ống và lưu lượng (dùng giả định khi chưa có mặt bằng). & Must & UC-06 / BR-04 \\ \hline
+FR-06-10 & Tính điểm làm việc yêu cầu của máy bơm (lưu lượng và cột áp). & Must & UC-06 / BR-04 \\ \hline
+FR-06-11 & Kiểm tra tính hoàn tất và ràng buộc đầu ra trước khi chuyển bước chọn thiết bị. & Must & UC-06 / BR-03 \\ \hline
+FR-06-12 & Hiển thị và truy xuất kết quả, giá trị trung gian, đầu vào, đơn vị, nguồn mô hình và giả định. & Must & UC-06 / BR-04 \\ \hline
+FR-06-13 & Lưu kết quả theo phiên bản và tính lại phần bị ảnh hưởng khi đầu vào/ống thay đổi. & Must & UC-06 / BR-05 \\ \hline
+FR-07-01 & Duyệt, lọc và xem chi tiết thiết bị theo loại, công suất, kích thước, đơn giá. & Must & UC-07 / BR-06 \\ \hline
+FR-07-02 & Tự động đề xuất thiết bị đáp ứng quy tắc công suất từ kết quả tính toán. & Must & UC-07 / BR-06 \\ \hline
+FR-07-03 & Chọn thiết bị từ danh mục, nhập số lượng nguyên dương và lưu cấu hình. & Must & UC-07 / BR-06 \\ \hline
+FR-07-04 & Đối chiếu công suất cấu hình đã chọn với yêu cầu; cảnh báo khi thiếu công suất. & Must & UC-07 / BR-06 \\ \hline
+FR-07-05 & Thay thế hoặc loại bỏ thiết bị và đánh dấu mặt bằng/BOQ phụ thuộc cần đồng bộ. & Must & UC-07 / BR-05 \\ \hline
+FR-07-06 & Sắp xếp thiết bị đã chọn thành chuỗi quy trình xử lý nước. & Must & UC-07 / BR-06 \\ \hline
+FR-07-07 & Thông báo khi không có thiết bị phù hợp và không cho xác nhận hợp lệ. & Must & UC-07 / BR-06 \\ \hline
+FR-08-01 & Khởi tạo ranh giới không gian thiết kế theo kích thước mặt bằng phiên bản. & Must & UC-08 / BR-07 \\ \hline
+FR-08-02 & Hiển thị đồng bộ cùng một dữ liệu mặt bằng ở chế độ 2D và 3D tương tác (Three.js). & Must & UC-08 / BR-07 \\ \hline
+FR-08-03 & Đặt mô hình thiết bị đã chọn vào không gian thiết kế đúng kích thước thực. & Must & UC-08 / BR-07 \\ \hline
+FR-08-04 & Di chuyển tọa độ vị trí và xoay góc thiết bị trên mặt bằng. & Must & UC-08 / BR-07 \\ \hline
+FR-08-05 & Xóa thiết bị khỏi mặt bằng và xác định kết nối ống, BOQ bị ảnh hưởng. & Must & UC-08 / BR-05 \\ \hline
+FR-08-06 & Điều hướng camera (phóng to, thu nhỏ, xoay, di chuyển) và hiển thị kích thước. & Must & UC-08 / BR-07 \\ \hline
+FR-08-07 & Tạo kết nối thiết bị và bố trí các tuyến đường ống cơ bản trên mặt bằng. & Must & UC-08 / BR-07 \\ \hline
+FR-08-08 & Chỉnh sửa hình dạng và thông số ống (chiều dài, đường kính); sửa ống bật stale thủy lực. & Must & UC-08 / BR-05 \\ \hline
+FR-08-09 & Tự động phát hiện thiết bị chồng lấn hình học và vượt ranh giới mặt bằng. & Must & UC-08 / BR-07 \\ \hline
+FR-08-10 & Lưu và mở lại toàn bộ hình học mặt bằng và tuyến ống theo \texttt{versionId} (MongoDB). & Must & UC-08 / BR-15 \\ \hline
+FR-08-11 & Phát hiện sai lệch giữa thiết bị đã chọn, thiết bị đã đặt 3D và bảng BOQ. & Must & UC-08 / BR-05 \\ \hline
+FR-09-01 & Thực thi bộ quy tắc kiểm tra tính nhất quán xác định trước cho phiên bản. & Must & UC-09 / BR-11 \\ \hline
+FR-09-02 & Phát hiện đầu vào thiếu, dữ liệu stale và cấu hình chưa hoàn tất. & Must & UC-09 / BR-05 \\ \hline
+FR-09-03 & Đánh giá quy tắc tương thích công suất, chuỗi xử lý và kết nối thiết bị. & Must & UC-09 / BR-06 \\ \hline
+FR-09-04 & Đưa toàn bộ xung đột không gian chưa xử lý (chồng lấn, vượt biên) vào báo cáo kiểm tra. & Must & UC-09 / BR-07 \\ \hline
+FR-09-05 & Hiển thị mã quy tắc, thành phần ảnh hưởng và phân loại Blocking / Warning. & Must & UC-09 / BR-11 \\ \hline
+FR-09-06 & Gọi dịch vụ AI giải thích nguyên nhân lỗi (không PII, không thay đổi số liệu kỹ thuật). & Must & UC-09 / BR-08 \\ \hline
+FR-09-07 & Hiển thị gợi ý chỉnh sửa từ AI có nhãn tham khảo, không tự động sửa thiết kế. & Must & UC-09 / BR-08 \\ \hline
+FR-09-08 & Cho phép kiểm tra lại sau khi sửa lỗi và lưu lịch sử kiểm tra theo phiên bản. & Must & UC-09 / BR-11 \\ \hline
+FR-09-09 & Chặn gửi duyệt nội bộ nếu chưa kiểm tra bắt buộc hoặc còn lỗi Blocking. & Must & UC-09 / BR-11 \\ \hline
+FR-10-01 & Tự động sinh bảng khối lượng (BOQ) từ thiết bị đã chọn của phiên bản. & Must & UC-10 / BR-09 \\ \hline
+FR-10-02 & Tính thành tiền từng dòng và tổng chi phí thiết bị theo số lượng, đơn giá, tiền tệ. & Must & UC-10 / BR-09 \\ \hline
+FR-10-03 & Tính khối lượng và chi phí đường ống khi có dữ liệu; đánh dấu rõ mục thiếu đơn giá. & Should & UC-10 / BR-09 \\ \hline
+FR-10-04 & Hiển thị bảng BOQ chi tiết khớp 100\% bản ghi thành phần và tổng tiền đã lưu. & Must & UC-10 / BR-09 \\ \hline
+FR-10-05 & Tạo phương án thiết kế thay thế độc lập trong cùng dự án, không ghi đè gốc. & Must & UC-10 / BR-10 \\ \hline
+FR-10-06 & So sánh song song các phương án theo cùng tiêu chí kỹ thuật, không gian và chi phí. & Must & UC-10 / BR-10 \\ \hline
+FR-10-07 & Đối chiếu tổng BOQ với ngân sách dự án và xác định trạng thái đạt/vượt ngân sách. & Must & UC-10 / BR-10 \\ \hline
+FR-10-08 & Tự động cập nhật BOQ và trạng thái ngân sách khi thiết bị, mặt bằng hoặc đơn giá đổi. & Must & UC-10 / BR-05 \\ \hline
+FR-10-09 & Ghi nhận yêu cầu điều chỉnh ngân sách và quyết định của khách hàng (tăng hoặc đóng). & Must & UC-10 / BR-10 \\ \hline
+FR-11-01 & Tự động khởi tạo phiên bản đầu tiên \texttt{V1.0.0} khi tạo dự án mới. & Must & UC-11 / BR-02 \\ \hline
+FR-11-02 & Lưu bản chụp (snapshot) đầy đủ 6 phần dữ liệu theo từng phiên bản thiết kế. & Must & UC-11 / BR-15 \\ \hline
+FR-11-03 & Tạo bản sửa đổi tăng PATCH khi xác nhận thay đổi sau duyệt nội bộ hoặc phản hồi khách. & Must & UC-11 / BR-18 \\ \hline
+FR-11-04 & Hiển thị lịch sử phiên bản gồm mã, thời gian tạo, lý do sửa đổi và trạng thái. & Must & UC-11 / BR-18 \\ \hline
+FR-11-05 & So sánh điểm khác biệt chính (đầu vào, thiết bị, chi phí) giữa hai phiên bản lịch sử. & Should & UC-11 / BR-18 \\ \hline
+FR-11-06 & Khôi phục bản lịch sử thành bản nháp mới có thể sửa mà không ghi đè bản gốc. & Should & UC-11 / BR-15 \\ \hline
+FR-11-07 & Khóa chỉnh sửa trực tiếp đối với phiên bản đã phát hành, đã duyệt hoặc đã đóng (409). & Must & UC-11 / BR-15 \\ \hline
+FR-11-08 & Đóng phiên bản và lưu lý do kết thúc theo 4 sự kiện kết thúc quy định (BR-17). & Must & UC-11 / BR-17 \\ \hline
+FR-11-09 & Cho phép HD mở lại/tái sử dụng thiết kế dự án đã đóng bằng phiên bản MAJOR mới (\texttt{V2.0.0}). & Must & UC-11 / BR-18 \\ \hline
+FR-12-01 & Gửi phiên bản đủ điều kiện (không Blocking, không stale) lên hàng đợi duyệt nội bộ. & Must & UC-12 / BR-11 \\ \hline
+FR-12-02 & Hiển thị danh sách phiên bản được phân công đang chờ kiểm duyệt cho HD. & Must & UC-12 / BR-12 \\ \hline
+FR-12-03 & Hiển thị đồng bộ đầu vào, tính toán, 3D chỉ đọc, thiết bị, kiểm tra và BOQ để HD rà soát. & Must & UC-12 / BR-12 \\ \hline
+FR-12-04 & Ghi nhận nhận xét và trả phiên bản về trạng thái Cần chỉnh sửa. & Must & UC-12 / BR-12 \\ \hline
+FR-12-05 & Ghi nhận quyết định phê duyệt nội bộ cho phiên bản đạt chuẩn. & Must & UC-12 / BR-12 \\ \hline
+FR-12-06 & Cho phép DES gửi duyệt lại bản đã sửa và vẫn giữ nguyên lịch sử duyệt trước đó. & Must & UC-12 / BR-16 \\ \hline
+FR-13-01 & Tổng hợp hồ sơ đề xuất từ bản chụp phiên bản đã duyệt nội bộ. & Must & UC-13 / BR-13 \\ \hline
+FR-13-02 & Kết xuất hồ sơ đề xuất sang PDF 1.7 (xử lý nền, trả 202 Accepted). & Must & UC-13 / BR-13 \\ \hline
+FR-13-03 & Tạo liên kết chia sẻ bảo mật 256-bit (lưu SHA-256, chỉ GET) có thời hạn 14 ngày. & Must & UC-13 / BR-14 \\ \hline
+FR-13-04 & Chỉ cho phép HD phát hành phiên bản đã duyệt nội bộ cho khách hàng được gán. & Must & UC-13 / BR-13 \\ \hline
+FR-13-05 & Hiển thị tổng quan dự án được cấp quyền và trạng thái hồ sơ đã phát hành cho CUS. & Must & UC-13 / BR-14 \\ \hline
+FR-13-06 & Cho phép CUS xem mặt bằng 3D và BOQ đã phát hành ở chế độ chỉ đọc. & Must & UC-13 / BR-14 \\ \hline
+FR-13-07 & Cho phép CUS tải hồ sơ đề xuất PDF và xem các mốc tiến độ dự án. & Must & UC-13 / BR-14 \\ \hline
+FR-13-08 & Ghi nhận nhận xét và yêu cầu chỉnh sửa của khách hàng (tài khoản xác thực). & Must & UC-13 / BR-14 \\ \hline
+FR-13-09 & Ghi nhận quyết định Phê duyệt hoặc Từ chối cuối cùng gắn đúng mã phiên bản. & Must & UC-13 / BR-16 \\ \hline
+FR-13-10 & Cho phép tạo bản sửa đổi PATCH mới từ bản đã phát hành khi chấp nhận sửa theo khách. & Must & UC-13 / BR-18 \\ \hline
+FR-13-11 & Tự động đánh dấu hết hạn và đóng phiên bản quá 14 ngày không có phản hồi (410 Gone). & Must & UC-13 / BR-17 \\ \hline
+FR-13-12 & Lưu vết đầy đủ lịch sử phản hồi và quyết định của khách hàng theo từng phiên bản. & Must & UC-13 / BR-16 \\ \hline
+FR-14-01 & Hiển thị danh sách tồn kho thiết bị cùng số lượng thực tế đã ghi nhận. & Must & UC-14 / BR-01 \\ \hline
+FR-14-02 & Cho phép ADM cập nhật số lượng tồn kho thủ công (chặn số lượng âm -- 422). & Must & UC-14 / BR-01 \\ \hline
+FR-14-03 & Tìm kiếm thiết bị tồn kho và hiển thị tổng hợp số lượng tồn kho cơ bản. & Should & UC-14 / BR-01 \\ \hline
+FR-14-04 & Hiển thị thống kê bán hàng và doanh thu cơ bản chỉ từ dữ liệu bán hàng xác nhận. & Must & UC-14 / BR-19 \\ \hline
+FR-14-05 & Lọc thống kê bán hàng và doanh thu theo khoảng thời gian/kỳ báo cáo. & Should & UC-14 / BR-19 \\ \hline
+\end{reqtable}
+
+\subsection*{Danh mục kiểm tra trước khi chuyển trạng thái Review}
+\addcontentsline{toc}{subsection}{Danh mục kiểm tra trước khi chuyển trạng thái Review}
+\begin{itemize}
+  \item \todo{Bỏ dấu ngoặc vuông \texttt{[...]} trong tệp dùng chung \texttt{docs/\_shared/project.tex} trước khi xuất PDF nộp hội đồng.}
+  \item \todo{Chèn đủ 8 sơ đồ draw.io/dbdiagram.io và 23 ảnh chụp/wireframe giao diện vào thư mục \texttt{docs/01-requirements/srs/figures/} và thay thế toàn bộ khung \texttt{\textbackslash todo\{...\}}.}
+  \item \todo{Đính kèm tệp \texttt{ras-reference-cases.md} (bảng kiểm chứng 10 công thức RAS cho 01 loài chuẩn v1) và cập nhật giá trị vào Bảng \ref{tab:ref-cases}.}
+\end{itemize}
