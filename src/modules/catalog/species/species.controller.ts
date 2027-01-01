@@ -1,52 +1,51 @@
 import {
   Controller,
-  Get,
+  Body,
   Post,
   Patch,
-  Delete,
-  Body,
   Param,
   ParseUUIDPipe,
+  Get,
   HttpCode,
   HttpStatus,
-  // UseGuards,
+  Delete,
 } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 
 import { SpeciesService } from './species.service';
 import { CreateSpeciesDto } from './dtos/create-species.dto';
 import { UpdateSpeciesDto } from './dtos/update-species.dto';
-// import { UserRole } from '../../common/enum/user-role.enum';
-// import { Roles } from '../../common/decorators/roles.decorator';
-// import { RolesGuard } from '../../common/guards/roles.guard';
+import { Roles } from '../../../common/decorators/role.decorator';
+import { UserRole } from '../../../common/enums/user-role.enum';
 
+@ApiTags('Species')
+@ApiBearerAuth()
 @Controller('catalog/species')
 export class SpeciesController {
   constructor(private readonly speciesService: SpeciesService) {}
 
-  // Create species
+  @Roles(UserRole.ADMIN)
   @Post()
-  // @UseGuards(RolesGuard)
-  // @Roles(UserRole.ADMIN, UserRole.HEAD_DESIGNER)
+  @HttpCode(HttpStatus.CREATED)
   create(@Body() dto: CreateSpeciesDto) {
     return this.speciesService.create(dto);
   }
 
-  // Get all
   @Get()
+  @HttpCode(HttpStatus.OK)
   findAll() {
     return this.speciesService.findAll();
   }
 
-  // Get species ID
   @Get(':id')
+  @HttpCode(HttpStatus.OK)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.speciesService.findOne(id);
   }
 
-  // Update species
-  // @UseGuards(RolesGuard)
-  // @Roles(UserRole.ADMIN, UserRole.HEAD_DESIGNER)
+  @Roles(UserRole.ADMIN)
   @Patch(':id')
+  @HttpCode(HttpStatus.OK)
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateSpeciesDto,
@@ -54,9 +53,7 @@ export class SpeciesController {
     return this.speciesService.update(id, dto);
   }
 
-  // Archive species
-  // @UseGuards(RolesGuard)
-  // @Roles(UserRole.ADMIN, UserRole.HEAD_DESIGNER)
+  @Roles(UserRole.ADMIN)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   archive(@Param('id', ParseUUIDPipe) id: string) {
