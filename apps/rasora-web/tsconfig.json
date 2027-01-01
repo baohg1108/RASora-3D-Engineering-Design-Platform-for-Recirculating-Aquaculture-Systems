@@ -18,8 +18,9 @@
         "name": "next"
       }
     ],
+    // Sửa ở đây để thay đổi link đường dẫn shadeui -> vô src thay vì gốc mặc định
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./src/*"]
     }
   },
   "include": [
