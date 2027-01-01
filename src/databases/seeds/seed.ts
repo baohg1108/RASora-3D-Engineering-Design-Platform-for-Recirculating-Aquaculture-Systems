@@ -1,5 +1,6 @@
 import dataSource from '../../configs/typeorm-cli.config';
 import { seedSpecies } from './species.seed';
+import { seedEquipment } from './equipment.seed';
 
 async function runSeed(): Promise<void> {
   try {
@@ -8,6 +9,7 @@ async function runSeed(): Promise<void> {
     console.log('Database connected');
 
     await seedSpecies(dataSource);
+    await seedEquipment(dataSource);
 
     console.log('Seed completed successfully');
   } finally {

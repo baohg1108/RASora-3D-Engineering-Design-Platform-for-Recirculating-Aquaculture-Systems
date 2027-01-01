@@ -10,6 +10,7 @@ import { RolesGuard } from './common/guards/role.guard';
 import { AuthModule } from './modules/identity/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { SpeciesModule } from './modules/catalog/species/species.module';
+import { EquipmentModule } from './modules/catalog/equipment/equipment.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { SpeciesModule } from './modules/catalog/species/species.module';
 
     // load catalog module
     SpeciesModule,
+    EquipmentModule,
   ],
   providers: [
     {
