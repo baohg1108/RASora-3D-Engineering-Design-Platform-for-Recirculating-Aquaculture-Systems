@@ -22,15 +22,18 @@
     "migration:generate": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:generate -d src/configs/typeorm-cli.config.ts",
     "migration:run": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:run -d src/configs/typeorm-cli.config.ts",
     "migration:revert": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:revert -d src/configs/typeorm-cli.config.ts",
-    "migration:show": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:show -d src/configs/typeorm-cli.config.ts"
+    "migration:show": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:show -d src/configs/typeorm-cli.config.ts",
+    "db:seed": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register src/databases/seeds/seed.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^12.1.2",
     "@nestjs/core": "^11.0.1",
     "@nestjs/jwt": "^12.0.5",
+    "@nestjs/mapped-types": "^12.0.2",
     "@nestjs/passport": "^12.0.3",
     "@nestjs/platform-express": "^11.0.1",
+    "@nestjs/swagger": "^11.4.8",
     "@nestjs/typeorm": "^12.0.4",
     "bcrypt": "^6.0.0",
     "class-transformer": "^0.5.1",
